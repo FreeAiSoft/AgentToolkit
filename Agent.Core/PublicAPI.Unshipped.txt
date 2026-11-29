@@ -1,0 +1,2 @@
+Agent.Core.AgentTools.AgentToolCall.Mutates.get -> bool
+Agent.Core.AgentTools.AgentToolCall.Mutates.set -> void

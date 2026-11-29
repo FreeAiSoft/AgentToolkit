@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
+using Agent.Core.Checkpoints;
 using Agent.Core.Contracts;
 using Agent.Core.Models;
 using Agent.Models;
@@ -26,17 +28,28 @@ namespace Agent.Toolkit.Wpf.Controls
         private readonly ChatModel _model;
         private readonly IAgentRuntimeProvider _runtimeProvider;
         private readonly IAgentLogger _logger;
+        private readonly ICheckpointHostIntegration _checkpointIntegration;
+        private readonly Func<bool> _checkpointsEnabled;
         private readonly Lazy<ChatAgentSession> _session;
 
         /// <summary>
         /// Creates the base host. The session is created lazily so that a derived constructor can
-        /// initialize <see cref="HostActions"/> before the agent runner is assembled.
+        /// initialize <see cref="HostActions"/> before the agent runner is assembled. When
+        /// <paramref name="checkpointIntegration"/> is supplied, the session owns automatic
+        /// checkpoint snapshots after mutating tools.
         /// </summary>
-        protected ChatHostBase(ChatModel model, IAgentRuntimeProvider runtimeProvider, IAgentLogger logger = null)
+        protected ChatHostBase(
+            ChatModel model,
+            IAgentRuntimeProvider runtimeProvider,
+            IAgentLogger logger = null,
+            ICheckpointHostIntegration checkpointIntegration = null,
+            Func<bool> checkpointsEnabled = null)
         {
             _model = model ?? throw new ArgumentNullException(nameof(model));
             _runtimeProvider = runtimeProvider ?? throw new ArgumentNullException(nameof(runtimeProvider));
             _logger = logger;
+            _checkpointIntegration = checkpointIntegration;
+            _checkpointsEnabled = checkpointsEnabled;
             _session = new Lazy<ChatAgentSession>(CreateSession);
         }
 
@@ -53,7 +66,7 @@ namespace Agent.Toolkit.Wpf.Controls
         protected abstract IChatHostActions HostActions { get; }
 
         private ChatAgentSession CreateSession()
-            => new ChatAgentSession(_model, _runtimeProvider, HostActions, _logger);
+            => new ChatAgentSession(_model, _runtimeProvider, HostActions, _logger, _checkpointIntegration, _checkpointsEnabled);
 
         /// <inheritdoc />
         public bool IsAgentRunning => Session.IsRunning;
@@ -101,6 +114,10 @@ namespace Agent.Toolkit.Wpf.Controls
 
         /// <inheritdoc />
         public Task CompactNowAsync() => Session.CompactNowAsync();
+
+        /// <inheritdoc />
+        public Task RestoreCheckpointAsync(string commitHash, CancellationToken ct = default)
+            => Session.RestoreCheckpointAsync(commitHash, ct);
 
         /// <summary>
         /// Legacy backwards-compatibility hook. <see cref="ChatControl"/> renders the docs index

@@ -1,4 +1,4 @@
-﻿abstract Agent.Toolkit.Wpf.Controls.ChatHostBase.HostActions.get -> Agent.Core.Contracts.IChatHostActions
+abstract Agent.Toolkit.Wpf.Controls.ChatHostBase.HostActions.get -> Agent.Core.Contracts.IChatHostActions
 Agent.Toolkit.Wpf.Controls.AgentChatControl
 Agent.Toolkit.Wpf.Controls.AgentChatControl.AddHostTab(Agent.Core.Models.TabDefinition definition, object content) -> System.Windows.Controls.TabItem
 Agent.Toolkit.Wpf.Controls.AgentChatControl.AgentChatControl() -> void
@@ -175,7 +175,7 @@ Agent.Toolkit.Wpf.Controls.ChatControl.VoiceError -> System.EventHandler<string>
 Agent.Toolkit.Wpf.Controls.ChatControl.VoiceErrorToastHost.get -> System.Windows.Controls.ContentControl
 Agent.Toolkit.Wpf.Controls.ChatHostBase
 Agent.Toolkit.Wpf.Controls.ChatHostBase.CancelAgentRun() -> void
-Agent.Toolkit.Wpf.Controls.ChatHostBase.ChatHostBase(Agent.Models.ChatModel model, Agent.Core.Contracts.IAgentRuntimeProvider runtimeProvider, Agent.Core.Contracts.IAgentLogger logger = null) -> void
+Agent.Toolkit.Wpf.Controls.ChatHostBase.ChatHostBase(Agent.Models.ChatModel model, Agent.Core.Contracts.IAgentRuntimeProvider runtimeProvider, Agent.Core.Contracts.IAgentLogger logger = null, Agent.Core.Checkpoints.ICheckpointHostIntegration checkpointIntegration = null, System.Func<bool> checkpointsEnabled = null) -> void
 Agent.Toolkit.Wpf.Controls.ChatHostBase.CompactNowAsync() -> System.Threading.Tasks.Task
 Agent.Toolkit.Wpf.Controls.ChatHostBase.IsAgentRunning.get -> bool
 Agent.Toolkit.Wpf.Controls.ChatHostBase.Model.get -> Agent.Models.ChatModel
@@ -356,7 +356,7 @@ Agent.Toolkit.Wpf.Controls.SettingsViewModel
 Agent.Toolkit.Wpf.Controls.SettingsViewModel.Settings.get -> Agent.Models.SettingsModel
 Agent.Toolkit.Wpf.Controls.SettingsViewModel.SettingsViewModel(Agent.Models.SettingsModel model) -> void
 Agent.Toolkit.Wpf.Controls.StandaloneChatHost
-Agent.Toolkit.Wpf.Controls.StandaloneChatHost.StandaloneChatHost(Agent.Models.ChatModel model, Agent.Core.Contracts.IAgentLogger logger = null, Agent.Core.Contracts.IChatHostActions hostActions = null, Agent.Core.Contracts.IAgentRuntimeProvider runtimeProvider = null) -> void
+Agent.Toolkit.Wpf.Controls.StandaloneChatHost.StandaloneChatHost(Agent.Models.ChatModel model, Agent.Core.Contracts.IAgentLogger logger = null, Agent.Core.Contracts.IChatHostActions hostActions = null, Agent.Core.Contracts.IAgentRuntimeProvider runtimeProvider = null, Agent.Core.Checkpoints.ICheckpointHostIntegration checkpointIntegration = null, System.Func<bool> checkpointsEnabled = null) -> void
 Agent.Toolkit.Wpf.Controls.TopOverflowWrapPanel
 Agent.Toolkit.Wpf.Controls.TopOverflowWrapPanel.ColumnSpacing.get -> double
 Agent.Toolkit.Wpf.Controls.TopOverflowWrapPanel.ColumnSpacing.set -> void

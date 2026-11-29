@@ -1,3 +1,5 @@
+using System;
+using Agent.Core.Checkpoints;
 using Agent.Core.Contracts;
 using Agent.Core.Services;
 using Agent.Models;
@@ -14,8 +16,18 @@ namespace Agent.Toolkit.Wpf.Controls
     {
         private readonly IChatHostActions _hostActions;
 
-        public StandaloneChatHost(ChatModel model, IAgentLogger logger = null, IChatHostActions hostActions = null, IAgentRuntimeProvider runtimeProvider = null)
-            : base(model, runtimeProvider ?? new StubRuntimeProvider(), logger)
+        /// <summary>
+        /// Creates the standalone host. When <paramref name="checkpointIntegration"/> is supplied,
+        /// the session owns automatic checkpoint snapshots after mutating tools.
+        /// </summary>
+        public StandaloneChatHost(
+            ChatModel model,
+            IAgentLogger logger = null,
+            IChatHostActions hostActions = null,
+            IAgentRuntimeProvider runtimeProvider = null,
+            ICheckpointHostIntegration checkpointIntegration = null,
+            Func<bool> checkpointsEnabled = null)
+            : base(model, runtimeProvider ?? new StubRuntimeProvider(), logger, checkpointIntegration, checkpointsEnabled)
         {
             _hostActions = hostActions ?? NullHostActions.Instance;
         }

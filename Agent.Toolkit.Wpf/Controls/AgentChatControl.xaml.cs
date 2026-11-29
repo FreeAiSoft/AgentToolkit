@@ -8,6 +8,7 @@ using System.Windows;
 using System.Windows.Controls;
 using Agent.Core.Context;
 using Agent.Core.AgentTools;
+using Agent.Core.Checkpoints;
 using Agent.Core.Contracts;
 using Agent.Core.Models;
 using Agent.Core.Services;
@@ -59,6 +60,9 @@ namespace Agent.Toolkit.Wpf.Controls
 
         /// <summary>Host-specific actions override; null selects the no-op actions.</summary>
         public IChatHostActions HostActions { get; set; }
+
+        /// <summary>Host-provided checkpoint environment (workspace/state paths and save-all documents); null disables toolkit-owned checkpoints.</summary>
+        public ICheckpointHostIntegration CheckpointIntegration { get; set; }
 
         /// <summary>Theme service override; null selects the shared <see cref="AgentThemeManager"/> facade.</summary>
         public IAgentThemeService ThemeService { get; set; }
@@ -228,6 +232,7 @@ namespace Agent.Toolkit.Wpf.Controls
                 NativeToolDependencies = NativeToolDependencies,
                 RegisterTools = RegisterTools,
                 HostActions = HostActions,
+                CheckpointIntegration = CheckpointIntegration,
                 ThemeService = ThemeService ?? AgentThemeManager.Service,
                 Logger = Logger,
                 FileOpener = FileOpener,
@@ -247,7 +252,9 @@ namespace Agent.Toolkit.Wpf.Controls
                     dependencies: _context.NativeToolDependencies,
                     configureRegistry: _context.RegisterTools,
                     askQuestion: AskQuestionAsync,
-                    logger: Logger));
+                    logger: Logger),
+                _context.CheckpointIntegration,
+                () => _context.Settings != null && _context.Settings.CheckpointsEnabled);
             _context.Settings.SettingsSaved += OnSettingsSaved;
 
 

@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Agent.Core.AgentTools;
+using Agent.Core.Checkpoints;
 using Agent.Core.Context;
 using Agent.Core.Contracts;
 using Agent.Core.Models;
@@ -34,20 +35,38 @@ namespace Agent.Models
         private bool _isDraining;
         private int _runVersion;
 
+        private readonly ICheckpointHostIntegration _checkpointIntegration;
+        private readonly Func<bool> _checkpointsEnabled;
+        private readonly SynchronizationContext _checkpointSyncContext;
+        private readonly SemaphoreSlim _checkpointSaveLock = new SemaphoreSlim(1, 1);
+        private CheckpointController _checkpointController;
+
         /// <summary>Minimum interval between UI text updates while an answer/reasoning streams in.</summary>
         private static readonly TimeSpan ChatStreamSegmentFlushInterval = TimeSpan.FromMilliseconds(100);
 
+        /// <summary>
+        /// Creates the UI-free agent chat session. When <paramref name="checkpointIntegration"/>
+        /// is supplied, the session snapshots the workspace after every successful mutating tool
+        /// and renders a checkpoint indicator; <paramref name="checkpointsEnabled"/> (when supplied)
+        /// gates that behavior.
+        /// </summary>
         public ChatAgentSession(
             ChatModel model,
             IAgentRuntimeProvider runtimeProvider,
             IChatHostActions hostActions,
-            IAgentLogger logger = null)
+            IAgentLogger logger = null,
+            ICheckpointHostIntegration checkpointIntegration = null,
+            Func<bool> checkpointsEnabled = null)
         {
             _model = model ?? throw new ArgumentNullException(nameof(model));
             _runtimeProvider = runtimeProvider ?? throw new ArgumentNullException(nameof(runtimeProvider));
             _hostActions = hostActions ?? throw new ArgumentNullException(nameof(hostActions));
             _logger = logger ?? NoOpLogger.Instance;
+            _checkpointIntegration = checkpointIntegration;
+            _checkpointsEnabled = checkpointsEnabled;
+            _checkpointSyncContext = SynchronizationContext.Current;
             _runner = _runtimeProvider.CreateRunner();
+            AttachRunner();
         }
 
         /// <summary>True while a single agent turn is executing.</summary>
@@ -107,6 +126,116 @@ namespace Agent.Models
         public void RebuildRuntime()
         {
             _runner = _runtimeProvider.CreateRunner();
+            AttachRunner();
+        }
+
+        /// <summary>Restores a previously saved checkpoint through the toolkit-owned controller (when configured).</summary>
+        public async Task RestoreCheckpointAsync(string commitHash, CancellationToken ct = default)
+        {
+            var controller = _checkpointController;
+            if (controller == null)
+                return;
+
+            await controller.RestoreCheckpointAsync(commitHash, ct).ConfigureAwait(false);
+
+            PostToCheckpointContext(() =>
+            {
+                foreach (var message in _model.Messages)
+                {
+                    if (message != null && message.Kind == ChatMessageKind.Checkpoint && message.Payload is CheckpointPayload payload)
+                        payload.HasChanges = !string.Equals(payload.CommitHash, commitHash, StringComparison.Ordinal);
+                }
+            });
+        }
+
+        private void AttachRunner()
+        {
+            if (_runner == null)
+                return;
+
+            _runner.ToolExecuted -= OnToolExecuted;
+            _runner.ToolExecuted += OnToolExecuted;
+        }
+
+        private void OnToolExecuted(object sender, AgentToolCall call)
+        {
+            if (call == null || call.Blocked || call.Rejected || !call.Mutates)
+                return;
+
+            if (_checkpointIntegration == null)
+                return;
+
+            if (_checkpointsEnabled != null && !_checkpointsEnabled())
+                return;
+
+            var taskId = _model.ActiveConversationId;
+            _ = SaveCheckpointAfterToolAsync(taskId, call.ToolName);
+        }
+
+        private async Task SaveCheckpointAfterToolAsync(string taskId, string toolName)
+        {
+            await _checkpointSaveLock.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                var controller = GetCheckpointController();
+                controller.TaskId = taskId;
+
+                var result = await controller.SaveCheckpointAsync("Checkpoint after " + toolName, allowEmpty: false).ConfigureAwait(false);
+                if (result == null || result.IsEmpty || string.IsNullOrEmpty(result.CommitHash))
+                    return;
+
+                var payload = new CheckpointPayload
+                {
+                    CommitHash = result.CommitHash,
+                    Message = "Checkpoint after " + toolName,
+                    TaskId = taskId,
+                    WorkspaceDir = _checkpointIntegration.GetSolutionDirectory(),
+                    CreatedAtUtc = DateTime.UtcNow,
+                    HasChanges = false,
+                    HasDiff = false
+                };
+
+                PostToCheckpointContext(() => AppendCheckpointMessage(payload));
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex);
+            }
+            finally
+            {
+                _checkpointSaveLock.Release();
+            }
+        }
+
+        private CheckpointController GetCheckpointController()
+        {
+            return _checkpointController ?? (_checkpointController = new CheckpointController(_checkpointIntegration));
+        }
+
+        private void PostToCheckpointContext(Action action)
+        {
+            if (_checkpointSyncContext == null)
+            {
+                action();
+                return;
+            }
+
+            _checkpointSyncContext.Post(_ => action(), null);
+        }
+
+        private void AppendCheckpointMessage(CheckpointPayload payload)
+        {
+            foreach (var message in _model.Messages)
+            {
+                if (message != null && message.Kind == ChatMessageKind.Checkpoint && message.Payload is CheckpointPayload existing)
+                    existing.HasChanges = true;
+            }
+
+            _model.AppendMessage(new ChatMessage
+            {
+                Kind = ChatMessageKind.Checkpoint,
+                Payload = payload
+            });
         }
 
         /// <summary>Scopes the optional per-conversation transcript logger to the active conversation.</summary>

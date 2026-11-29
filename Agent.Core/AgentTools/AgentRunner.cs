@@ -22,6 +22,9 @@ namespace Agent.Core.AgentTools
 
         /// <summary>True when the tool was skipped because the user rejected it at the approval gate.</summary>
         public bool Rejected { get; set; }
+
+        /// <summary>True when the tool changes state (files, solutions, builds, KB).</summary>
+        public bool Mutates { get; set; }
     }
 
     /// <summary>Result of an agent run: final text and whether any tool was blocked.</summary>
@@ -741,7 +744,8 @@ namespace Agent.Core.AgentTools
                     {
                         ToolName = tool.Name,
                         Blocked = true,
-                        Result = blockReason
+                        Result = blockReason,
+                        Mutates = tool.Mutates
                     };
                     ToolExecuted?.Invoke(this, blocked);
                     ToolExecutionBus.RaiseExecuted(blocked);
@@ -759,7 +763,8 @@ namespace Agent.Core.AgentTools
                 {
                     ToolName = tool.Name,
                     Rejected = true,
-                    Result = "Rejected by the user."
+                    Result = "Rejected by the user.",
+                    Mutates = tool.Mutates
                 };
                 ToolExecuted?.Invoke(this, rejected);
                 ToolExecutionBus.RaiseExecuted(rejected);
@@ -804,7 +809,8 @@ namespace Agent.Core.AgentTools
                 ToolName = tool.Name,
                 Result = truncated,
                 DisplayResult = string.IsNullOrWhiteSpace(displayText) ? "" : displayText,
-                Blocked = false
+                Blocked = false,
+                Mutates = tool.Mutates
             };
             ToolExecuted?.Invoke(this, executed);
             ToolExecutionBus.RaiseExecuted(executed);
@@ -845,7 +851,8 @@ namespace Agent.Core.AgentTools
                     {
                         ToolName = tool.Name,
                         Blocked = true,
-                        Result = blockReason
+                        Result = blockReason,
+                        Mutates = tool.Mutates
                     };
                     ToolExecuted?.Invoke(this, blocked);
                     ToolExecutionBus.RaiseExecuted(blocked);
@@ -862,7 +869,8 @@ namespace Agent.Core.AgentTools
                 {
                     ToolName = tool.Name,
                     Rejected = true,
-                    Result = "Rejected by the user."
+                    Result = "Rejected by the user.",
+                    Mutates = tool.Mutates
                 };
                 ToolExecuted?.Invoke(this, rejected);
                 ToolExecutionBus.RaiseExecuted(rejected);
@@ -906,7 +914,8 @@ namespace Agent.Core.AgentTools
                 ToolName = tool.Name,
                 Result = truncated,
                 DisplayResult = string.IsNullOrWhiteSpace(displayText) ? "" : displayText,
-                Blocked = false
+                Blocked = false,
+                Mutates = tool.Mutates
             };
             ToolExecuted?.Invoke(this, executed);
             ToolExecutionBus.RaiseExecuted(executed);

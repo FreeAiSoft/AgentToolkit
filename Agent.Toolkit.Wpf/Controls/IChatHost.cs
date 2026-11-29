@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using Agent.Core.Models;
 using Agent.Models;
@@ -55,6 +56,9 @@ namespace Agent.Toolkit.Wpf.Controls
 
         /// <summary>Runs context compaction through the host agent runner and applies the condensed transcript.</summary>
         Task CompactNowAsync();
+
+        /// <summary>Restores a previously saved checkpoint commit through the toolkit-owned checkpoint controller.</summary>
+        Task RestoreCheckpointAsync(string commitHash, CancellationToken ct = default);
     }
 
     /// <summary>

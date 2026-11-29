@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 Agent.Models.AgentThemeMode
 Agent.Models.AgentThemeMode.Auto = 1 -> Agent.Models.AgentThemeMode
 Agent.Models.AgentThemeMode.Manual = 0 -> Agent.Models.AgentThemeMode
@@ -16,7 +16,7 @@ Agent.Models.AgentToolToggleItem.Mutates.get -> bool
 Agent.Models.AgentToolToggleItem.Name.get -> string!
 Agent.Models.ChatAgentSession
 Agent.Models.ChatAgentSession.Cancel() -> void
-Agent.Models.ChatAgentSession.ChatAgentSession(Agent.Models.ChatModel! model, Agent.Core.Contracts.IAgentRuntimeProvider! runtimeProvider, Agent.Core.Contracts.IChatHostActions! hostActions, Agent.Core.Contracts.IAgentLogger! logger = null) -> void
+Agent.Models.ChatAgentSession.ChatAgentSession(Agent.Models.ChatModel! model, Agent.Core.Contracts.IAgentRuntimeProvider! runtimeProvider, Agent.Core.Contracts.IChatHostActions! hostActions, Agent.Core.Contracts.IAgentLogger! logger = null, Agent.Core.Checkpoints.ICheckpointHostIntegration! checkpointIntegration = null, System.Func<bool>! checkpointsEnabled = null) -> void
 Agent.Models.ChatAgentSession.CompactNowAsync() -> System.Threading.Tasks.Task!
 Agent.Models.ChatAgentSession.IsRunning.get -> bool
 Agent.Models.ChatAgentSession.OnConversationRemoved() -> void

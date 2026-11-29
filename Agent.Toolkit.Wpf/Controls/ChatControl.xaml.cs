@@ -61,6 +61,7 @@ namespace Agent.Toolkit.Wpf.Controls
             AgentThemeManager.EnsureInitialized();
             DataContextChanged += OnDataContextChanged;
             ChatMessages.CopyMessageRequested += OnCopyMessageRequested;
+            ChatMessages.CheckpointRestoreRequested += OnCheckpointRestoreRequested;
             Unloaded += OnUnloaded;
         }
 
@@ -1026,6 +1027,22 @@ namespace Agent.Toolkit.Wpf.Controls
             if (message == null) return;
             try { Clipboard.SetText(FormatMessageForCopy(message)); }
             catch { /* clipboard busy — ignore */ }
+        }
+
+        private async void OnCheckpointRestoreRequested(object sender, ChatMessage message)
+        {
+            var payload = message?.Payload as CheckpointPayload;
+            if (payload == null || string.IsNullOrEmpty(payload.CommitHash) || _host == null)
+                return;
+
+            try
+            {
+                await _host.RestoreCheckpointAsync(payload.CommitHash);
+            }
+            catch (Exception ex)
+            {
+                ShowCheckpointRestoreErrorToast(ex.Message);
+            }
         }
 
         private void OnCopyPinnedMessage(object sender, RoutedEventArgs e)
