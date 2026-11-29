@@ -60,6 +60,25 @@ namespace Agent.Tests
         }
 
 
+        [Test]
+        public void Code_WiresLogSeamsAndDefaults()
+        {
+            var code = File.ReadAllText(CodePath);
+
+            Assert.That(code, Does.Contain("public IFolderPicker FolderPicker { get; set; }"));
+            Assert.That(code, Does.Contain("public IFileWriter FileWriter { get; set; }"));
+            Assert.That(code, Does.Contain("public IFileOpener FileOpener { get; set; }"));
+            Assert.That(code, Does.Contain("public Func<string> LogFilePathResolver { get; set; }"));
+            Assert.That(code, Does.Contain("public Func<string> ChatLogFilePathResolver { get; set; }"));
+            Assert.That(code, Does.Contain("public Func<string> ConversationChatLogFilePathResolver { get; set; }"));
+            Assert.That(code, Does.Contain("WpfFolderPicker.Instance"),
+                "AgentChatControl must default the folder picker to WpfFolderPicker.");
+            Assert.That(code, Does.Contain("ResolveConversationChatLogFile"),
+                "AgentChatControl must provide a default per-conversation log resolver.");
+            Assert.That(code, Does.Contain("ChatLogPaths.ResolveConversationFile"),
+                "The default resolver must resolve the active conversation's transcript file.");
+        }
+
         private static string FindRepoRoot()
         {
             var dir = new DirectoryInfo(AppContext.BaseDirectory);

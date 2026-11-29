@@ -1,3 +1,4 @@
+using System;
 using Agent.Core.Contracts;
 
 namespace Agent.Models
@@ -32,5 +33,23 @@ namespace Agent.Models
 
         /// <summary>Optional logger; null selects <c>NoOpLogger</c>.</summary>
         public IAgentLogger Logger { get; set; }
+
+        /// <summary>Optional folder picker used by settings commands (e.g. Browse chat log folder).</summary>
+        public IFolderPicker FolderPicker { get; set; }
+
+        /// <summary>Optional file writer; null selects <see cref="Services.SystemFileWriter.Instance"/>.</summary>
+        public IFileWriter FileWriter { get; set; }
+
+        /// <summary>Optional file opener; null selects <see cref="Services.SystemFileOpener.Instance"/>.</summary>
+        public IFileOpener FileOpener { get; set; }
+
+        /// <summary>Resolver for the host extension log file (Log file path → Open log).</summary>
+        public Func<string> LogFilePathResolver { get; set; }
+
+        /// <summary>Resolver for the legacy single chat log file (Chat log file path → Open log).</summary>
+        public Func<string> ChatLogFilePathResolver { get; set; }
+
+        /// <summary>Resolver for the active conversation's transcript file.</summary>
+        public Func<string> ConversationChatLogFilePathResolver { get; set; }
     }
 }

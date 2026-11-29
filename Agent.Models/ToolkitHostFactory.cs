@@ -40,7 +40,16 @@ namespace Agent.Models
                 " historyStore=" + historyStore.GetType().Name +
                 " settingsStore=" + settingsStore.GetType().Name);
 
-            var settings = new SettingsModel(settingsStore, workspaceProvider: config.WorkspaceProvider, logger: logger);
+            var settings = new SettingsModel(
+                settingsStore,
+                workspaceProvider: config.WorkspaceProvider,
+                folderPicker: config.FolderPicker,
+                fileWriter: config.FileWriter ?? SystemFileWriter.Instance,
+                fileOpener: config.FileOpener ?? SystemFileOpener.Instance,
+                logFilePathResolver: config.LogFilePathResolver,
+                chatLogFilePathResolver: config.ChatLogFilePathResolver,
+                conversationChatLogFilePathResolver: config.ConversationChatLogFilePathResolver,
+                logger: logger);
             var chat = new ChatModel(historyStore, config.UiStateStore, workspaceProvider: config.WorkspaceProvider, logger: logger);
 
             settings.Run();

@@ -6,6 +6,7 @@ using Agent.Core.Contracts;
 using Agent.Core.Models;
 using Agent.Core.Services;
 using Agent.Models;
+using Agent.Toolkit.Wpf.Services;
 using Agent.Toolkit.Wpf.Theming;
 
 namespace Agent.Toolkit.Wpf.Controls
@@ -59,6 +60,24 @@ namespace Agent.Toolkit.Wpf.Controls
         /// <summary>Optional logger; null selects the no-op logger.</summary>
         public IAgentLogger Logger { get; set; }
 
+        /// <summary>Optional folder picker; null selects the WPF folder browser default.</summary>
+        public IFolderPicker FolderPicker { get; set; }
+
+        /// <summary>Optional file writer; null selects <c>SystemFileWriter</c> in the host factory.</summary>
+        public IFileWriter FileWriter { get; set; }
+
+        /// <summary>Optional file opener; null selects <c>SystemFileOpener</c> in the host factory.</summary>
+        public IFileOpener FileOpener { get; set; }
+
+        /// <summary>Resolver for the host extension log file (Log file path → Open log).</summary>
+        public Func<string> LogFilePathResolver { get; set; }
+
+        /// <summary>Resolver for the legacy single chat log file (Chat log file path → Open log).</summary>
+        public Func<string> ChatLogFilePathResolver { get; set; }
+
+        /// <summary>Resolver for the active conversation's transcript file; null selects the default.</summary>
+        public Func<string> ConversationChatLogFilePathResolver { get; set; }
+
         // ---- accessors to the built graph ----
 
         public AgentTabControl TabControl => Tabs;
@@ -104,6 +123,17 @@ namespace Agent.Toolkit.Wpf.Controls
             (_host as ChatHostBase)?.RebuildRuntime();
         }
 
+        private string ResolveConversationChatLogFile()
+        {
+            var chat = _context?.Chat;
+            var settings = _context?.Settings;
+            var id = chat?.ActiveConversationId ?? "";
+            if (string.IsNullOrWhiteSpace(id))
+                return null;
+
+            return ChatLogPaths.ResolveConversationFile(settings?.ChatLogDirectory ?? "", id);
+        }
+
 
 
         private void EnsureInitialized()
@@ -122,7 +152,13 @@ namespace Agent.Toolkit.Wpf.Controls
                 WorkspaceProvider = WorkspaceProvider,
                 RuntimeProvider = RuntimeProvider,
                 HostActions = HostActions,
-                Logger = Logger
+                Logger = Logger,
+                FileOpener = FileOpener,
+                FileWriter = FileWriter,
+                FolderPicker = FolderPicker ?? WpfFolderPicker.Instance,
+                LogFilePathResolver = LogFilePathResolver,
+                ChatLogFilePathResolver = ChatLogFilePathResolver,
+                ConversationChatLogFilePathResolver = ConversationChatLogFilePathResolver ?? ResolveConversationChatLogFile
             });
 
             _host = Host ?? new StandaloneChatHost(

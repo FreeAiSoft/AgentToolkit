@@ -38,6 +38,9 @@ namespace Agent.ChatHost.Extended
             _logger.Info("MainWindow: appDataDirectory=" + appDataDirectory + " historyStore=SqliteChatHistoryStore");
 
             // Build eagerly so the chat is ready even before the Window is loaded (also idempotent).
+            // Point the "Log file path → Open log" button at this host's real NLog file.
+            Chat.LogFilePathResolver = () => LogPaths.ResolveLogFile();
+
             Chat.Run();
 
             if (IsTestSettingsScrollbarRequested())
