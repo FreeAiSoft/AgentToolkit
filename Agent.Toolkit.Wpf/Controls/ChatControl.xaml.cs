@@ -28,8 +28,8 @@ namespace Agent.Toolkit.Wpf.Controls
 {
     /// <summary>
     /// Generic agent chat view: toolbar, history, message list, input box, Permissions/Docs
-    /// overlays and Cancel/Resume status. RPA/VS/Git-specific behaviour is delegated to
-    /// <see cref="IChatHost"/>; the host injects its toasts, commit editor and create-robot
+    /// overlays and Cancel/Resume status. The agent cycle is delegated to
+    /// <see cref="IChatHostSession"/> and host-specific actions to <see cref="Agent.Core.Contracts.IChatHostActions"/>; the host injects its toasts, commit editor and create-robot
     /// panel into the named <see cref="ContentControl"/> slots.
     /// </summary>
     public partial class ChatControl : UserControl
@@ -49,7 +49,7 @@ namespace Agent.Toolkit.Wpf.Controls
         private ISpeechToTextService _stt;
         private ToolCallProgressTracker _toolTracker;
         private ToolkitSettingsStore _defaultSettingsStore;
-        private IChatHost _host;
+        private IChatHostSession _host;
 
         public ChatControl()
         {
@@ -60,8 +60,8 @@ namespace Agent.Toolkit.Wpf.Controls
             Unloaded += OnUnloaded;
         }
 
-        /// <summary>Host seam: agent loop, commit, build errors, robot creation, workspace scoping.</summary>
-        public IChatHost Host
+        /// <summary>Host cycle seam: send/cancel/resume, compact, conversation switching and runtime rebuild.</summary>
+        public IChatHostSession Host
         {
             get => _host;
             set
@@ -70,6 +70,9 @@ namespace Agent.Toolkit.Wpf.Controls
                 AttachPromptSink();
             }
         }
+
+        /// <summary>Host-specific actions (commit, build errors, create robot); used by the toolbar.</summary>
+        public IChatHostActions HostActions { get; set; }
 
         /// <summary>Settings used by the permissions overlay and voice input.</summary>
         public SettingsData Settings { get; set; }
@@ -622,12 +625,32 @@ namespace Agent.Toolkit.Wpf.Controls
 
         private void OnCommit(object sender, RoutedEventArgs e)
         {
-            Host?.OpenCommitControl();
+#pragma warning disable CS0618
+            if (HostActions != null)
+                HostActions.OpenCommitControl();
+            else
+                (Host as IChatHost)?.OpenCommitControl();
+#pragma warning restore CS0618
         }
 
         private void OnSendErrors(object sender, RoutedEventArgs e)
         {
-            Host?.SendBuildErrors();
+#pragma warning disable CS0618
+            if (HostActions != null)
+                HostActions.SendBuildErrors();
+            else
+                (Host as IChatHost)?.SendBuildErrors();
+#pragma warning restore CS0618
+        }
+
+        private void RebuildAgentToolsAfterPermissionChange()
+        {
+#pragma warning disable CS0618
+            if (Host is ChatHostBase baseHost)
+                baseHost.RebuildRuntime();
+            else
+                (Host as IChatHost)?.RebuildAgentTools();
+#pragma warning restore CS0618
         }
 
         private void OnCancelSend(object sender, RoutedEventArgs e)
@@ -707,7 +730,7 @@ namespace Agent.Toolkit.Wpf.Controls
                 SettingsModel.AllowMcp = AllowMcpCheckBox?.IsChecked ?? false;
 
                 SettingsModel.SaveSettingsCommand();
-                Host?.RebuildAgentTools();
+                RebuildAgentToolsAfterPermissionChange();
                 return;
             }
 
@@ -724,7 +747,7 @@ namespace Agent.Toolkit.Wpf.Controls
                 SettingsPersistence.Save(Settings);
             else
                 SaveSettings();
-            Host?.RebuildAgentTools();
+            RebuildAgentToolsAfterPermissionChange();
         }
 
         private void SaveSettings()
@@ -1026,9 +1049,9 @@ namespace Agent.Toolkit.Wpf.Controls
 
         private sealed class HostPromptSink : IChatPromptSink
         {
-            private readonly IChatHost _host;
+            private readonly IChatHostSession _host;
 
-            public HostPromptSink(IChatHost host) => _host = host;
+            public HostPromptSink(IChatHostSession host) => _host = host;
 
             public Task SendPromptAsync(string prompt, CancellationToken cancellationToken = default)
                 => _host.SendChatAsync(prompt, null);

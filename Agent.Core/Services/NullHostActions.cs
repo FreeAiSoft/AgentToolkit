@@ -19,7 +19,7 @@ namespace Agent.Core.Services
 
         public virtual void OpenCreateRobot() { }
 
-        public virtual void RebuildAgentTools() { }
+        public virtual void OnAgentToolsRebuilt() { }
 
         public virtual void ResetCheckpointState() { }
 

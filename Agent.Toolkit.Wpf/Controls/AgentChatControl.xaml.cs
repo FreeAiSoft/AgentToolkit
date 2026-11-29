@@ -28,7 +28,7 @@ namespace Agent.Toolkit.Wpf.Controls
     {
         private bool _initialized;
         private ToolkitChatContext _context;
-        private IChatHost _host;
+        private IChatHostSession _host;
 
         public AgentChatControl()
         {
@@ -60,8 +60,8 @@ namespace Agent.Toolkit.Wpf.Controls
         /// <summary>Host-specific actions override; null selects the no-op actions.</summary>
         public IChatHostActions HostActions { get; set; }
 
-        /// <summary>Full <see cref="IChatHost"/> override; null builds a standalone host.</summary>
-        public IChatHost Host { get; set; }
+        /// <summary>Full <see cref="IChatHostSession"/> override; null builds a standalone host.</summary>
+        public IChatHostSession Host { get; set; }
 
         /// <summary>Optional logger; null selects the no-op logger.</summary>
         public IAgentLogger Logger { get; set; }
@@ -247,6 +247,7 @@ namespace Agent.Toolkit.Wpf.Controls
 
             ChatPanel.DataContext = _context.Chat;
             ChatPanel.Host = _host;
+            ChatPanel.HostActions = _context.HostActions ?? NullHostActions.Instance;
             ChatPanel.SettingsModel = _context.Settings;
             ChatPanel.AppDataDirectory = _context.AppDataDirectory;
             ChatPanel.Logger = Logger;

@@ -19,7 +19,9 @@ namespace Agent.Toolkit.Wpf.Controls
     /// members only to satisfy the legacy <see cref="IChatHost"/> contract and preserve source
     /// compatibility for existing hosts.
     /// </remarks>
+#pragma warning disable CS0618
     public abstract class ChatHostBase : IChatHost
+#pragma warning restore CS0618
     {
         private readonly ChatModel _model;
         private readonly IAgentRuntimeProvider _runtimeProvider;
@@ -45,7 +47,7 @@ namespace Agent.Toolkit.Wpf.Controls
         protected ChatAgentSession Session => _session.Value;
 
         /// <summary>
-        /// Host-specific actions (commit control, build errors, create-robot, tool-registry rebuild,
+        /// Host-specific actions (commit control, build errors, create-robot,
         /// checkpoint/workspace scoping). Implemented by the derived host.
         /// </summary>
         protected abstract IChatHostActions HostActions { get; }
@@ -76,13 +78,17 @@ namespace Agent.Toolkit.Wpf.Controls
         public void OpenCreateRobot() => HostActions.OpenCreateRobot();
 
         /// <inheritdoc />
-        public void RebuildAgentTools() => HostActions.RebuildAgentTools();
+        public void RebuildAgentTools() => RebuildRuntime();
 
         /// <summary>
         /// Rebuilds the agent runner from the runtime provider. Called after the settings are
         /// persisted so a changed provider/protocol/permission set takes effect on the next turn.
         /// </summary>
-        public void RebuildRuntime() => Session.RebuildRuntime();
+        public void RebuildRuntime()
+        {
+            Session.RebuildRuntime();
+            HostActions.OnAgentToolsRebuilt();
+        }
 
         /// <inheritdoc />
         public void StartNewChat() => Session.StartNewChat();

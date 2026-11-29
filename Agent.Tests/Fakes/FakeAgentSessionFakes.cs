@@ -37,7 +37,7 @@ namespace Agent.Tests.Fakes
         public int OpenCommitControlCount { get; private set; }
         public int SendBuildErrorsCount { get; private set; }
         public int OpenCreateRobotCount { get; private set; }
-        public int RebuildAgentToolsCount { get; private set; }
+        public int OnAgentToolsRebuiltCount { get; private set; }
         public int ResetCheckpointStateCount { get; private set; }
         public int OnConversationRemovedCount { get; private set; }
         public string RehydratedConversationId { get; private set; }
@@ -45,7 +45,7 @@ namespace Agent.Tests.Fakes
         public void OpenCommitControl() => OpenCommitControlCount++;
         public void SendBuildErrors() => SendBuildErrorsCount++;
         public void OpenCreateRobot() => OpenCreateRobotCount++;
-        public void RebuildAgentTools() => RebuildAgentToolsCount++;
+        public void OnAgentToolsRebuilt() => OnAgentToolsRebuiltCount++;
         public void ResetCheckpointState() => ResetCheckpointStateCount++;
 
         public Task RehydrateCheckpointAsync(string conversationId)

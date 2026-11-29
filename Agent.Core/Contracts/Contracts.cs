@@ -246,8 +246,8 @@ namespace Agent.Core.Contracts
         /// <summary>Opens the create-robot dialog.</summary>
         void OpenCreateRobot();
 
-        /// <summary>Rebuilds the agent tool registry from the current settings and permissions.</summary>
-        void RebuildAgentTools();
+        /// <summary>Notifies the host that the toolkit has rebuilt the agent runner/tool registry (e.g. after settings/permissions changed).</summary>
+        void OnAgentToolsRebuilt();
 
         /// <summary>Resets checkpoint/workspace-scoping state when a new chat starts.</summary>
         void ResetCheckpointState();
