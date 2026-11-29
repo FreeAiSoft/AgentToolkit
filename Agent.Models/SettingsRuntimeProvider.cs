@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using Newtonsoft.Json.Linq;
 using Agent.Core.AgentTools;
 using Agent.Core.Context;
 using Agent.Core.Contracts;
@@ -13,13 +16,17 @@ namespace Agent.Models
     /// real <see cref="AgentRunner"/> from the current <see cref="SettingsModel"/> — provider,
     /// tool-calling protocol, permissions and context budget — so a host that does not inject a
     /// custom runtime uses the configured OpenAI-compatible/Anthropic provider instead of the
-    /// deterministic <see cref="StubAiProvider"/>. The tool registry is empty by default (the
-    /// standalone host has no RPA/VS tools); hosts can pass their own registry.
+    /// deterministic <see cref="StubAiProvider"/>. By default the registry is the full native tool catalog.
+    /// Hosts can pass their own registry, override the native-tool dependencies or register extra tools.
     /// </summary>
     public sealed class SettingsRuntimeProvider : IAgentRuntimeProvider, IConversationTranscriptScope
     {
         private readonly SettingsModel _settings;
-        private readonly AgentToolRegistry _registry;
+        private AgentToolRegistry _registry;
+        private readonly NativeToolHostDependencies _dependencies;
+        private readonly Action<AgentToolRegistry> _configureRegistry;
+        private readonly ISolutionPathProvider _solutionPathProvider;
+        private readonly Func<JObject, CancellationToken, Task<string>> _askQuestion;
         private readonly Func<AgentMode, string> _systemPromptFactory;
         private readonly string _compactSystemPrompt;
         private readonly Func<SettingsData, IAiProvider> _aiProviderFactory;
@@ -32,11 +39,19 @@ namespace Agent.Models
             Func<AgentMode, string> systemPromptFactory = null,
             string compactSystemPrompt = null,
             Func<SettingsData, IAiProvider> aiProviderFactory = null,
+            NativeToolHostDependencies dependencies = null,
+            Action<AgentToolRegistry> configureRegistry = null,
+            ISolutionPathProvider solutionPathProvider = null,
+            Func<JObject, CancellationToken, Task<string>> askQuestion = null,
             IAgentLogger logger = null)
         {
             _settings = settings ?? throw new ArgumentNullException(nameof(settings));
-            _registry = registry ?? NativeToolCatalog.BuildRegistry();
-            ApplyDisabledTools();
+            _registry = registry;
+            _dependencies = dependencies;
+            _configureRegistry = configureRegistry;
+            _solutionPathProvider = solutionPathProvider;
+            _askQuestion = askQuestion;
+            // Disabled tools are applied in CreateRunner on the effective registry.
             _systemPromptFactory = systemPromptFactory ?? BuildSystemPrompt;
             _compactSystemPrompt = string.IsNullOrWhiteSpace(compactSystemPrompt)
                 ? PromptDefaults.AgentCompactSystemPrompt
@@ -53,10 +68,15 @@ namespace Agent.Models
             var aiProvider = _aiProviderFactory(data);
             _chatLogger.Attach(aiProvider);
             _logger.Info("[chat-transcript] path=" + _chatLogger.FilePath + " attached=" + (aiProvider != null));
+
+            var registry = BuildEffectiveRegistry(data);
+            _registry = registry;
+            ApplyDisabledTools();
+            var promptFactory = _systemPromptFactory ?? BuildSystemPrompt;
             return new AgentRunner(
                 aiProvider,
                 _registry,
-                _systemPromptFactory,
+                promptFactory,
                 BuildBudget(data),
                 _compactSystemPrompt,
                 ParseToolCallingMode(data.ToolCallingMode),
@@ -73,6 +93,53 @@ namespace Agent.Models
         {
             get => _chatLogger.ConversationId;
             set => _chatLogger.ConversationId = value;
+        }
+
+        /// <summary>Builds the effective registry: the injected registry or the default native catalog, plus host extensions.</summary>
+        private AgentToolRegistry BuildEffectiveRegistry(SettingsData data)
+        {
+            var registry = _registry ?? NativeToolCatalog.BuildRegistry(null, ResolveDependencies(data));
+            _configureRegistry?.Invoke(registry);
+            return registry;
+        }
+
+        /// <summary>Resolves the native-tool host dependencies from the explicit instance or the current settings.</summary>
+        private NativeToolHostDependencies ResolveDependencies(SettingsData data)
+        {
+            var deps = _dependencies;
+            if (deps == null)
+            {
+                var root = _solutionPathProvider?.GetSolutionDirectory();
+                if (string.IsNullOrWhiteSpace(root))
+                    root = RepositoryRootResolver.Resolve();
+
+                var readPaths = new List<string>();
+                if (!string.IsNullOrWhiteSpace(root))
+                    readPaths.Add(root);
+                if (data.AdditionalReadPaths != null)
+                {
+                    foreach (var path in data.AdditionalReadPaths)
+                    {
+                        if (!string.IsNullOrWhiteSpace(path) && !readPaths.Contains(path))
+                            readPaths.Add(path);
+                    }
+                }
+
+                deps = new NativeToolHostDependencies
+                {
+                    RepositoryRoot = root,
+                    AllowedReadPaths = readPaths,
+                    SkillsPath = data.SkillsPath ?? "",
+                    MemoryBankRoot = root,
+                    DenyServiceDirectories = data.DenyServiceDirectories,
+                    DenySensitiveFiles = data.DenySensitiveFiles
+                };
+            }
+
+            if (deps.AskQuestion == null)
+                deps.AskQuestion = _askQuestion;
+
+            return deps;
         }
 
         /// <summary>Applies the per-tool toggles from Settings → Native tools to the active registry.</summary>

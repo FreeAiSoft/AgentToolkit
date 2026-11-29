@@ -1,7 +1,13 @@
 using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Threading;
+using System.Threading.Tasks;
+using Newtonsoft.Json.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using Agent.Core.Context;
+using Agent.Core.AgentTools;
 using Agent.Core.Contracts;
 using Agent.Core.Models;
 using Agent.Core.Services;
@@ -78,6 +84,12 @@ namespace Agent.Toolkit.Wpf.Controls
         /// <summary>Resolver for the active conversation's transcript file; null selects the default.</summary>
         public Func<string> ConversationChatLogFilePathResolver { get; set; }
 
+        /// <summary>Optional native-tool host dependencies; null auto-detects from the host/settings.</summary>
+        public NativeToolHostDependencies NativeToolDependencies { get; set; }
+
+        /// <summary>Optional callback that registers additional tools into the default registry.</summary>
+        public Action<AgentToolRegistry> RegisterTools { get; set; }
+
         // ---- accessors to the built graph ----
 
         public AgentTabControl TabControl => Tabs;
@@ -136,6 +148,63 @@ namespace Agent.Toolkit.Wpf.Controls
 
 
 
+        private async Task<string> AskQuestionAsync(JObject args, CancellationToken ct)
+        {
+            var question = args?["question"]?.Value<string>() ?? "";
+            var options = new List<string>();
+            if (args?["options"] is JArray array)
+            {
+                foreach (var item in array)
+                {
+                    var value = item?.Value<string>();
+                    if (!string.IsNullOrWhiteSpace(value))
+                        options.Add(value);
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(question) || options.Count == 0)
+                return "ask_question: both \"question\" and non-empty \"options\" are required.";
+
+            var chat = _context?.Chat;
+            if (chat == null)
+                return "ask_question is unavailable: chat model is not initialized.";
+
+            var tcs = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var payload = new QuestionPayload { Question = question, Options = options };
+
+            Action addQuestion = () =>
+            {
+                PropertyChangedEventHandler handler = null;
+                handler = (s, e) =>
+                {
+                    if (e.PropertyName == nameof(QuestionPayload.Answer) && !string.IsNullOrEmpty(payload.Answer))
+                    {
+                        payload.PropertyChanged -= handler;
+                        tcs.TrySetResult(payload.Answer);
+                    }
+                };
+
+                payload.PropertyChanged += handler;
+                chat.Messages.Add(new ChatMessage { Kind = ChatMessageKind.Question, Payload = payload });
+
+                if (!string.IsNullOrEmpty(payload.Answer))
+                {
+                    payload.PropertyChanged -= handler;
+                    tcs.TrySetResult(payload.Answer);
+                }
+            };
+
+            if (Dispatcher.CheckAccess())
+                addQuestion();
+            else
+                Dispatcher.BeginInvoke(addQuestion);
+
+            using (ct.Register(() => tcs.TrySetCanceled(ct)))
+            {
+                return await tcs.Task.ConfigureAwait(false);
+            }
+        }
+
         private void EnsureInitialized()
         {
             if (_initialized)
@@ -151,6 +220,8 @@ namespace Agent.Toolkit.Wpf.Controls
                 UiStateStore = UiStateStore,
                 WorkspaceProvider = WorkspaceProvider,
                 RuntimeProvider = RuntimeProvider,
+                NativeToolDependencies = NativeToolDependencies,
+                RegisterTools = RegisterTools,
                 HostActions = HostActions,
                 Logger = Logger,
                 FileOpener = FileOpener,
@@ -165,7 +236,12 @@ namespace Agent.Toolkit.Wpf.Controls
                 _context.Chat,
                 Logger,
                 _context.HostActions ?? NullHostActions.Instance,
-                RuntimeProvider ?? new SettingsRuntimeProvider(_context.Settings, logger: Logger));
+                RuntimeProvider ?? new SettingsRuntimeProvider(
+                    _context.Settings,
+                    dependencies: _context.NativeToolDependencies,
+                    configureRegistry: _context.RegisterTools,
+                    askQuestion: AskQuestionAsync,
+                    logger: Logger));
             _context.Settings.SettingsSaved += OnSettingsSaved;
 
 

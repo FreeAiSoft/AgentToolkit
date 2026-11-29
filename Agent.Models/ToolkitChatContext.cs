@@ -1,3 +1,5 @@
+using System;
+using Agent.Core.AgentTools;
 using Agent.Core.Contracts;
 
 namespace Agent.Models
@@ -16,6 +18,8 @@ namespace Agent.Models
         public IUiStateStore UiStateStore { get; set; }
         public IAgentRuntimeProvider RuntimeProvider { get; set; }
         public IChatHostActions HostActions { get; set; }
+        public NativeToolHostDependencies NativeToolDependencies { get; set; }
+        public Action<AgentToolRegistry> RegisterTools { get; set; }
         public string AppDataDirectory { get; set; }
     }
 }

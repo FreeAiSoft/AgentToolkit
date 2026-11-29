@@ -434,7 +434,7 @@ namespace Agent.Core.AgentTools
                             }
                             break; // skip the rest of this turn and re-prompt the model
                         }
-                        var finalText = await ExecuteNativeToolCallAsync(messages, call, mode, effectiveBudget, cancellationToken, registry, allowedPermissions).ConfigureAwait(false);
+                        var finalText = await ExecuteNativeToolCallAsync(messages, call, toolCallingMode, mode, effectiveBudget, cancellationToken, registry, allowedPermissions).ConfigureAwait(false);
                         if (finalText != null)
                         {
                             // The assistant "tool_calls" block above may list further calls after the one that
@@ -489,7 +489,7 @@ namespace Agent.Core.AgentTools
                     }
                     if (repetition == RepetitionAction.Nudge)
                         break; // skip the rest of this turn and re-prompt the model
-                    var finalText = await ExecuteJsonToolCallAsync(messages, call, mode, effectiveBudget, cancellationToken, registry, allowedPermissions).ConfigureAwait(false);
+                    var finalText = await ExecuteJsonToolCallAsync(messages, call, toolCallingMode, mode, effectiveBudget, cancellationToken, registry, allowedPermissions).ConfigureAwait(false);
                     if (finalText != null)
                         return Result(finalText, response.Reasoning, messages);
                 }
@@ -684,10 +684,40 @@ namespace Agent.Core.AgentTools
             return response;
         }
 
+        /// <summary>Executes a tool body, running spawn_agent as a nested agent loop instead of a catalogue handler.</summary>
+        private async Task<string> ExecuteToolAsync(
+            IAgentTool tool,
+            JObject arguments,
+            AgentMode mode,
+            ContextBudget budget,
+            AgentToolRegistry registry,
+            AgentPermissions allowedPermissions,
+            ToolCallingMode toolCallingMode,
+            CancellationToken cancellationToken)
+        {
+            if (string.Equals(tool.Name, "spawn_agent", StringComparison.OrdinalIgnoreCase))
+            {
+                return await SubAgentRunner.RunAsync(
+                    _ai,
+                    registry,
+                    mode,
+                    toolCallingMode,
+                    allowedPermissions,
+                    budget,
+                    _systemPromptFactory,
+                    arguments?["system_prompt"]?.Value<string>() ?? "",
+                    arguments?["task"]?.Value<string>() ?? "",
+                    cancellationToken).ConfigureAwait(false);
+            }
+
+            return await tool.ExecuteAsync(arguments, cancellationToken).ConfigureAwait(false);
+        }
+
         /// <summary>Executes one native tool call and appends the tool result to the transcript.</summary>
         private async Task<string> ExecuteNativeToolCallAsync(
             List<ChatMessageData> messages,
             NativeToolCall call,
+            ToolCallingMode toolCallingMode,
             AgentMode mode,
             ContextBudget budget,
             CancellationToken cancellationToken,
@@ -747,7 +777,7 @@ namespace Agent.Core.AgentTools
             {
                 ToolExecutionBus.RaiseStarted(new AgentToolCall { ToolName = tool.Name, Blocked = false });
 
-                resultText = await tool.ExecuteAsync(args, cancellationToken).ConfigureAwait(false);
+                resultText = await ExecuteToolAsync(tool, args, mode, budget, registry, allowedPermissions, toolCallingMode, cancellationToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {
@@ -792,6 +822,7 @@ namespace Agent.Core.AgentTools
         private async Task<string> ExecuteJsonToolCallAsync(
             List<ChatMessageData> messages,
             AgentToolCallSpec call,
+            ToolCallingMode toolCallingMode,
             AgentMode mode,
             ContextBudget budget,
             CancellationToken cancellationToken,
@@ -848,7 +879,7 @@ namespace Agent.Core.AgentTools
             {
                 ToolExecutionBus.RaiseStarted(new AgentToolCall { ToolName = tool.Name, Blocked = false });
 
-                resultText = await tool.ExecuteAsync(call.Arguments, cancellationToken).ConfigureAwait(false);
+                resultText = await ExecuteToolAsync(tool, call.Arguments, mode, budget, registry, allowedPermissions, toolCallingMode, cancellationToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {

@@ -63,16 +63,30 @@ namespace Agent.Core.AgentTools
 
         /// <summary>
         /// Builds an <see cref="AgentToolRegistry"/> containing one registered tool per catalog
-        /// entry. Handlers come from <paramref name="handlers"/>; a tool without an injected
-        /// handler stays visible to the model but answers "not available in this host".
+        /// entry. When <paramref name="handlers"/> is null the catalog is populated with the
+        /// dependency-backed defaults from <see cref="DefaultNativeToolHandlers"/>, so every
+        /// native tool works out of the box; a tool whose slot is still null stays visible to the
+        /// model but answers "not available in this host".
         /// </summary>
-        public static AgentToolRegistry BuildRegistry(NativeToolHandlers handlers = null)
+        public static AgentToolRegistry BuildRegistry(
+            NativeToolHandlers handlers = null,
+            NativeToolHostDependencies dependencies = null,
+            IEnumerable<IAgentTool> extraTools = null)
         {
-            handlers = handlers ?? new NativeToolHandlers();
+            handlers = handlers ?? DefaultNativeToolHandlers.Create(dependencies ?? NativeToolHostDependencies.AutoDetect());
             var registry = new AgentToolRegistry();
 
             foreach (var entry in All)
                 registry.Register(Create(entry, handlers));
+
+            if (extraTools != null)
+            {
+                foreach (var tool in extraTools)
+                {
+                    if (tool != null)
+                        registry.Register(tool);
+                }
+            }
 
             return registry;
         }

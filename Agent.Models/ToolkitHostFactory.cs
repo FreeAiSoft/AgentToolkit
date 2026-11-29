@@ -64,6 +64,8 @@ namespace Agent.Models
                 UiStateStore = config.UiStateStore,
                 RuntimeProvider = config.RuntimeProvider,
                 HostActions = config.HostActions,
+                NativeToolDependencies = config.NativeToolDependencies,
+                RegisterTools = config.RegisterTools,
                 AppDataDirectory = appDataDirectory
             };
         }

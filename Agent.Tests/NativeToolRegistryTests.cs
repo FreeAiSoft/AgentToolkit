@@ -50,7 +50,8 @@ namespace Agent.Tests
                 Assert.That(string.IsNullOrWhiteSpace(tool.ParametersSchema), Is.False, entry.Name + ": empty schema");
 
                 var result = await tool.ExecuteAsync(new JObject(), CancellationToken.None);
-                Assert.That(string.IsNullOrWhiteSpace(result), Is.False, entry.Name + ": empty fallback result");
+                var fallback = "Tool \"" + entry.Name + "\" is not available in this host: no implementation was injected.";
+                Assert.That(result ?? "", Is.Not.EqualTo(fallback), entry.Name + ": fallback result instead of a real handler");
             }
         }
 
@@ -79,6 +80,31 @@ namespace Agent.Tests
             Assert.That(registry.ForMode(AgentMode.Act, AgentPermissions.All).Select(t => t.Name), Does.Not.Contain("git_status"));
             Assert.That(registry.TryGetExecutableTool("git_status", AgentMode.Act, AgentPermissions.All, out _, out var reason), Is.False);
             Assert.That(reason, Does.Contain("disabled"));
+        }
+
+        [Test]
+        public void BuildRegistry_ExtraTools_AreRegisteredWithoutOverridingNatives()
+        {
+            var extra = new AgentTool("extra_tool", "extra", "{}", false, (a, c) => Task.FromResult("extra"));
+            var registry = NativeToolCatalog.BuildRegistry(extraTools: new[] { extra });
+
+            Assert.That(registry.Find("extra_tool"), Is.Not.Null);
+            Assert.That(registry.Find("read_files"), Is.Not.Null);
+            Assert.That(registry.Find("extra_tool").Description, Is.EqualTo("extra"));
+        }
+
+        [Test]
+        public async Task BuildRegistry_ExplicitHandlers_OverrideDefaults()
+        {
+            var handlers = new NativeToolHandlers
+            {
+                GitStatus = (a, c) => Task.FromResult("custom-git-status")
+            };
+
+            var registry = NativeToolCatalog.BuildRegistry(handlers);
+            var result = await registry.Find("git_status").ExecuteAsync(new JObject(), CancellationToken.None);
+
+            Assert.That(result, Is.EqualTo("custom-git-status"));
         }
 
         private static AgentPermissions ExpectedPermission(string name, bool mutates)

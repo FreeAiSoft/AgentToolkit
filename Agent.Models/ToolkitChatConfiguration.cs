@@ -1,4 +1,5 @@
 using System;
+using Agent.Core.AgentTools;
 using Agent.Core.Contracts;
 
 namespace Agent.Models
@@ -27,6 +28,12 @@ namespace Agent.Models
 
         /// <summary>Agent runtime override; null selects the stub runtime.</summary>
         public IAgentRuntimeProvider RuntimeProvider { get; set; }
+
+        /// <summary>Optional native-tool host dependencies (repository root, read roots, skills path, ...).</summary>
+        public NativeToolHostDependencies NativeToolDependencies { get; set; }
+
+        /// <summary>Optional callback that registers additional tools into the default registry.</summary>
+        public Action<AgentToolRegistry> RegisterTools { get; set; }
 
         /// <summary>Host-specific actions override; null selects <c>NullHostActions</c>.</summary>
         public IChatHostActions HostActions { get; set; }

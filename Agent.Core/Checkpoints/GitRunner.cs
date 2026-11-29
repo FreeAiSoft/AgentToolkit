@@ -8,7 +8,7 @@ using Agent.Core.Services;
 
 namespace Agent.Core.Checkpoints
 {
-    internal sealed class GitResult
+    public sealed class GitResult
     {
         public int ExitCode { get; set; } = -1;
 
@@ -19,7 +19,7 @@ namespace Agent.Core.Checkpoints
         public bool Success => ExitCode == 0;
     }
 
-    internal interface IGitRunner
+    public interface IGitRunner
     {
         Task<GitResult> RunAsync(string workingDir, IReadOnlyList<string> args, CancellationToken ct, int timeoutSeconds = 120);
     }
@@ -29,7 +29,7 @@ namespace Agent.Core.Checkpoints
     /// git variables (GIT_DIR, GIT_WORK_TREE, ...) cannot redirect a checkpoint
     /// operation to a different repository.
     /// </summary>
-    internal sealed class ProcessGitRunner : IGitRunner
+    public sealed class ProcessGitRunner : IGitRunner
     {
         public async Task<GitResult> RunAsync(string workingDir, IReadOnlyList<string> args, CancellationToken ct, int timeoutSeconds = 120)
         {
