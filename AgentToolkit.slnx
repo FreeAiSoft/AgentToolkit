@@ -1,9 +1,6 @@
 <Solution>
   <Folder Name="/Solution Items/">
     <File Path="agents.md" />
-    <File Path="chat-control-fixes-plan.md" />
-    <File Path="chat-ux-fixes-plan.md" />
-    <File Path="final-answer-duplication-plan.md" />
   </Folder>
   <Project Path="Agent.ChatHost.Extended/Agent.ChatHost.Extended.csproj" />
   <Project Path="Agent.ChatHost/Agent.ChatHost.csproj" />
