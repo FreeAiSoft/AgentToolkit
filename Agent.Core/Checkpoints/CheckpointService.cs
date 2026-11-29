@@ -88,7 +88,7 @@ namespace Agent.Core.Checkpoints
             await RunGitAsync(ct, "init", "--template=").ConfigureAwait(false);
             await RunGitAsync(ct, "config", "core.worktree", _options.WorkspaceDir).ConfigureAwait(false);
             await RunGitAsync(ct, "config", "commit.gpgSign", "false").ConfigureAwait(false);
-            await RunGitAsync(ct, "config", "user.name", "RPAWriter").ConfigureAwait(false);
+            await RunGitAsync(ct, "config", "user.name", "AgentChat").ConfigureAwait(false);
             await RunGitAsync(ct, "config", "user.email", "noreply@example.com").ConfigureAwait(false);
             await WriteExcludeFileAsync().ConfigureAwait(false);
 

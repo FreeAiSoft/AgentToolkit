@@ -91,7 +91,13 @@ namespace Agent.Core.Providers
                 Protocol = AiProviderProtocol.OpenAiCompatible,
                 DefaultBaseUrl = "https://api.deepseek.com/v1",
                 RequiresApiKey = true,
-                DefaultModel = "deepseek-chat",
+                DefaultModel = "deepseek-flash",
+                Models = new[]
+                {
+                    new AiModelInfo { Id = "deepseek-flash", Name = "DeepSeek Flash" },
+                    new AiModelInfo { Id = "deepseek-v4-pro", Name = "DeepSeek V4 Pro" }
+                },
+
                 Capabilities = AiProviderCapabilities.Reasoning | AiProviderCapabilities.PromptCache | AiProviderCapabilities.Streaming | AiProviderCapabilities.Tools,
                 ContextWindowSize = 65536,
                 DocsUrl = "https://api-docs.deepseek.com"

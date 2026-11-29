@@ -42,6 +42,18 @@ namespace Agent.Tests
         }
 
         [Test]
+        public void AiProviderCatalog_DeepSeek_ExposesModelPicker()
+        {
+            var spec = AiProviderCatalog.Find(AiProviderId.DeepSeek);
+
+            Assert.That(spec, Is.Not.Null);
+            Assert.That(spec.Models, Is.Not.Null);
+            Assert.That(spec.Models.Select(m => m.Id), Is.EqualTo(new[] { "deepseek-flash", "deepseek-v4-pro" }));
+            Assert.That(spec.DefaultModel, Is.EqualTo("deepseek-flash"));
+        }
+
+
+        [Test]
         public void AiProviderFactory_NoKey_ReturnsStub()
         {
             var provider = AiProviderFactory.Create(new SettingsData { ApiKey = "" });

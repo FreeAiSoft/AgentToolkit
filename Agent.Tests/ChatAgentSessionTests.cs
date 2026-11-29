@@ -9,6 +9,7 @@ using Agent.Core.AgentTools;
 using Agent.Core.Context;
 using Agent.Core.Models;
 using Agent.Core.Contracts;
+using Agent.Core.Services;
 
 using Agent.Models;
 using Agent.Tests.Fakes;
@@ -47,6 +48,13 @@ namespace Agent.Tests
             return new ChatAgentSession(model, runtime, actions);
         }
 
+        private static ToolCallProgressTracker AttachToolTracker(ChatModel model)
+        {
+            var tracker = new ToolCallProgressTracker(() => model.Messages, action => action());
+            tracker.Attach();
+            return tracker;
+        }
+
         [Test]
         public async Task SendAsync_Success_SetsIdlePhaseAndNoResumableRun()
         {
@@ -74,6 +82,396 @@ namespace Agent.Tests
             Assert.That(model.Messages[1].Text, Is.EqualTo("hello"));
             Assert.That(model.Messages[1].IsPartial, Is.False);
         }
+
+        [Test]
+        public async Task SendAsync_JsonFinalContent_ShowsParsedText()
+        {
+            var model = new ChatModel(new FakeChatHistoryStore());
+            var json = "{\"action\":\"final\",\"text\":\"Привет\"}";
+            var provider = new FakeStreamingAiProvider((call, progress, ct) =>
+            {
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentBegin, SegmentId = "c1" });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentDelta, Text = json });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentEnd, Text = json });
+                return Task.FromResult(new ChatResponse { Answer = json });
+            });
+
+            var session = CreateSession(model, provider, new FakeChatHostActions());
+            await session.SendAsync("hi", null);
+
+            Assert.That(model.Messages.Count, Is.EqualTo(2));
+            Assert.That(model.Messages[1].Kind, Is.EqualTo(ChatMessageKind.ResultAnswerPlan));
+            Assert.That(model.Messages[1].Text, Is.EqualTo("Привет"));
+        }
+
+        [Test]
+        public async Task SendAsync_SubmitAndExitFinal_ShowsSingleResultAnswerWithoutToolCard()
+        {
+            var model = new ChatModel(new FakeChatHistoryStore());
+            var registry = new AgentToolRegistry();
+            registry.Register(new AgentTool("submit_and_exit", "submit", "{}", mutates: false,
+                (a, c) => Task.FromResult("The summary result"),
+                completesRun: true));
+
+            var jsonToolCall = "{\"action\":\"tool_call\",\"tool\":\"submit_and_exit\",\"arguments\":{\"summary\":\"The summary result\",\"verified\":true}}";
+
+            var provider = new FakeStreamingAiProvider((call, progress, ct) =>
+            {
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentBegin, SegmentId = "c1" });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentDelta, Text = jsonToolCall });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentEnd, Text = jsonToolCall });
+                return Task.FromResult(new ChatResponse { Answer = jsonToolCall });
+            });
+
+            var budget = new ContextBudget { MaxIterations = 4 };
+            var runner = new AgentRunner(provider, registry, _ => "system prompt", budget, null, ToolCallingMode.JsonChat, AgentPermissions.All, null);
+            var runtime = new FakeAgentRuntimeProvider(() => runner, budget);
+            var session = new ChatAgentSession(model, runtime, new FakeChatHostActions());
+
+            var tracker = AttachToolTracker(model);
+            try
+            {
+                await session.SendAsync("hi", null);
+
+                var finalAnswers = model.Messages
+                    .Where(m => m.Kind == ChatMessageKind.ResultAnswerPlan || m.Kind == ChatMessageKind.ResultAnswerAct)
+                    .ToList();
+
+                Assert.Multiple(() =>
+                {
+                    Assert.That(finalAnswers.Count, Is.EqualTo(1), "submit_and_exit summary should be shown as a single final-answer card");
+                    if (finalAnswers.Count == 1)
+                        Assert.That(finalAnswers[0].Text, Is.EqualTo("The summary result"));
+                    Assert.That(model.Messages.Any(m => m.Kind == ChatMessageKind.ToolCall && ((ToolCallPayload)m.Payload).ToolName == "submit_and_exit"), Is.False, "submit_and_exit must not be shown as a tool-call card");
+                });
+            }
+            finally
+            {
+                tracker.Detach();
+            }
+        }
+
+        [Test]
+        public async Task SendAsync_NativeContentWithSubmitAndExit_ShowsSingleFinalAnswer()
+        {
+            var model = new ChatModel(new FakeChatHistoryStore());
+            var registry = new AgentToolRegistry();
+            registry.Register(new AgentTool("submit_and_exit", "submit", "{}", mutates: false,
+                (a, c) => Task.FromResult("The summary result"),
+                completesRun: true));
+
+            var content = "Преамбула перед завершением";
+
+            var provider = new FakeStreamingAiProvider((call, progress, ct) =>
+            {
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentBegin, SegmentId = "c1" });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentDelta, Text = content });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentEnd, Text = content });
+                return Task.FromResult(new ChatResponse
+                {
+                    Answer = content,
+                    ToolCalls = new List<NativeToolCall>
+                    {
+                        new NativeToolCall { Id = "call_1", Name = "submit_and_exit" }
+                    }
+                });
+            });
+
+            var budget = new ContextBudget { MaxIterations = 4 };
+            var runner = new AgentRunner(provider, registry, _ => "system prompt", budget, null, ToolCallingMode.Native, AgentPermissions.All, null);
+            var runtime = new FakeAgentRuntimeProvider(() => runner, budget);
+            var session = new ChatAgentSession(model, runtime, new FakeChatHostActions());
+
+            var tracker = AttachToolTracker(model);
+            try
+            {
+                await session.SendAsync("hi", null);
+
+                var finalAnswers = model.Messages
+                    .Where(m => m.Kind == ChatMessageKind.ResultAnswerPlan || m.Kind == ChatMessageKind.ResultAnswerAct)
+                    .ToList();
+
+                Assert.Multiple(() =>
+                {
+                    Assert.That(finalAnswers.Count, Is.EqualTo(1), "content preamble + submit_and_exit must produce a single final-answer card");
+                    if (finalAnswers.Count == 1)
+                        Assert.That(finalAnswers[0].Text, Is.EqualTo("The summary result"), "the submit_and_exit summary should be the single final answer");
+                    Assert.That(model.Messages.Any(m => m.Kind == ChatMessageKind.ToolCall && ((ToolCallPayload)m.Payload).ToolName == "submit_and_exit"), Is.False, "submit_and_exit must not be shown as a tool-call card");
+                });
+            }
+            finally
+            {
+                tracker.Detach();
+            }
+        }
+
+        [Test]
+        public async Task SendAsync_NativeTextWithToolCallThenFinal_ShowsSingleFinalAnswer()
+        {
+            var model = new ChatModel(new FakeChatHistoryStore());
+            var registry = new AgentToolRegistry();
+            registry.Register(new AgentTool("dummy_tool", "dummy", "{}", mutates: false,
+                (a, c) => Task.FromResult("tool-result")));
+
+            var provider = new FakeStreamingAiProvider((call, progress, ct) =>
+            {
+                if (call == 1 || call == 2)
+                {
+                    var preamble = "Преамбула " + call;
+                    progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentBegin, SegmentId = "c" + call });
+                    progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentDelta, Text = preamble });
+                    progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentEnd, Text = preamble });
+                    return Task.FromResult(new ChatResponse
+                    {
+                        Answer = preamble,
+                        FinishReason = "tool_calls",
+                        ToolCalls = new List<NativeToolCall>
+                        {
+                            new NativeToolCall { Id = "call_" + call, Name = "dummy_tool" }
+                        }
+                    });
+                }
+
+                var final = "Финальный ответ";
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentBegin, SegmentId = "c3" });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentDelta, Text = final });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentEnd, Text = final });
+                return Task.FromResult(new ChatResponse { Answer = final, FinishReason = "stop" });
+            });
+
+            var budget = new ContextBudget { MaxIterations = 6 };
+            var runner = new AgentRunner(provider, registry, _ => "system prompt", budget, null,
+                ToolCallingMode.Native, AgentPermissions.All, null);
+            var runtime = new FakeAgentRuntimeProvider(() => runner, budget);
+            var session = new ChatAgentSession(model, runtime, new FakeChatHostActions());
+
+            var tracker = AttachToolTracker(model);
+            try
+            {
+                await session.SendAsync("hi", null);
+
+                var finalAnswers = model.Messages
+                    .Where(m => m.Kind == ChatMessageKind.ResultAnswerPlan || m.Kind == ChatMessageKind.ResultAnswerAct)
+                    .ToList();
+
+                var preambles = model.Messages
+                    .Where(m => m.Kind == ChatMessageKind.AgentText)
+                    .ToList();
+
+                Assert.Multiple(() =>
+                {
+                    Assert.That(finalAnswers.Count, Is.EqualTo(1),
+                        "text preambles + tool calls must not each render as a final answer");
+                    if (finalAnswers.Count == 1)
+                        Assert.That(finalAnswers[0].Text, Is.EqualTo("Финальный ответ"));
+                    Assert.That(preambles.Count, Is.EqualTo(2),
+                        "each text preamble must stay visible as a plain agent-text card");
+                    if (preambles.Count == 2)
+                    {
+                        Assert.That(preambles[0].Text, Is.EqualTo("Преамбула 1"));
+                        Assert.That(preambles[1].Text, Is.EqualTo("Преамбула 2"));
+                    }
+                });
+            }
+            finally
+            {
+                tracker.Detach();
+            }
+        }
+
+        [Test]
+        public async Task SendAsync_JsonFinal_ProducesExactlyOneResultAnswerCard()
+        {
+            var model = new ChatModel(new FakeChatHistoryStore());
+            var json = "{\"action\":\"final\",\"text\":\"Привет\"}";
+            var provider = new FakeStreamingAiProvider((call, progress, ct) =>
+            {
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentBegin, SegmentId = "c1" });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentDelta, Text = json });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentEnd, Text = json });
+                return Task.FromResult(new ChatResponse { Answer = json });
+            });
+
+            var session = CreateSession(model, provider, new FakeChatHostActions());
+            await session.SendAsync("hi", null);
+
+            var finalAnswers = model.Messages
+                .Where(m => m.Kind == ChatMessageKind.ResultAnswerPlan || m.Kind == ChatMessageKind.ResultAnswerAct)
+                .ToList();
+
+            Assert.That(finalAnswers.Count, Is.EqualTo(1));
+            Assert.That(finalAnswers[0].Text, Is.EqualTo("Привет"));
+        }
+
+        [Test]
+        public async Task SendAsync_MaxTokensTruncatedThenRecovered_ShowsSingleFinalAnswer()
+        {
+            var model = new ChatModel(new FakeChatHistoryStore());
+            var truncated = "{\"action\":\"final\",\"text\":\"частич\"}";
+            var complete = "{\"action\":\"final\",\"text\":\"полный ответ\"}";
+
+            var provider = new FakeStreamingAiProvider((call, progress, ct) =>
+            {
+                if (call == 1)
+                {
+                    progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentBegin, SegmentId = "c1" });
+                    progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentDelta, Text = truncated });
+                    progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentEnd, Text = truncated });
+                    return Task.FromResult(new ChatResponse { Answer = truncated, FinishReason = "length" });
+                }
+
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentBegin, SegmentId = "c2" });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentDelta, Text = complete });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentEnd, Text = complete });
+                return Task.FromResult(new ChatResponse { Answer = complete, FinishReason = "stop" });
+            });
+
+            var session = CreateSession(model, provider, new FakeChatHostActions());
+            await session.SendAsync("hi", null);
+
+            var finalAnswers = model.Messages
+                .Where(m => m.Kind == ChatMessageKind.ResultAnswerPlan || m.Kind == ChatMessageKind.ResultAnswerAct)
+                .ToList();
+
+            Assert.That(finalAnswers.Count, Is.EqualTo(1), "truncated answer must be discarded before the max-tokens nudge re-streams the full answer");
+            Assert.That(finalAnswers[0].Text, Is.EqualTo("полный ответ"));
+        }
+
+        [Test]
+        public async Task SendAsync_ToolCallThenFinal_HidesIntermediateToolCallJson()
+        {
+            var model = new ChatModel(new FakeChatHistoryStore());
+            var registry = new AgentToolRegistry();
+            registry.Register(new AgentTool("my_tool", "test tool", "{}", mutates: false, (a, c) => Task.FromResult("tool-result")));
+
+            var jsonToolCall = "{\"action\":\"tool_call\",\"tool\":\"my_tool\",\"arguments\":{}}";
+            var jsonFinal = "{\"action\":\"final\",\"text\":\"готово\"}";
+
+            var provider = new FakeStreamingAiProvider((call, progress, ct) =>
+            {
+                if (call == 1)
+                {
+                    progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentBegin, SegmentId = "c1" });
+                    progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentDelta, Text = jsonToolCall });
+                    progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentEnd, Text = jsonToolCall });
+                    return Task.FromResult(new ChatResponse { Answer = jsonToolCall });
+                }
+
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentBegin, SegmentId = "c2" });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentDelta, Text = jsonFinal });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentEnd, Text = jsonFinal });
+                return Task.FromResult(new ChatResponse { Answer = jsonFinal });
+            });
+
+            var budget = new ContextBudget { MaxIterations = 4 };
+            var runtime = new FakeAgentRuntimeProvider(
+                () => new AgentRunner(provider, registry, _ => "system prompt", budget, null, ToolCallingMode.JsonChat, AgentPermissions.All, null),
+                budget);
+
+            var session = new ChatAgentSession(model, runtime, new FakeChatHostActions());
+            await session.SendAsync("hi", null);
+
+            Assert.That(model.Messages.Count, Is.EqualTo(2));
+            Assert.That(model.Messages[0].Kind, Is.EqualTo(ChatMessageKind.User));
+            Assert.That(model.Messages[1].Kind, Is.EqualTo(ChatMessageKind.ResultAnswerPlan));
+            Assert.That(model.Messages[1].Text, Is.EqualTo("готово"));
+            Assert.That(model.Messages.Any(m => m.Text != null && m.Text.Contains("tool_call")), Is.False);
+        }
+
+        [Test]
+        public async Task SendAsync_ToolCallWithReasoning_HidesJsonButKeepsReasoning()
+        {
+            var model = new ChatModel(new FakeChatHistoryStore());
+            var registry = new AgentToolRegistry();
+            registry.Register(new AgentTool("my_tool", "test tool", "{}", mutates: false, (a, c) => Task.FromResult("tool-result")));
+
+            var jsonToolCall = "{\"action\":\"tool_call\",\"tool\":\"my_tool\",\"arguments\":{}}";
+            var jsonFinal = "{\"action\":\"final\",\"text\":\"готово\"}";
+
+            var provider = new FakeStreamingAiProvider((call, progress, ct) =>
+            {
+                var reason = call == 1 ? "think-1" : "think-2";
+                var content = call == 1 ? jsonToolCall : jsonFinal;
+                var contentSegment = call == 1 ? "c1" : "c2";
+
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ReasoningBegin, SegmentId = "r" + call });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ReasoningDelta, Text = reason });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ReasoningEnd, Text = reason });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentBegin, SegmentId = contentSegment });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentDelta, Text = content });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentEnd, Text = content });
+                return Task.FromResult(new ChatResponse { Answer = content, Reasoning = reason });
+            });
+
+            var budget = new ContextBudget { MaxIterations = 4 };
+            var runtime = new FakeAgentRuntimeProvider(
+                () => new AgentRunner(provider, registry, _ => "system prompt", budget, null, ToolCallingMode.JsonChat, AgentPermissions.All, null),
+                budget);
+
+            var session = new ChatAgentSession(model, runtime, new FakeChatHostActions());
+            await session.SendAsync("hi", null);
+
+            // User + reasoning(turn 1) + reasoning(turn 2) + final answer; the raw tool-call JSON
+            // card from turn 1 is removed from the transcript.
+            Assert.That(model.Messages.Count, Is.EqualTo(4));
+            Assert.That(model.Messages[0].Kind, Is.EqualTo(ChatMessageKind.User));
+            Assert.That(model.Messages[1].Kind, Is.EqualTo(ChatMessageKind.AgentText));
+            Assert.That(model.Messages[1].Reasoning, Is.EqualTo("think-1"));
+            Assert.That(model.Messages[1].Text, Is.EqualTo(""));
+            Assert.That(model.Messages[2].Kind, Is.EqualTo(ChatMessageKind.AgentText));
+            Assert.That(model.Messages[2].Reasoning, Is.EqualTo("think-2"));
+            Assert.That(model.Messages[3].Kind, Is.EqualTo(ChatMessageKind.ResultAnswerPlan));
+            Assert.That(model.Messages[3].Text, Is.EqualTo("готово"));
+            Assert.That(model.Messages.Any(m => m.Text != null && m.Text.Contains("tool_call")), Is.False);
+        }
+        [Test]
+        public async Task SendAsync_DsmlToolCallThenFinal_HidesIntermediateToolCallCard()
+        {
+            var model = new ChatModel(new FakeChatHistoryStore());
+            var registry = new AgentToolRegistry();
+            registry.Register(new AgentTool("my_tool", "test tool", "{}", mutates: false, (a, c) => Task.FromResult("tool-result")));
+
+            var dsmlToolCall =
+                "<invoke name=\"tool_call\">" +
+                "<parameter name=\"tool\" string=\"true\">my_tool</parameter>" +
+                "<parameter name=\"arguments\" string=\"false\">{}</parameter>" +
+                "</invoke>";
+            var jsonFinal = "{\"action\":\"final\",\"text\":\"готово\"}";
+
+            var provider = new FakeStreamingAiProvider((call, progress, ct) =>
+            {
+                if (call == 1)
+                {
+                    progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentBegin, SegmentId = "c1" });
+                    progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentDelta, Text = dsmlToolCall });
+                    progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentEnd, Text = dsmlToolCall });
+                    return Task.FromResult(new ChatResponse { Answer = dsmlToolCall });
+                }
+
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentBegin, SegmentId = "c2" });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentDelta, Text = jsonFinal });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentEnd, Text = jsonFinal });
+                return Task.FromResult(new ChatResponse { Answer = jsonFinal });
+            });
+
+            var budget = new ContextBudget { MaxIterations = 4 };
+            var runtime = new FakeAgentRuntimeProvider(
+                () => new AgentRunner(provider, registry, _ => "system prompt", budget, null, ToolCallingMode.JsonChat, AgentPermissions.All, null),
+                budget);
+
+            var session = new ChatAgentSession(model, runtime, new FakeChatHostActions());
+            await session.SendAsync("hi", null);
+
+            Assert.That(model.Messages.Count, Is.EqualTo(2));
+            Assert.That(model.Messages[0].Kind, Is.EqualTo(ChatMessageKind.User));
+            Assert.That(model.Messages[1].Kind, Is.EqualTo(ChatMessageKind.ResultAnswerPlan));
+            Assert.That(model.Messages[1].Text, Is.EqualTo("готово"));
+            Assert.That(model.Messages.Any(m => m.Text != null && m.Text.Contains("invoke")), Is.False);
+        }
+
+
+
+
 
         [Test]
         public async Task SendAsync_ReasoningThenContent_KeepsAnswerInSeparateMessage()
@@ -376,6 +774,93 @@ namespace Agent.Tests
             Assert.That(createCount, Is.EqualTo(2), "RebuildRuntime must recreate the runner so newly saved settings take effect.");
         }
 
+        [Test]
+        public async Task SendAsync_Success_RaisesTurnCompleted()
+        {
+            var model = new ChatModel(new FakeChatHistoryStore());
+            var provider = new FakeStreamingAiProvider((call, progress, ct) =>
+            {
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentBegin, SegmentId = "c1" });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentDelta, Text = "hello" });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentEnd, Text = "hello" });
+                return Task.FromResult(new ChatResponse { Answer = "hello" });
+            });
+
+            var completed = 0;
+            model.TurnCompleted += (_, __) => completed++;
+
+            var session = CreateSession(model, provider, new FakeChatHostActions());
+            await session.SendAsync("hi", null);
+
+            Assert.That(completed, Is.EqualTo(1), "A successful turn must raise TurnCompleted exactly once.");
+        }
+
+        [Test]
+        public async Task SendAsync_Cancelled_DoesNotRaiseTurnCompleted()
+        {
+            var model = new ChatModel(new FakeChatHistoryStore());
+            var firstStarted = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+            var provider = new FakeStreamingAiProvider(async (call, progress, ct) =>
+            {
+                firstStarted.TrySetResult(true);
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentBegin, SegmentId = "c1" });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentDelta, Text = "partial" });
+                await Task.Delay(Timeout.Infinite, ct).ConfigureAwait(false);
+                return new ChatResponse { Answer = "unreachable" };
+            });
+
+            var completed = 0;
+            model.TurnCompleted += (_, __) => completed++;
+
+            var session = CreateSession(model, provider, new FakeChatHostActions());
+            var sendTask = session.SendAsync("hi", null);
+            await firstStarted.Task.ConfigureAwait(false);
+
+            session.Cancel();
+            await sendTask.ConfigureAwait(false);
+
+            Assert.That(completed, Is.EqualTo(0), "A cancelled turn must not raise TurnCompleted.");
+        }
+
+        [Test]
+        public async Task SendAsync_Error_DoesNotRaiseTurnCompleted()
+        {
+            var model = new ChatModel(new FakeChatHistoryStore());
+            var provider = new FakeStreamingAiProvider((call, progress, ct) => throw new InvalidOperationException("boom"));
+
+            var completed = 0;
+            model.TurnCompleted += (_, __) => completed++;
+
+            var session = CreateSession(model, provider, new FakeChatHostActions());
+            await session.SendAsync("hi", null);
+
+            Assert.That(completed, Is.EqualTo(0), "A failed turn must not raise TurnCompleted.");
+        }
+
+        [Test]
+        public async Task SendAsync_ScopesTranscriptToActiveConversation()
+        {
+            var model = new ChatModel(new FakeChatHistoryStore());
+            var provider = new FakeStreamingAiProvider((call, progress, ct) =>
+            {
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentBegin, SegmentId = "c1" });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentDelta, Text = "ok" });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentEnd, Text = "ok" });
+                return Task.FromResult(new ChatResponse { Answer = "ok" });
+            });
+
+            var budget = new ContextBudget { MaxIterations = 4 };
+            var scoped = new ScopedRuntimeProvider(() => CreateRunner(provider, budget), budget);
+            var session = new ChatAgentSession(model, scoped, new FakeChatHostActions());
+
+            await session.SendAsync("hi", null);
+
+            Assert.That(scoped.ConversationId, Is.EqualTo(model.ActiveConversationId));
+            Assert.That(scoped.ConversationId, Is.Not.Empty);
+        }
+
+
         private sealed class CountingRuntimeProvider : IAgentRuntimeProvider
         {
             private readonly Func<AgentRunner> _factory;
@@ -387,6 +872,26 @@ namespace Agent.Tests
             public ContextBudget Budget { get; } = new ContextBudget();
 
             public string CompactSystemPrompt { get; } = "Summarize the conversation.";
+        }
+
+        private sealed class ScopedRuntimeProvider : IAgentRuntimeProvider, IConversationTranscriptScope
+        {
+            private readonly Func<AgentRunner> _factory;
+
+            public ScopedRuntimeProvider(Func<AgentRunner> factory, ContextBudget budget)
+            {
+                _factory = factory;
+                Budget = budget;
+                CompactSystemPrompt = "Summarize the conversation.";
+            }
+
+            public AgentRunner CreateRunner() => _factory();
+
+            public ContextBudget Budget { get; }
+
+            public string CompactSystemPrompt { get; }
+
+            public string ConversationId { get; set; }
         }
 
         private sealed class ManualDispatcherSynchronizationContext : SynchronizationContext

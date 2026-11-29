@@ -246,6 +246,20 @@ namespace Agent.Core.Models
         ReasoningEnd,
 
         ContentBegin,
+        /// <summary>
+        /// Discards the streamed content of the current model call. Used when a truncated final
+        /// answer is going to be re-requested (max-tokens nudge), so the half-written card is
+        /// removed before the full answer streams in instead of leaving "обрывок + полный финал".
+        /// </summary>
+        ContentDiscard,
+
+        /// <summary>
+        /// Demotes the streamed content of the current model call from a final-answer card to a
+        /// plain agent-text card. Used when a native response writes text and also requests tool
+        /// calls: the text is a visible preamble, not the terminal answer.
+        /// </summary>
+        ContentDemoteToText,
+
         ContentDelta,
         ContentEnd,
 
@@ -312,6 +326,22 @@ namespace Agent.Core.Models
         public string SystemPrompt { get; set; }
         public IReadOnlyList<ChatMessageData> Messages { get; set; }
         public int EstimatedInputTokens { get; set; }
+    }
+
+    /// <summary>Reported by a provider after a completed response is returned to the caller.</summary>
+    public class ChatResponseEventArgs : EventArgs
+    {
+        /// <summary>Final answer text.</summary>
+        public string Answer { get; set; }
+
+        /// <summary>Model reasoning/thinking text, or empty when the provider does not emit it.</summary>
+        public string Reasoning { get; set; }
+
+        /// <summary>Provider-reported finish reason (e.g. "stop" or "length").</summary>
+        public string FinishReason { get; set; }
+
+        /// <summary>Native tool calls returned by the model (empty in JSON-over-chat mode).</summary>
+        public IReadOnlyList<NativeToolCall> ToolCalls { get; set; } = new List<NativeToolCall>();
     }
 
     /// <summary>Reported by a provider on each retry attempt while a request keeps failing.</summary>

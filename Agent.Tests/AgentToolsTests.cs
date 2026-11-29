@@ -379,6 +379,7 @@ namespace Agent.Tests
             Assert.That(reasoningClosed[1].Text, Is.EqualTo("turn-two"));
         }
 
+
         [Test]
         public async Task RunAsync_ToolBetweenTurns_StreamsSeparateReasoningSegments()
         {

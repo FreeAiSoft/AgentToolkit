@@ -124,7 +124,7 @@ namespace Agent.Core.AgentTools
             var template = PromptLibrary.Load(PromptPaths.ResolvePromptsDirectory(), PromptLibrary.Categories.System, "help-support.txt", PromptDefaults.HelpSupportPrompt);
             var docs = HelpDocumentation.ReadAll();
             var body = string.IsNullOrWhiteSpace(docs)
-                ? "Документация временно недоступна. Вежливо объясни пользователю, как пользоваться расширением RPA Writer, на основе общих знаний."
+                ? "Документация временно недоступна. Вежливо объясни пользователю, как пользоваться расширением Agent Chat, на основе общих знаний."
                 : docs;
 
             return template.Replace("{docs}", body);

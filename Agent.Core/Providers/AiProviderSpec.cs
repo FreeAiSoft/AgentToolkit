@@ -1,3 +1,7 @@
+using System;
+using System.Collections.Generic;
+
+
 namespace Agent.Core.Providers
 {
     /// <summary>
@@ -19,6 +23,9 @@ namespace Agent.Core.Providers
         public bool RequiresApiKey { get; set; } = true;
 
         public string DefaultModel { get; set; } = "";
+
+        /// <summary>Models offered by the provider for the settings UI picker; empty means free-form input only.</summary>
+        public IReadOnlyList<AiModelInfo> Models { get; set; } = Array.Empty<AiModelInfo>();
 
         /// <summary>Default Azure OpenAI <c>api-version</c>; empty for non-Azure providers.</summary>
         public string DefaultAzureApiVersion { get; set; } = "";

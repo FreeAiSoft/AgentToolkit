@@ -16,6 +16,31 @@
     <conv:MarkdownToElementConverter x:Key="MarkdownToElement"/>
     <conv:OptionEqualsAnswerConverter x:Key="OptionEqualsAnswerConverter"/>
 
+    <!-- Implicit tooltip chrome so tooltips stay readable in both themes. Without this the
+         implicit TextBlock style paints the tooltip text with Theme.Text (white in dark mode)
+         while the tooltip keeps the system light background. -->
+    <Style TargetType="ToolTip">
+        <Setter Property="Background" Value="{DynamicResource Theme.Control}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="6,4"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToolTip">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="2"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+
     <Style x:Key="IconButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
@@ -270,6 +295,23 @@
                                         </Style>
                                     </TextBlock.Style>
                                 </TextBlock>
+                                <TextBlock Grid.Column="1" Text="Reasoning"
+                                           Foreground="{DynamicResource Theme.TextSecondary}" FontSize="11"
+                                           VerticalAlignment="Center" Margin="8,0,8,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding ShowReasoning}" Value="True"/>
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </MultiDataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
                                 <TextBlock Grid.Column="2" Text="{Binding TimestampLocal, StringFormat=HH.mm.ss}"
                                            Foreground="{DynamicResource Theme.TextSecondary}" FontSize="11" VerticalAlignment="Center" Margin="0,0,8,0"
                                            ToolTip="{Binding TimestampToolTip}"
@@ -323,6 +365,16 @@
             <DataTrigger Binding="{Binding KindName}" Value="Checkpoint">
                 <Setter Property="IsExpanded" Value="True"/>
             </DataTrigger>
+            <!-- Auto-collapse reasoning-only agent cards once streaming finishes; the
+                 header then shows the "reasoning" label and the chevron re-opens it. -->
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding KindName}" Value="AgentText"/>
+                    <Condition Binding="{Binding HasReasoning}" Value="True"/>
+                    <Condition Binding="{Binding IsThinking}" Value="False"/>
+                </MultiDataTrigger.Conditions>
+                <Setter Property="IsExpanded" Value="False"/>
+            </MultiDataTrigger>
         </Style.Triggers>
     </Style>
 

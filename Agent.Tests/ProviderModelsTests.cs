@@ -35,6 +35,7 @@ namespace Agent.Tests
             Assert.That(spec.DefaultBaseUrl, Is.EqualTo(""));
             Assert.That(spec.RequiresApiKey, Is.True);
             Assert.That(spec.DefaultModel, Is.EqualTo(""));
+            Assert.That(spec.Models, Is.Empty);
             Assert.That(spec.DefaultAzureApiVersion, Is.EqualTo(""));
             Assert.That(spec.Settings, Is.EqualTo(AiProviderSettingFlags.ApiKey));
             Assert.That(spec.Capabilities, Is.EqualTo(AiProviderCapabilities.None));

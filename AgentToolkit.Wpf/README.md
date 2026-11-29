@@ -1,11 +1,10 @@
 # AgentToolkit.Wpf
 
-Shared WPF controls and host helpers for the agent hosts
-(RPAWriter2, VibeCoder, AI-RPA).
+Shared WPF controls and host helpers for agent applications.
 
 This is the only AgentShared assembly that references WPF. It stays on
-`net472` so the VSIX hosts (RPAWriter2, VibeCoder) and the net48 studio
-(AI-RPA) can all consume it.
+`net472` so it can be consumed from both VSIX extensions and net48 desktop
+applications.
 
 > This package bundles the prebuilt `Agent.Toolkit.Wpf.dll`. The UI-free
 > shared code (`Agent.Core`, `Agent.Models`, `Agent.Mvvm`) ships as the
@@ -46,6 +45,11 @@ Or add your local `feed\` folder as a NuGet source and install from there.
 - `SettingsControl` — generic settings panel: save button, section navigation
   and the built-in sections (API, Native tools, General, Sound). Host-specific
   sections are injected through `InsertHostSection`.
+
+- Chat transcripts are written per conversation: `chat-<id>.log` inside the configured
+  `Chat log folder`. **Open log** opens the active conversation's transcript; **Open folder**
+  opens the folder.
+
 
 ### Controls & infrastructure
 

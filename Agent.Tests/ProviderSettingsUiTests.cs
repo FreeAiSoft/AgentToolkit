@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -105,6 +106,45 @@ namespace Agent.Tests
             model.ProviderIndex = IndexOf(AiProviderId.OpenAi);
             Assert.That(model.IsApiKeyVisible, Is.True);
         }
+
+        [Test]
+        public void SettingsModel_DeepSeek_ExposesModelPicker()
+        {
+            var model = NewModel(new SettingsData());
+            model.Load();
+            model.ProviderIndex = IndexOf(AiProviderId.DeepSeek);
+
+            Assert.That(model.IsModelPickerVisible, Is.True);
+            Assert.That(model.AvailableModels.Select(m => m.Id),
+                Is.EqualTo(new[] { "deepseek-flash", "deepseek-v4-pro" }));
+        }
+
+        [Test]
+        public void SettingsModel_OpenAi_HidesModelPicker()
+        {
+            var model = NewModel(new SettingsData());
+            model.Load();
+            model.ProviderIndex = IndexOf(AiProviderId.OpenAi);
+
+            Assert.That(model.IsModelPickerVisible, Is.False);
+            Assert.That(model.AvailableModels, Is.Empty);
+        }
+
+        [Test]
+        public void SettingsModel_ProviderChange_RaisesModelPickerNotifications()
+        {
+            var model = NewModel(new SettingsData());
+            model.Load();
+
+            var changed = new List<string>();
+            model.PropertyChanged += (s, e) => changed.Add(e.PropertyName);
+
+            model.ProviderIndex = IndexOf(AiProviderId.DeepSeek);
+
+            Assert.That(changed, Does.Contain("AvailableModels"));
+            Assert.That(changed, Does.Contain("IsModelPickerVisible"));
+        }
+
 
         [Test]
         public void SettingsModel_IsAzureVisible_True_OnlyForAzure()

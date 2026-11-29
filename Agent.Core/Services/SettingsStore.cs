@@ -174,6 +174,8 @@ namespace Agent.Core.Services
 
         /// <summary>Full path to the chat log file; empty uses the default location next to the extension.</summary>
         public string ChatLogFilePath { get; set; } = "";
+        /// <summary>Full path to the directory where the core chat transcript logger writes; empty uses the default local app-data folder.</summary>
+        public string ChatLogDirectory { get; set; } = "";
 
         /// <summary>Speech recognition provider: "Auto", "OpenAiWhisper" or "Vosk".</summary>
         public string SpeechToTextProvider { get; set; } = "Auto";
@@ -189,6 +191,14 @@ namespace Agent.Core.Services
 
         /// <summary>Automatically send recognized speech instead of inserting it into the input box.</summary>
         public bool SpeechAutoSend { get; set; } = false;
+
+
+        /// <summary>Play a system sound when an agent turn completes successfully.</summary>
+        public bool PlayCompletionSound { get; set; } = true;
+
+        /// <summary>Which system sound to play when an agent turn completes successfully.</summary>
+        public string CompletionSound { get; set; } = "Asterisk";
+
 
         /// <summary>Input device number for voice capture: -1 = system default, 0..n-1 = a NAudio WaveInEvent device.</summary>
         public int MicrophoneDeviceNumber { get; set; } = -1;
@@ -280,6 +290,14 @@ namespace Agent.Core.Services
                 settings.SpeechToTextModel = "whisper-1";
             if (string.IsNullOrWhiteSpace(settings.SpeechToTextLanguage))
                 settings.SpeechToTextLanguage = "ru";
+            if (string.IsNullOrWhiteSpace(settings.CompletionSound) ||
+                (!string.Equals(settings.CompletionSound, "None", StringComparison.OrdinalIgnoreCase) &&
+                 !string.Equals(settings.CompletionSound, "Asterisk", StringComparison.OrdinalIgnoreCase) &&
+                 !string.Equals(settings.CompletionSound, "Beep", StringComparison.OrdinalIgnoreCase) &&
+                 !string.Equals(settings.CompletionSound, "Exclamation", StringComparison.OrdinalIgnoreCase) &&
+                 !string.Equals(settings.CompletionSound, "Question", StringComparison.OrdinalIgnoreCase) &&
+                 !string.Equals(settings.CompletionSound, "Hand", StringComparison.OrdinalIgnoreCase)))
+                settings.CompletionSound = "Asterisk";
             if (settings.MicrophoneDeviceNumber < -1)
                 settings.MicrophoneDeviceNumber = -1;
 
@@ -350,7 +368,7 @@ namespace Agent.Core.Services
         }
     }
 
-    /// <summary>Loads/saves settings at %AppData%\RPAWriter2\&lt;version&gt;\settings.json.</summary>
+    /// <summary>Loads/saves settings at %AppData%\AgentChat\&lt;version&gt;\settings.json.</summary>
     public static class SettingsStore
     {
         public static string SettingsDirectory => AppDataPaths.Resolve();

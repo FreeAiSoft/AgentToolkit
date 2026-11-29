@@ -19,7 +19,7 @@ namespace Agent.Core.Services
     /// Anthropic (Claude) provider: POST {BaseUrl}/v1/messages with the Messages API.
     /// Supports native tool calling, prompt caching (system block) and extended thinking.
     /// </summary>
-    public class AnthropicProvider : IAiProvider, IStreamingAiProvider, ITokenUsageProvider, IMessageNotifier, IPromptNotifier, IRetryNotifier, IPromptReloadable
+    public class AnthropicProvider : IAiProvider, IStreamingAiProvider, ITokenUsageProvider, IMessageNotifier, IPromptNotifier, IRetryNotifier, IPromptReloadable, IChatResponseNotifier
     {
         private const string AnthropicVersion = "2023-06-01";
 
@@ -33,6 +33,9 @@ namespace Agent.Core.Services
         public event EventHandler<TokenUsage> TokenUsageUpdated;
         public event EventHandler<AiMessageEventArgs> MessageSent;
         public event EventHandler<PromptAssembledEventArgs> PromptAssembled;
+
+        /// <summary>Raised after each completed response is returned to the caller.</summary>
+        public event EventHandler<ChatResponseEventArgs> ResponseReceived;
 
         private static readonly Random _random = new Random();
 
@@ -102,6 +105,21 @@ namespace Agent.Core.Services
             });
         }
 
+        private void RaiseResponseReceived(ChatResponse response)
+        {
+            var handler = ResponseReceived;
+            if (handler == null || response == null)
+                return;
+
+            handler(this, new ChatResponseEventArgs
+            {
+                Answer = response.Answer ?? "",
+                Reasoning = response.Reasoning ?? "",
+                FinishReason = response.FinishReason ?? "",
+                ToolCalls = response.ToolCalls ?? new List<NativeToolCall>()
+            });
+        }
+
         public async Task<ChatResponse> ChatAsync(string message, CancellationToken cancellationToken = default)
         {
             RaiseMessageSent("user", message);
@@ -109,7 +127,9 @@ namespace Agent.Core.Services
             RaisePromptAssembled(_prompts.ChatSystemPrompt, messages);
             var obj = await SendAsync(() => BuildRequest(messages, _prompts.ChatSystemPrompt, null, stream: false), cancellationToken).ConfigureAwait(false);
             RecordUsage(obj["usage"]);
-            return ParseChatResponse(obj);
+            var result = ParseChatResponse(obj);
+            RaiseResponseReceived(result);
+            return result;
         }
 
         public Task<ChatResponse> ChatAsync(IReadOnlyList<ChatMessageData> messages, string systemPrompt, CancellationToken cancellationToken = default)
@@ -126,7 +146,9 @@ namespace Agent.Core.Services
             RaisePromptAssembled(systemPrompt, messages);
             var obj = await SendAsync(() => BuildRequest(messages, systemPrompt, tools, stream: false), cancellationToken).ConfigureAwait(false);
             RecordUsage(obj["usage"]);
-            return ParseChatResponse(obj);
+            var result = ParseChatResponse(obj);
+            RaiseResponseReceived(result);
+            return result;
         }
 
         public Task<ChatResponse> ChatStreamingAsync(
@@ -196,7 +218,9 @@ namespace Agent.Core.Services
                         {
                             response.Dispose();
                         }
-                        return new ChatResponse { Answer = content.ToString(), Reasoning = reasoning.ToString(), FinishReason = finishReason.ToString(), ToolCalls = toolCalls };
+                        var result = new ChatResponse { Answer = content.ToString(), Reasoning = reasoning.ToString(), FinishReason = finishReason.ToString(), ToolCalls = toolCalls };
+                        RaiseResponseReceived(result);
+                        return result;
                     }
 
                     var retryAfter = ReadRetryAfter(response);
@@ -359,6 +383,7 @@ namespace Agent.Core.Services
             var promptTokens = 0;
             var cacheReadTokens = 0;
             var completionTokens = 0;
+            var contentOpen = false;
 
             using (var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
             using (var reader = new StreamReader(stream, Encoding.UTF8))
@@ -411,7 +436,11 @@ namespace Agent.Core.Services
                                     break;
                                 case "text":
                                     blockText[startIndex] = new StringBuilder();
-                                    progress?.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentBegin });
+                                    if (!contentOpen)
+                                    {
+                                        progress?.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentBegin });
+                                        contentOpen = true;
+                                    }
                                     break;
                             }
                             break;
@@ -458,7 +487,7 @@ namespace Agent.Core.Services
                                         progress?.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ReasoningEnd, Text = stopText });
                                         break;
                                     case "text":
-                                        progress?.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentEnd, Text = stopText });
+                                        // keep the segment open so consecutive text blocks collapse into one final-answer card
                                         break;
                                 }
                                 contentBlockTypes.Remove(stopIndex);
@@ -479,6 +508,12 @@ namespace Agent.Core.Services
                 }
             }
 
+            if (contentOpen)
+            {
+                progress?.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentEnd, Text = content.ToString() });
+                contentOpen = false;
+            }
+
             foreach (var kv in contentBlockTypes.ToList())
             {
                 var idx = kv.Key;
@@ -490,7 +525,7 @@ namespace Agent.Core.Services
                         progress?.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ReasoningEnd, Text = finalText });
                         break;
                     case "text":
-                        progress?.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentEnd, Text = finalText });
+                        // text blocks are closed once via the contentOpen block above
                         break;
                 }
             }

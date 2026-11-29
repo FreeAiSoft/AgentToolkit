@@ -61,13 +61,12 @@ namespace Agent.Toolkit.Wpf.Controls.Chat
 
         private void LogVisualState(string reason)
         {
-            if (ReasoningExpander == null || AnswerList == null)
+            if (ReasoningContent == null || AnswerList == null)
                 return;
 
             WpfLog.ChatDebug(
                 "[agenttext] " + reason +
-                " expanderIsExpanded=" + ReasoningExpander.IsExpanded +
-                " expanderVisibility=" + ReasoningExpander.Visibility +
+                " reasoningVisibility=" + ReasoningContent.Visibility +
                 " answerItems=" + AnswerList.Items.Count);
         }
 

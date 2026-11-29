@@ -375,6 +375,46 @@ namespace Agent.Tests
             Assert.That(pending.DeliveryToolTip, Does.Contain("Queue"));
             Assert.That(pending.IsSteered, Is.False);
         }
+
+        [Test]
+        public void FirstLine_And_HasMoreLines()
+        {
+            var crlf = ((char)13).ToString() + (char)10;
+            var lf = ((char)10).ToString();
+
+            var pending = new PendingMessage { Text = "first" + crlf + "second" };
+            Assert.That(pending.FirstLine, Is.EqualTo("first"));
+            Assert.That(pending.HasMoreLines, Is.True);
+
+            pending.Text = "  hello  ";
+            Assert.That(pending.FirstLine, Is.EqualTo("hello"));
+            Assert.That(pending.HasMoreLines, Is.False);
+
+            pending.Text = "";
+            Assert.That(pending.FirstLine, Is.EqualTo(""));
+            Assert.That(pending.HasMoreLines, Is.False);
+
+            pending.Text = "   ";
+            Assert.That(pending.FirstLine, Is.EqualTo(""));
+            Assert.That(pending.HasMoreLines, Is.False);
+
+            pending.Text = lf + lf + "hi" + lf + "there";
+            Assert.That(pending.FirstLine, Is.EqualTo("hi"));
+            Assert.That(pending.HasMoreLines, Is.True);
+        }
+
+        [Test]
+        public void TextChange_RaisesFirstLineAndHasMoreLines()
+        {
+            var pending = new PendingMessage();
+            var changed = new List<string>();
+            pending.PropertyChanged += (s, e) => changed.Add(e.PropertyName);
+
+            pending.Text = "a" + ((char)10) + "b";
+
+            Assert.That(changed, Does.Contain(nameof(PendingMessage.FirstLine)));
+            Assert.That(changed, Does.Contain(nameof(PendingMessage.HasMoreLines)));
+        }
     }
 
     [TestFixture]

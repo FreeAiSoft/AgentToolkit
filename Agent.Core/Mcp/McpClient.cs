@@ -40,7 +40,7 @@ namespace Agent.Core.Mcp
             _transport.MessageReceived += OnMessageReceived;
         }
 
-        public string ClientName { get; set; } = "rpa-writer";
+        public string ClientName { get; set; } = "agent-chat";
         public string ClientVersion { get; set; } = "1.0.0";
 
         /// <summary>Timeout applied to each request, used when the transport does not respond.</summary>

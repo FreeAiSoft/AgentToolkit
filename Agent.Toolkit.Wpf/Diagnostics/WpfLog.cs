@@ -6,8 +6,7 @@ namespace Agent.Toolkit.Wpf.Diagnostics
     /// <summary>
     /// Minimal trace logger for the shared WPF controls. The controls must not depend on a host
     /// logging framework, so they write through <see cref="Trace"/>; a host can attach its own
-    /// trace listeners if it wants these messages persisted (e.g. to a file, as the RPAWriter2
-    /// host did via NLog).
+    /// trace listeners if it wants these messages persisted (e.g. to a file via NLog).
     /// </summary>
     internal static class WpfLog
     {

@@ -607,6 +607,49 @@ namespace Agent.Tests
             Assert.That(ids.Count, Is.EqualTo(2));
             Assert.That(ids[0], Is.Not.EqualTo(ids[1]));
         }
+        [Test]
+        public async Task AnthropicStreaming_MultipleTextBlocks_ProduceSingleContentSegment()
+        {
+            var sse =
+                "event: message_start\n" +
+                "data: {\"type\":\"message_start\",\"message\":{\"usage\":{\"input_tokens\":10}}}\n\n" +
+                "event: content_block_start\n" +
+                "data: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\n" +
+                "event: content_block_delta\n" +
+                "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"Hello\"}}\n\n" +
+                "event: content_block_stop\n" +
+                "data: {\"type\":\"content_block_stop\",\"index\":0}\n\n" +
+                "event: content_block_start\n" +
+                "data: {\"type\":\"content_block_start\",\"index\":1,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\n" +
+                "event: content_block_delta\n" +
+                "data: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" world\"}}\n\n" +
+                "event: content_block_stop\n" +
+                "data: {\"type\":\"content_block_stop\",\"index\":1}\n\n" +
+                "event: message_delta\n" +
+                "data: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\"},\"usage\":{\"output_tokens\":5}}\n\n" +
+                "event: message_stop\n" +
+                "data: {\"type\":\"message_stop\"}\n\n";
+
+            var handler = new FakeHttpHandler { Responder = req => sse };
+            var provider = new AnthropicProvider(new AnthropicOptions { ApiKey = "sk-ant", Model = "claude-test" }, new HttpClient(handler));
+            var progress = new SyncProgress<ChatStreamDelta>();
+
+            var reply = await provider.ChatStreamingAsync(
+                new List<ChatMessageData> { new ChatMessageData { Role = "user", Content = "hello" } },
+                "system",
+                progress);
+
+            Assert.That(reply.Answer, Is.EqualTo("Hello world"));
+
+            var events = Assemble(progress.Reported);
+            var opened = events.Where(e => e.Kind == ChatStreamSegmentKind.Content && e.Event == ChatStreamSegmentEventKind.Opened).ToList();
+            var closed = events.Where(e => e.Kind == ChatStreamSegmentKind.Content && e.Event == ChatStreamSegmentEventKind.Closed).ToList();
+
+            Assert.That(opened.Count, Is.EqualTo(1), "consecutive text blocks must open a single content segment");
+            Assert.That(closed.Count, Is.EqualTo(1), "consecutive text blocks must close a single content segment");
+            Assert.That(closed[0].Text, Is.EqualTo("Hello world"));
+        }
+
 
         [Test]
         public async Task OpenAiStreaming_EmitsReasoningThenContentPhases()

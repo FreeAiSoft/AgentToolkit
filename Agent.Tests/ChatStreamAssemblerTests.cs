@@ -114,5 +114,25 @@ namespace Agent.Tests
             Assert.That(reasoningTexts, Does.Contain("r1r2"));
             Assert.That(contentTexts, Does.Contain("c"));
         }
+        [Test]
+        public void ContentDiscard_ResetsWithoutClosing()
+        {
+            var events = Run(new ChatStreamAssembler(),
+                new ChatStreamDelta { Phase = ChatStreamPhase.ContentBegin, SegmentId = "c1" },
+                new ChatStreamDelta { Phase = ChatStreamPhase.ContentDelta, Text = "partial" },
+                new ChatStreamDelta { Phase = ChatStreamPhase.ContentDiscard },
+                new ChatStreamDelta { Phase = ChatStreamPhase.ContentBegin, SegmentId = "c2" },
+                new ChatStreamDelta { Phase = ChatStreamPhase.ContentDelta, Text = "full" },
+                new ChatStreamDelta { Phase = ChatStreamPhase.ContentEnd, Text = "full" });
+
+            var closed = events.FindAll(e => e.Kind == ChatStreamSegmentKind.Content && e.Event == ChatStreamSegmentEventKind.Closed);
+            var opened = events.FindAll(e => e.Kind == ChatStreamSegmentKind.Content && e.Event == ChatStreamSegmentEventKind.Opened);
+
+            Assert.That(opened.Count, Is.EqualTo(2));
+            Assert.That(closed.Count, Is.EqualTo(1), "discarded content segment must not emit a Closed event");
+            Assert.That(closed[0].SegmentId, Is.EqualTo("c2"));
+            Assert.That(closed[0].Text, Is.EqualTo("full"));
+        }
+
     }
 }

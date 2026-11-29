@@ -3,7 +3,14 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:toolkit="clr-namespace:Agent.Toolkit.Wpf.Controls"
              xmlns:corem="clr-namespace:Agent.Core.Models;assembly=Agent.Core"
-             xmlns:mi="clr-namespace:Material.Icons;assembly=Material.Icons">
+             xmlns:mi="clr-namespace:Material.Icons;assembly=Material.Icons"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:design="clr-namespace:Agent.Toolkit.Wpf.Design"
+             mc:Ignorable="d"
+             d:DesignWidth="640"
+             d:DesignHeight="520"
+             d:DataContext="{x:Static design:DesignTimeChatData.Chat}">
 
     <UserControl.Resources>
         <ResourceDictionary>
@@ -209,7 +216,7 @@
                     </ItemsControl>
                 </Grid>
 
-                <GridSplitter x:Name="ChatSplitter" Grid.Row="3" Height="4" HorizontalAlignment="Stretch"
+                <GridSplitter x:Name="ChatSplitter" Grid.Row="3" Height="3" HorizontalAlignment="Stretch"
                               VerticalAlignment="Center" ResizeDirection="Rows"
                               ResizeBehavior="PreviousAndNext"/>
 
@@ -353,8 +360,12 @@
                             Background="{DynamicResource Theme.Panel}"
                             BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
                             CornerRadius="2" Padding="12,10" Visibility="Collapsed">
-                        <StackPanel TextElement.FontSize="14">
-                            <Grid>
+                        <Grid TextElement.FontSize="14">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
@@ -366,26 +377,24 @@
                                     <TextBlock Text="✕" FontSize="11" Foreground="{DynamicResource Theme.Text}"/>
                                 </Button>
                             </Grid>
-                            <CheckBox x:Name="AllowReadFilesCheckBox" Content="Read files"
-                                      Checked="OnPermissionChanged" Unchecked="OnPermissionChanged" Margin="0,8,0,0"
-                                      Foreground="{DynamicResource Theme.Text}"/>
-                            <CheckBox x:Name="AllowEditFilesCheckBox" Content="Edit files"
-                                      Checked="OnPermissionChanged" Unchecked="OnPermissionChanged" Margin="0,4,0,0"
-                                      Foreground="{DynamicResource Theme.Text}"/>
-                            <CheckBox x:Name="AllowExecuteCommandCheckBox" Content="Execute commands (PowerShell)"
-                                      Checked="OnPermissionChanged" Unchecked="OnPermissionChanged" Margin="0,4,0,0"
-                                      Foreground="{DynamicResource Theme.Text}"/>
-                            <CheckBox x:Name="AllowWebFetchCheckBox" Content="Web fetch"
-                                      Checked="OnPermissionChanged" Unchecked="OnPermissionChanged" Margin="0,4,0,0"
-                                      Foreground="{DynamicResource Theme.Text}"/>
-                            <CheckBox x:Name="AllowMcpCheckBox" Content="MCP"
-                                      Checked="OnPermissionChanged" Unchecked="OnPermissionChanged" Margin="0,4,0,0"
-                                      Foreground="{DynamicResource Theme.Text}"/>
-                            <CheckBox x:Name="AskBeforeEachToolCheckBox" Content="Ask before each tool"
-                                      Checked="OnPermissionChanged" Unchecked="OnPermissionChanged" Margin="0,4,0,0"
-                                      Foreground="{DynamicResource Theme.Text}"
-                                      ToolTip="Ask for approval before the agent executes each tool call"/>
-                        </StackPanel>
+                            <WrapPanel Grid.Row="1" Orientation="Vertical" VerticalAlignment="Top" ItemHeight="30">
+                                <CheckBox x:Name="AllowReadFilesCheckBox" Content="Read files" Height="26"
+                                          Checked="OnPermissionChanged" Unchecked="OnPermissionChanged" Margin="0,2,15,2"
+                                          Foreground="{DynamicResource Theme.Text}"/>
+                                <CheckBox x:Name="AllowEditFilesCheckBox" Content="Edit files" Height="26"
+                                          Checked="OnPermissionChanged" Unchecked="OnPermissionChanged" Margin="0,2,15,2"
+                                          Foreground="{DynamicResource Theme.Text}"/>
+                                <CheckBox x:Name="AllowExecuteCommandCheckBox" Content="Execute commands (PowerShell)" Height="26"
+                                          Checked="OnPermissionChanged" Unchecked="OnPermissionChanged" Margin="0,2,15,2"
+                                          Foreground="{DynamicResource Theme.Text}"/>
+                                <CheckBox x:Name="AllowWebFetchCheckBox" Content="Web fetch" Height="26"
+                                          Checked="OnPermissionChanged" Unchecked="OnPermissionChanged" Margin="0,2,15,2"
+                                          Foreground="{DynamicResource Theme.Text}"/>
+                                <CheckBox x:Name="AllowMcpCheckBox" Content="MCP" Height="26"
+                                          Checked="OnPermissionChanged" Unchecked="OnPermissionChanged" Margin="0,2,15,2"
+                                          Foreground="{DynamicResource Theme.Text}"/>
+                            </WrapPanel>
+                        </Grid>
                     </Border>
                 </Grid>
 

@@ -1,10 +1,7 @@
 # AgentShared
 
-Canonical source of truth for the code shared by the three agent hosts:
-
-- RPAWriter2 (`C:\Users\Maxxx\source\repos\RPAWriter2`)
-- VibeCoder (`C:\Users\Maxxx\source\repos\VibeCoder`)
-- AI-RPA (`C:\Users\Maxxx\Desktop\AI-RPA`)
+AgentToolkit is a standalone project: shared agent libraries and WPF controls
+for building agent applications.
 
 Shared surface (UI-free, netstandard2.0):
 
@@ -20,11 +17,6 @@ The WPF assembly ships as a separate package: **`AgentToolkit.Wpf`**.
 
 Per-project (NOT shared): hosts, thin WPF view models, host services,
 project-specific tool catalogs (registered into the shared `AgentToolRegistry`).
-
-The RPAWriter2 tab models (`ChatModel`, `SettingsModel`, `LogAnalyzer`, `KnowledgeBaseModel`,
-`SpecTabModel`) and RPA services (robot generation, Pix/Mwf/UiPath converters, production-log
-analysis) live in `Agent.Rpa` inside the RPAWriter2 solution - they are coupled to RPA specifics
-and are not shared with VibeCoder / AI-RPA.
 
 ## Chat & settings UI (`ChatControl` / `SettingsControl`)
 
@@ -46,6 +38,11 @@ and are not shared with VibeCoder / AI-RPA.
   the Docs overlay).
 - `SettingsControl` owns the generic settings view and exposes `InsertHostSection(int, SettingsSection)`
   plus `HostBannerSlot` / `HostToolbarSlot` for host-specific settings sections.
+
+Chat transcripts are written per conversation: `chat-<conversationId>.log` inside the
+configured `Chat log folder` (default `%LocalAppData%\AgentChat\chatlogs`). In Settings use
+**Open log** to open the active conversation's file and **Open folder** to open the folder.
+
 
 ## Drop-in host (`AgentChatControl`)
 

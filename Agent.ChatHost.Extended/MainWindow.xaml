@@ -5,6 +5,7 @@
         Title="Agent Chat Host (Extended)"
         Width="1100" Height="660"
         WindowStartupLocation="CenterScreen"
+        Closing="OnWindowClosing"
         Background="{DynamicResource Theme.Window}">
     <Grid>
         <controls:AgentChatControl x:Name="Chat" Margin="5"/>

@@ -16,35 +16,45 @@ namespace Agent.Models
     /// deterministic <see cref="StubAiProvider"/>. The tool registry is empty by default (the
     /// standalone host has no RPA/VS tools); hosts can pass their own registry.
     /// </summary>
-    public sealed class SettingsRuntimeProvider : IAgentRuntimeProvider
+    public sealed class SettingsRuntimeProvider : IAgentRuntimeProvider, IConversationTranscriptScope
     {
         private readonly SettingsModel _settings;
         private readonly AgentToolRegistry _registry;
         private readonly Func<AgentMode, string> _systemPromptFactory;
         private readonly string _compactSystemPrompt;
         private readonly Func<SettingsData, IAiProvider> _aiProviderFactory;
+        private readonly ChatTranscriptLogger _chatLogger;
+        private readonly IAgentLogger _logger;
 
         public SettingsRuntimeProvider(
             SettingsModel settings,
             AgentToolRegistry registry = null,
             Func<AgentMode, string> systemPromptFactory = null,
             string compactSystemPrompt = null,
-            Func<SettingsData, IAiProvider> aiProviderFactory = null)
+            Func<SettingsData, IAiProvider> aiProviderFactory = null,
+            IAgentLogger logger = null)
         {
             _settings = settings ?? throw new ArgumentNullException(nameof(settings));
-            _registry = registry ?? new AgentToolRegistry();
+            _registry = registry ?? NativeToolCatalog.BuildRegistry();
+            ApplyDisabledTools();
             _systemPromptFactory = systemPromptFactory ?? BuildSystemPrompt;
             _compactSystemPrompt = string.IsNullOrWhiteSpace(compactSystemPrompt)
                 ? PromptDefaults.AgentCompactSystemPrompt
                 : compactSystemPrompt;
             _aiProviderFactory = aiProviderFactory ?? AiProviderFactory.Create;
+            _chatLogger = new ChatTranscriptLogger(_settings.ToSettingsData().ChatLogDirectory, logger);
+            _logger = logger ?? NoOpLogger.Instance;
         }
 
         public AgentRunner CreateRunner()
         {
             var data = _settings.ToSettingsData();
+            _chatLogger.Directory = data.ChatLogDirectory;
+            var aiProvider = _aiProviderFactory(data);
+            _chatLogger.Attach(aiProvider);
+            _logger.Info("[chat-transcript] path=" + _chatLogger.FilePath + " attached=" + (aiProvider != null));
             return new AgentRunner(
-                _aiProviderFactory(data),
+                aiProvider,
                 _registry,
                 _systemPromptFactory,
                 BuildBudget(data),
@@ -57,6 +67,24 @@ namespace Agent.Models
         public ContextBudget Budget => BuildBudget(_settings.ToSettingsData());
 
         public string CompactSystemPrompt => _compactSystemPrompt;
+
+        /// <inheritdoc cref="IConversationTranscriptScope.ConversationId" />
+        public string ConversationId
+        {
+            get => _chatLogger.ConversationId;
+            set => _chatLogger.ConversationId = value;
+        }
+
+        /// <summary>Applies the per-tool toggles from Settings → Native tools to the active registry.</summary>
+        private void ApplyDisabledTools()
+        {
+            var disabled = _settings.ToSettingsData().DisabledAgentTools;
+            if (disabled == null)
+                return;
+
+            foreach (var name in disabled)
+                _registry.Disable(name);
+        }
 
         private string BuildSystemPrompt(AgentMode mode)
         {

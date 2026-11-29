@@ -34,6 +34,9 @@ namespace Agent.Models
         private bool _isDraining;
         private int _runVersion;
 
+        /// <summary>Minimum interval between UI text updates while an answer/reasoning streams in.</summary>
+        private static readonly TimeSpan ChatStreamSegmentFlushInterval = TimeSpan.FromMilliseconds(100);
+
         public ChatAgentSession(
             ChatModel model,
             IAgentRuntimeProvider runtimeProvider,
@@ -104,6 +107,13 @@ namespace Agent.Models
         public void RebuildRuntime()
         {
             _runner = _runtimeProvider.CreateRunner();
+        }
+
+        /// <summary>Scopes the optional per-conversation transcript logger to the active conversation.</summary>
+        private void SetTranscriptConversation()
+        {
+            if (_runtimeProvider is IConversationTranscriptScope scoped)
+                scoped.ConversationId = _model.ActiveConversationId;
         }
 
         /// <summary>Starts a new chat: cancels any running turn, resets the model and checkpoint state.</summary>
@@ -220,6 +230,7 @@ namespace Agent.Models
             Func<CancellationToken, IProgress<ChatStreamDelta>, IProgress<AgentResumeSnapshot>, Task<AgentRunResult>> invoker,
             AgentMode mode)
         {
+            SetTranscriptConversation();
             var version = ++_runVersion;
             var cts = new CancellationTokenSource();
             _cts = cts;
@@ -229,20 +240,56 @@ namespace Agent.Models
             _model.HasResumableRun = false;
             _model.StartStatus();
 
+            AgentRunResult result = null;
             var assembler = new ChatStreamAssembler();
             var segments = new Dictionary<string, ChatMessage>();
-            assembler.SegmentChanged += (s, e) => ApplySegment(e, segments, version, mode);
+            var contentSegments = 0;
+            var segmentSink = new ChatStreamSegmentSink(
+                e => contentSegments += ApplySegment(e, segments, version, mode),
+                ChatStreamSegmentFlushInterval);
+            assembler.SegmentChanged += (s, e) => segmentSink.Push(e);
 
             var progress = new ContextProgress<ChatStreamDelta>(delta =>
             {
                 if (version == _runVersion)
                 {
-                    _logger.Info("[delta] recv phase=" + delta.Phase +
-                        " seg=" + (delta.SegmentId ?? "") +
-                        " textLen=" + (delta.Text?.Length ?? 0) +
-                        " rDelta=" + (delta.ReasoningDelta?.Length ?? 0) +
-                        " cDelta=" + (delta.ContentDelta?.Length ?? 0));
+                    if (delta.Phase == ChatStreamPhase.ContentDiscard)
+                    {
+                        DiscardStreamedContent(segments, mode);
+                        contentSegments = 0;
+                    }
+
+                    else if (delta.Phase == ChatStreamPhase.ContentDemoteToText)
+                    {
+                        DemoteStreamedContentToText(segments, mode);
+                        contentSegments = 0;
+                    }
+
                     assembler.OnDelta(delta);
+
+                    if (delta.Phase == ChatStreamPhase.TurnEnd)
+                    {
+                        if (result != null && result.FinalTextReplacesStreamedContent && !string.IsNullOrWhiteSpace(result.FinalText))
+                        {
+                            ReplaceStreamedContentWithFinal(segments.Values, mode, result.FinalText);
+                            contentSegments = 0;
+                        }
+                        if (result != null && !result.FinalRenderedByStream && !result.FinalTextReplacesStreamedContent && !string.IsNullOrWhiteSpace(result.FinalText))
+                        {
+                            _model.AppendMessage(new ChatMessage
+                            {
+                                Kind = KindForMode(mode),
+                                Mode = AgentModeNames.ToValue(mode),
+                                IsPartial = false,
+                                Text = result.FinalText
+                            });
+                        }
+
+                        _logger.Info("[stream] finalText len=" + (result?.FinalText?.Length ?? 0) + " contentSegments=" + contentSegments + " turnEnd messages=" + _model.Messages.Count + " kinds=" + string.Join(",", _model.Messages.Select(m => m.Kind)));
+                        segments.Clear();
+                        contentSegments = 0;
+
+                    }
                 }
             }, _logger);
 
@@ -254,7 +301,7 @@ namespace Agent.Models
 
             try
             {
-                await invoker(cts.Token, progress, resumeProgress).ConfigureAwait(false);
+                result = await invoker(cts.Token, progress, resumeProgress).ConfigureAwait(false);
 
                 if (version == _runVersion)
                 {
@@ -262,7 +309,7 @@ namespace Agent.Models
                     _resumeSnapshot = null;
                     _model.HasResumableRun = false;
                     _model.StopStatus();
-                    _logger.Info("[stream] turnEnd messages=" + _model.Messages.Count + " kinds=" + string.Join(",", _model.Messages.Select(m => m.Kind)));
+                    _model.NotifyTurnCompleted();
 
                 }
             }
@@ -291,17 +338,24 @@ namespace Agent.Models
                 if (ReferenceEquals(_cts, cts))
                     _cts = null;
                 cts.Dispose();
+                segmentSink.Dispose();
                 _isRunning = false;
             }
         }
 
-        private void ApplySegment(ChatStreamSegmentEventArgs e, IDictionary<string, ChatMessage> segments, int version, AgentMode mode)
+        /// <summary>
+        /// Applies one assembler segment operation to the chat transcript. Returns the net change
+        /// to the number of visible final-answer content segments: +1 when a content card is
+        /// opened, -1 when an opened content card turns out to be hidden tool-call JSON.
+        /// Reasoning segments are not final-answer content and therefore contribute 0.
+        /// </summary>
+        private int ApplySegment(ChatStreamSegmentEventArgs e, IDictionary<string, ChatMessage> segments, int version, AgentMode mode)
         {
             if (version != _runVersion)
-                return;
+                return 0;
 
             var segmentId = e.SegmentId ?? "";
-            _logger.Info("[seg] " + e.Event + " " + e.Kind + " id=" + (e.SegmentId ?? "") + " textLen=" + (e.Text?.Length ?? 0));
+
 
             switch (e.Event)
             {
@@ -323,7 +377,7 @@ namespace Agent.Models
 
                     _model.AppendMessage(message);
                     segments[segmentId] = message;
-                    break;
+                    return isReasoning ? 0 : 1;
                 }
 
                 case ChatStreamSegmentEventKind.Text:
@@ -335,7 +389,7 @@ namespace Agent.Models
                         else
                             message.Text = e.Text ?? "";
                     }
-                    break;
+                    return 0;
                 }
 
                 case ChatStreamSegmentEventKind.Closed:
@@ -347,17 +401,105 @@ namespace Agent.Models
                             message.Reasoning = e.Text ?? "";
                             message.IsThinking = false;
                             _logger.Info("[seg] closed reasoning text='" + Preview(e.Text) + "'");
+                            return 0;
                         }
-                        else
+
+                        if (IsToolCallContent(e.Text))
                         {
-                            message.Text = e.Text ?? "";
-                            message.IsPartial = false;
-                            _logger.Info("[seg] closed content text='" + Preview(e.Text) + "'");
+                            _model.RemoveMessage(message);
+                            segments.Remove(segmentId);
+                            _logger.Info("[seg] closed content hidden tool-call json='" + Preview(e.Text) + "'");
+                            return -1;
                         }
+
+                        message.Text = NormalizeAnswerText(e.Text);
+                        message.IsPartial = false;
+                        _logger.Info("[seg] closed content text='" + Preview(message.Text) + "'");
+                        return 0;
                     }
-                    break;
+                    return 0;
                 }
             }
+
+            return 0;
+        }
+
+        /// <summary>
+        /// Discards streamed final-answer content cards that turned out to be only a preamble and
+        /// replaces them with the authoritative final text (e.g. a native response that wrote text
+        /// and also called a completesRun tool). Reasoning cards are kept.
+        /// </summary>
+        private void ReplaceStreamedContentWithFinal(IEnumerable<ChatMessage> segments, AgentMode mode, string finalText)
+        {
+            var content = segments.Where(m => IsFinalAnswerContent(m, mode)).ToList();
+            if (content.Count == 0)
+            {
+                _model.AppendMessage(new ChatMessage
+                {
+                    Kind = KindForMode(mode),
+                    Mode = AgentModeNames.ToValue(mode),
+                    IsPartial = false,
+                    Text = finalText
+                });
+                return;
+            }
+
+            foreach (var extra in content.Skip(1))
+                _model.RemoveMessage(extra);
+
+            var keep = content[0];
+            keep.Text = finalText;
+            keep.IsPartial = false;
+        }
+
+        /// <summary>
+        /// Removes streamed final-answer content cards so a truncated answer can be discarded
+        /// before a max-tokens nudge re-requests the full answer. Reasoning cards are kept.
+        /// </summary>
+        private void DiscardStreamedContent(IDictionary<string, ChatMessage> segments, AgentMode mode)
+        {
+            var content = segments
+                .Where(kv => IsFinalAnswerContent(kv.Value, mode))
+                .ToList();
+
+            foreach (var kv in content)
+            {
+                _model.RemoveMessage(kv.Value);
+                segments.Remove(kv.Key);
+            }
+        }
+
+        /// <summary>
+        /// Converts streamed final-answer content cards into plain agent-text cards. Used when a
+        /// native response writes text and also requests tool calls: the text is a visible preamble,
+        /// not the terminal answer, so it must not be styled as <c>ResultAnswerPlan/Act</c>.
+        /// </summary>
+        private void DemoteStreamedContentToText(IDictionary<string, ChatMessage> segments, AgentMode mode)
+        {
+            var content = segments
+                .Where(kv => IsFinalAnswerContent(kv.Value, mode))
+                .ToList();
+
+            foreach (var kv in content)
+            {
+                kv.Value.Kind = ChatMessageKind.AgentText;
+                kv.Value.Mode = "";
+                kv.Value.IsPartial = false;
+            }
+        }
+
+        private static bool IsFinalAnswerContent(ChatMessage message, AgentMode mode)
+        {
+            if (message == null)
+                return false;
+
+            var kind = KindForMode(mode);
+            if (message.Kind != kind)
+                return false;
+
+            // In Help mode both reasoning and final content render as AgentText; the final
+            // content card carries text, the reasoning card carries Reasoning.
+            return kind != ChatMessageKind.AgentText || !string.IsNullOrWhiteSpace(message.Text);
         }
 
         private static ChatMessageKind KindForMode(AgentMode mode)
@@ -372,6 +514,35 @@ namespace Agent.Models
                     return ChatMessageKind.ResultAnswerPlan;
             }
         }
+
+        /// <summary>
+        /// JsonChat providers stream the protocol JSON ({"action":"final",...}) as content. The
+        /// runner returns the parsed final text, but the streamed segment is what the UI rendered.
+        /// Re-parse on close so a final answer shows the user-facing text, not the protocol payload.
+        /// Plain text (no JSON) is returned unchanged.
+        /// </summary>
+        private static string NormalizeAnswerText(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+                return text ?? "";
+
+            var parsed = AgentResponseParser.Parse(text);
+            return parsed.IsFinal && !string.IsNullOrEmpty(parsed.Text) ? parsed.Text : text;
+        }
+
+        /// <summary>
+        /// True when a streamed content segment is an intermediate protocol payload (a JSON or
+        /// DSML <c>tool_call</c>) rather than a user-facing answer. Such cards are rendered from
+        /// the tool lifecycle bus instead, so the raw protocol JSON must not stay in the transcript.
+        /// </summary>
+        private static bool IsToolCallContent(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+                return false;
+
+            return !AgentResponseParser.Parse(text).IsFinal;
+        }
+
 
         private static string Preview(string text, int max = 200)
         {
@@ -502,15 +673,15 @@ namespace Agent.Models
         {
             private readonly SynchronizationContext _context;
             private readonly Action<T> _handler;
-            private readonly IAgentLogger _logger;
+
             private readonly Queue<T> _pending = new Queue<T>();
-            private long _seq;
+
             private bool _draining;
 
             public ContextProgress(Action<T> handler, IAgentLogger logger = null)
             {
                 _handler = handler ?? throw new ArgumentNullException(nameof(handler));
-                _logger = logger ?? NoOpLogger.Instance;
+
                 _context = SynchronizationContext.Current;
             }
 
@@ -518,15 +689,15 @@ namespace Agent.Models
             {
                 if (_context == null)
                 {
-                    _logger.Info("[ctx] sync phase=" + Describe(value) + " thread=" + Environment.CurrentManagedThreadId);
+
                     _handler(value);
                     return;
                 }
 
                 lock (_pending)
                 {
-                    var seq = System.Threading.Interlocked.Increment(ref _seq);
-                    _logger.Info("[ctx] enqueue seq=" + seq + " phase=" + Describe(value) + " thread=" + Environment.CurrentManagedThreadId + " draining=" + _draining + " count=" + (_pending.Count + 1));
+
+
                     _pending.Enqueue(value);
                     if (_draining)
                         return;
@@ -550,21 +721,14 @@ namespace Agent.Models
                         }
 
                         value = _pending.Dequeue();
-                        _logger.Info("[ctx] dequeue phase=" + Describe(value) + " thread=" + Environment.CurrentManagedThreadId + " count=" + _pending.Count);
+
                     }
 
                     _handler(value);
                 }
             }
 
-            private static string Describe(T value)
-            {
-                if (value is ChatStreamDelta d)
-                    return d.Phase + " seg=" + (d.SegmentId ?? "") + " textLen=" + (d.Text?.Length ?? 0);
-                if (value is AgentResumeSnapshot)
-                    return "ResumeSnapshot";
-                return typeof(T).Name;
-            }
+
         }
         private sealed class NoOpLogger : IAgentLogger
         {

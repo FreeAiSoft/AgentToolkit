@@ -41,7 +41,7 @@ namespace Agent.Core.Stores
         /// <inheritdoc />
         public void Initialize()
         {
-            _logger.Info("[history-store] Initialize: databasePath=" + DatabasePath);
+            _logger.Info("[history-store] Initialize: databasePath=" + DatabasePath + " workspaceId='" + (WorkspaceId ?? "") + "'");
             try
             {
                 EnsureDatabase(out _);
@@ -59,7 +59,7 @@ namespace Agent.Core.Stores
             try
             {
                 EnsureDatabase(out var databasePath);
-                _logger.Info("[history-store] ListConversations: databasePath=" + databasePath + " limit=" + limit);
+                _logger.Info("[history-store] ListConversations: databasePath=" + databasePath + " workspaceId='" + (WorkspaceId ?? "") + "' limit=" + limit);
 
                 using (var connection = OpenConnection(databasePath))
                 {
@@ -98,7 +98,7 @@ LIMIT $limit;";
             if (string.IsNullOrWhiteSpace(id))
                 return null;
 
-            _logger.Info("[history-store] LoadConversation: id=" + id);
+            _logger.Info("[history-store] LoadConversation: id=" + id + " databasePath=" + DatabasePath + " workspaceId='" + (WorkspaceId ?? "") + "'");
             try
             {
                 EnsureDatabase(out var databasePath);
@@ -111,7 +111,7 @@ LIMIT $limit;";
 
                     ApplyConversationExtras(connection, conversation, id);
                     conversation.Messages = ReadMessages(connection, id);
-                    _logger.Info("[history-store] LoadConversation: loaded id=" + id + " messages=" + conversation.Messages.Count);
+                    _logger.Info("[history-store] LoadConversation: loaded id=" + id + " messages=" + conversation.Messages.Count + " transcriptLen=" + (conversation.ProviderTranscriptJson?.Length ?? 0));
                     return conversation;
                 }
             }
@@ -128,7 +128,7 @@ LIMIT $limit;";
             if (conversation == null || string.IsNullOrWhiteSpace(conversation.Id))
                 return;
 
-            _logger.Info("[history-store] SaveConversation: id=" + conversation.Id + " title='" + (conversation.Title ?? "") + "' messages=" + (conversation.Messages?.Count ?? 0));
+            _logger.Info("[history-store] SaveConversation: id=" + conversation.Id + " title='" + (conversation.Title ?? "") + "' messages=" + (conversation.Messages?.Count ?? 0) + " databasePath=" + DatabasePath + " workspaceId='" + (WorkspaceId ?? "") + "' transcriptLen=" + (conversation.ProviderTranscriptJson?.Length ?? 0));
             try
             {
                 EnsureDatabase(out var databasePath);
@@ -156,7 +156,7 @@ LIMIT $limit;";
                         InsertMessage(connection, transaction, conversation.Id, seq, messages[seq]);
                     }
 
-                    _logger.Info("[history-store] SaveConversation: committed id=" + conversation.Id + " messages=" + messages.Count);
+                    _logger.Info("[history-store] SaveConversation: committed id=" + conversation.Id + " messages=" + messages.Count + " seqRange=0.." + Math.Max(0, messages.Count - 1) + " transcriptLen=" + (conversation.ProviderTranscriptJson?.Length ?? 0));
                     transaction.Commit();
                 }
             }
@@ -172,7 +172,7 @@ LIMIT $limit;";
             if (string.IsNullOrWhiteSpace(id))
                 return;
 
-            _logger.Info("[history-store] SetConversationImportant: id=" + id + " isImportant=" + isImportant);
+            _logger.Info("[history-store] SetConversationImportant: id=" + id + " isImportant=" + isImportant + " databasePath=" + DatabasePath + " workspaceId='" + (WorkspaceId ?? "") + "'");
             try
             {
                 EnsureDatabase(out var databasePath);
@@ -198,7 +198,7 @@ LIMIT $limit;";
             if (string.IsNullOrWhiteSpace(id))
                 return;
 
-            _logger.Info("[history-store] DeleteConversation: id=" + id);
+            _logger.Info("[history-store] DeleteConversation: id=" + id + " databasePath=" + DatabasePath + " workspaceId='" + (WorkspaceId ?? "") + "'");
             try
             {
                 EnsureDatabase(out var databasePath);
@@ -226,7 +226,7 @@ LIMIT $limit;";
         /// <inheritdoc />
         public void DeleteAllConversations()
         {
-            _logger.Info("[history-store] DeleteAllConversations");
+            _logger.Info("[history-store] DeleteAllConversations: databasePath=" + DatabasePath + " workspaceId='" + (WorkspaceId ?? "") + "'");
             try
             {
                 EnsureDatabase(out var databasePath);
@@ -260,11 +260,13 @@ LIMIT $limit;";
         private void EnsureDatabase(out string databasePath)
         {
             databasePath = DatabasePath;
+            _logger.Info("[history-store] EnsureDatabase: databasePath=" + databasePath + " workspaceId='" + (WorkspaceId ?? "") + "'");
             Directory.CreateDirectory(Path.GetDirectoryName(databasePath));
 
             using (var connection = OpenConnection(databasePath))
             {
                 EnsureSchema(connection);
+                _logger.Info("[history-store] EnsureSchema: applied databasePath=" + databasePath);
             }
         }
 

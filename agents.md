@@ -1,8 +1,14 @@
 # agents.md — как работать с репозиторием AgentShared
 
-Это каноничный источник общих частей для трёх хостов: RPAWriter2, VibeCoder, AI-RPA.
+AgentToolkit — самостоятельный проект: общие библиотеки и WPF-контролы для агентных приложений.
 Здесь описаны типовые задачи: сборка, тесты, **поднятие версии → коммит → локальный пакет**,
 и работа с темой оформления.
+
+## TDD — обязательное правило
+- Любая разработка идёт только через тестирование (red → green → refactor).
+- Сначала пишется падающий тест, затем минимальная реализация, затем рефакторинг.
+- Каждая новая возможность должна быть покрыта юнит-тестами в проекте `Agent.Tests`.
+- Перед завершением задачи все тесты обязаны проходить.
 
 ## Структура
 
@@ -15,6 +21,32 @@
 - `Agent.Tests` — тесты (net8.0, NUnit)
 - `feed/` — локальный NuGet-фид (папка `.nupkg`), gitignored
 - `artifacts/` — выход CI, gitignored
+
+## Пути к логам
+
+### Диагностика хост-приложений (NLog)
+
+- `Agent.ChatHost.Extended`: `<repo-root>\logs\agent-chat-host-extended.log`
+  (fallback для опубликованной копии: `%LocalAppData%\AgentChatHost.Extended\logs\agent-chat-host-extended.log`).
+- `Agent.ChatHost`: `<repo-root>\logs\agent-chathost.log`
+  (fallback: `%LocalAppData%\AgentChatHost\logs\agent-chathost.log`).
+
+`<repo-root>` определяется поиском `AgentToolkit.slnx` вверх от каталога сборки.
+Папка `logs/` в `.gitignore`.
+
+### Полный транскрипт чата (JSON-lines)
+
+Пишется ядром через `Agent.Core\Services\ChatTranscriptLogger.cs`
+(`kind=session|message|prompt|response`), полный текст без обрезки.
+**Каждая беседа пишется в отдельный файл:**
+
+- файл: `chat-<conversationId>.log` (идентификатор — `ChatModel.ActiveConversationId`);
+- если идентификатор пуст — общий `chat.log`;
+- каталог по умолчанию: `%LocalAppData%\AgentChat\chatlogs\`
+  (в VSIX — `%LocalAppData%\AgentChat\<version>\chatlogs\`);
+- настраивается в Settings → `Chat log folder` / `Chat log file`
+  (`SettingsModel.ChatLogDirectory` / `SettingsModel.ChatLogFilePath`).
+
 
 ## Сборка и тесты
 
@@ -30,8 +62,8 @@ dotnet test Agent.Tests/Agent.Tests.csproj
 dotnet test Agent.Tests/Agent.Tests.csproj --filter "FullyQualifiedName~ThemeSettingsTests"
 ```
 
-> Не собирай всё решение `AgentToolkit.slnx` целиком — в него включены и проекты хоста
-> `RPAWriter2` (соседняя папка), которые могут быть в промежуточном состоянии.
+> Не собирай всё решение `AgentToolkit.slnx` целиком — в него включены и демо-хост-приложения
+> (`Agent.ChatHost`, `Agent.ChatHost.Extended`), которые могут быть в промежуточном состоянии.
 
 ## Release-цикл: версия → коммит → локальный пакет
 

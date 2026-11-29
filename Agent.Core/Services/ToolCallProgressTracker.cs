@@ -99,6 +99,7 @@ namespace Agent.Core.Services
             string.Equals(toolName, "spawn_agent", StringComparison.OrdinalIgnoreCase);
 
         private static bool IsHandledElsewhere(string toolName) =>
-            string.Equals(toolName, "ask_question", StringComparison.OrdinalIgnoreCase);
+            string.Equals(toolName, "ask_question", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(toolName, "submit_and_exit", StringComparison.OrdinalIgnoreCase);
     }
 }

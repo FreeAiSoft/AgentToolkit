@@ -1,5 +1,6 @@
-﻿using System;
+using System;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
@@ -123,11 +124,30 @@ namespace Agent.Toolkit.Wpf.Controls
 
         private void AttachView(ObservableCollection<ChatMessage> messages)
         {
-            _messages = messages;
+            if (_messages != null)
+                _messages.CollectionChanged -= OnMessagesCollectionChanged;
+
+            _messages = messages ?? new ObservableCollection<ChatMessage>();
             BindingOperations.EnableCollectionSynchronization(_messages, _syncRoot);
             _view = CollectionViewSource.GetDefaultView(_messages);
             _view.Filter = FilterPredicate;
             ChatList.ItemsSource = _view;
+
+            _messages.CollectionChanged += OnMessagesCollectionChanged;
+        }
+
+        private void OnMessagesCollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (e.Action != NotifyCollectionChangedAction.Add || !_autoScroll)
+                return;
+
+            if (!Dispatcher.CheckAccess())
+            {
+                Dispatcher.BeginInvoke(new Action(() => ChatScroll.ScrollToEnd()));
+                return;
+            }
+
+            ChatScroll.ScrollToEnd();
         }
 
         private bool FilterPredicate(object item)
@@ -146,6 +166,10 @@ namespace Agent.Toolkit.Wpf.Controls
             else if (e.ExtentHeightChange == 0 && e.ViewportHeightChange == 0)
             {
                 _autoScroll = false;
+            }
+            if (e.ExtentHeightChange > 0 && _autoScroll)
+            {
+                ChatScroll.ScrollToEnd();
             }
         }
 

@@ -69,6 +69,8 @@ namespace Agent.Tests
             ToolExecutionBus.RaiseExecuted(new AgentToolCall { ToolName = "ask_question", Result = "a" });
             ToolExecutionBus.RaiseStarted(new AgentToolCall { ToolName = "spawn_agent" });
             ToolExecutionBus.RaiseExecuted(new AgentToolCall { ToolName = "spawn_agent", Result = "r" });
+            ToolExecutionBus.RaiseStarted(new AgentToolCall { ToolName = "submit_and_exit" });
+            ToolExecutionBus.RaiseExecuted(new AgentToolCall { ToolName = "submit_and_exit", Result = "summary" });
 
             Assert.That(_messages, Is.Empty);
         }

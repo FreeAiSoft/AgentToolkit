@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Windows;
@@ -17,11 +17,13 @@ namespace Agent.Toolkit.Wpf.Controls
     public partial class MessageQueueControl : UserControl
     {
         private ObservableCollection<PendingMessage> _messages = new ObservableCollection<PendingMessage>();
+        private readonly ObservableCollection<QueueItemViewModel> _items = new ObservableCollection<QueueItemViewModel>();
         private readonly object _syncRoot = new object();
 
         public MessageQueueControl()
         {
             InitializeComponent();
+            QueueList.ItemsSource = _items;
             AttachCollection(_messages);
         }
 
@@ -46,9 +48,9 @@ namespace Agent.Toolkit.Wpf.Controls
         {
             _messages.CollectionChanged -= OnCollectionChanged;
 
-            _messages = collection;
+            _messages = collection ?? new ObservableCollection<PendingMessage>();
             BindingOperations.EnableCollectionSynchronization(_messages, _syncRoot);
-            QueueList.ItemsSource = _messages;
+            RebuildItems();
             _messages.CollectionChanged += OnCollectionChanged;
             Reindex();
             UpdateVisibility();
@@ -62,9 +64,62 @@ namespace Agent.Toolkit.Wpf.Controls
                 return;
             }
 
+            switch (e.Action)
+            {
+                case NotifyCollectionChangedAction.Add:
+                    if (e.NewItems != null)
+                    {
+                        for (int i = 0; i < e.NewItems.Count; i++)
+                            _items.Insert(e.NewStartingIndex + i, new QueueItemViewModel((PendingMessage)e.NewItems[i]));
+                    }
+                    break;
+
+                case NotifyCollectionChangedAction.Remove:
+                    if (e.OldItems != null)
+                    {
+                        for (int i = 0; i < e.OldItems.Count; i++)
+                        {
+                            var removed = _items[e.OldStartingIndex];
+                            removed.Detach();
+                            _items.RemoveAt(e.OldStartingIndex);
+                        }
+                    }
+                    break;
+
+                case NotifyCollectionChangedAction.Replace:
+                    if (e.NewItems != null)
+                    {
+                        for (int i = 0; i < e.NewItems.Count; i++)
+                        {
+                            var index = e.NewStartingIndex + i;
+                            _items[index].Detach();
+                            _items[index] = new QueueItemViewModel((PendingMessage)e.NewItems[i]);
+                        }
+                    }
+                    break;
+
+                case NotifyCollectionChangedAction.Move:
+                    _items.Move(e.OldStartingIndex, e.NewStartingIndex);
+                    break;
+
+                case NotifyCollectionChangedAction.Reset:
+                    RebuildItems();
+                    break;
+            }
+
             Reindex();
             UpdateVisibility();
             Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void RebuildItems()
+        {
+            foreach (var item in _items)
+                item.Detach();
+            _items.Clear();
+
+            foreach (var message in _messages)
+                _items.Add(new QueueItemViewModel(message));
         }
 
         private void Reindex()
@@ -78,7 +133,7 @@ namespace Agent.Toolkit.Wpf.Controls
         }
 
         private static PendingMessage? ItemOf(object sender) =>
-            (sender as FrameworkElement)?.DataContext as PendingMessage;
+            (sender as FrameworkElement)?.DataContext is QueueItemViewModel item ? item.Message : null;
 
         private void OnMoveUp(object sender, RoutedEventArgs e)
         {
@@ -118,6 +173,12 @@ namespace Agent.Toolkit.Wpf.Controls
                 item.Delivery = PendingDelivery.Steer;
                 SteerRequested?.Invoke(item);
             }
+        }
+
+        private void OnExpandToggle(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.DataContext is QueueItemViewModel item)
+                item.IsExpanded = !item.IsExpanded;
         }
 
         private void OnClearAll(object sender, RoutedEventArgs e)

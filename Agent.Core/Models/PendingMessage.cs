@@ -33,7 +33,17 @@ namespace Agent.Core.Models
         public string Text
         {
             get => _text;
-            set { if (_text != value) { _text = value; OnPropertyChanged(); OnPropertyChanged(nameof(Preview)); } }
+            set
+            {
+                if (_text != value)
+                {
+                    _text = value;
+                    OnPropertyChanged();
+                    OnPropertyChanged(nameof(Preview));
+                    OnPropertyChanged(nameof(FirstLine));
+                    OnPropertyChanged(nameof(HasMoreLines));
+                }
+            }
         }
 
         /// <summary>Attachments captured at send time (data objects; safe to keep while queued).</summary>
@@ -61,6 +71,28 @@ namespace Agent.Core.Models
         public string Preview => string.IsNullOrWhiteSpace(Text)
             ? "(attachments only)"
             : Text.Replace('\r', ' ').Replace('\n', ' ').Trim();
+
+        /// <summary>First non-empty line of <see cref="Text"/>, trimmed; empty when there is no text.</summary>
+        public string FirstLine
+        {
+            get
+            {
+                if (string.IsNullOrWhiteSpace(Text))
+                    return "";
+
+                foreach (var line in Text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n'))
+                {
+                    var trimmed = line.Trim();
+                    if (trimmed.Length > 0)
+                        return trimmed;
+                }
+
+                return "";
+            }
+        }
+
+        /// <summary>True when <see cref="Text"/> contains a line break and can be expanded.</summary>
+        public bool HasMoreLines => Text.IndexOf('\r') >= 0 || Text.IndexOf('\n') >= 0;
 
         public bool HasAttachments => Attachments != null && Attachments.Count > 0;
 

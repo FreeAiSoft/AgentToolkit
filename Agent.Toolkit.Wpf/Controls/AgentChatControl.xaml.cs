@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using Agent.Core.Context;
@@ -92,6 +92,9 @@ namespace Agent.Toolkit.Wpf.Controls
         /// <summary>Builds the chat/settings graph. Idempotent; also runs automatically on Loaded.</summary>
         public void Run() => EnsureInitialized();
 
+        /// <summary>Flushes the active conversation before the host window closes.</summary>
+        public void Shutdown() => _context?.Chat?.Closing();
+
         private void OnLoaded(object sender, RoutedEventArgs e) => EnsureInitialized();
 
         private void OnSettingsSaved(object sender, EventArgs e)
@@ -126,7 +129,7 @@ namespace Agent.Toolkit.Wpf.Controls
                 _context.Chat,
                 Logger,
                 _context.HostActions ?? NullHostActions.Instance,
-                RuntimeProvider ?? new SettingsRuntimeProvider(_context.Settings));
+                RuntimeProvider ?? new SettingsRuntimeProvider(_context.Settings, logger: Logger));
             _context.Settings.SettingsSaved += OnSettingsSaved;
 
 

@@ -21,6 +21,8 @@
     <!-- Installs the WPF geometry parser that MaterialIconDataProvider.Get<Geometry> needs;
          without it every toolkit icon resolves to Geometry.Empty and renders invisible. -->
     <PackageReference Include="Material.Icons.WPF" Version="3.0.2" />
+    <!-- Real logging seam injected as IAgentLogger. -->
+    <PackageReference Include="NLog" Version="5.3.4" />
 
   </ItemGroup>
 
@@ -29,6 +31,12 @@
     <ProjectReference Include="..\Agent.Models\Agent.Models.csproj" />
     <ProjectReference Include="..\Agent.Mvvm\Agent.Mvvm.csproj" />
     <ProjectReference Include="..\Agent.Toolkit.Wpf\Agent.Toolkit.Wpf.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="NLog.config">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>

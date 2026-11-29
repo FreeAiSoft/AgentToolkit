@@ -549,6 +549,7 @@ namespace Agent.Models
 
             _historyStore.WorkspaceId = _workspaceProvider?.GetCurrentWorkspace()?.Id ?? "";
             _logger.Info("[history-init] store=" + _historyStore.GetType().Name + " workspaceId='" + (_historyStore.WorkspaceId ?? "") + "'");
+            _logger.Info("[history-init] uiStateStore=" + (_uiStateStore?.GetType().Name ?? "null") + " workspaceProvider=" + (_workspaceProvider?.GetType().Name ?? "null"));
 
             try
             {
@@ -568,6 +569,7 @@ namespace Agent.Models
         /// <summary>Last synchronous point to flush the transcript before the tab is unloaded.</summary>
         public override void Closing()
         {
+            _logger.Info("[history-closing] activeId='" + ActiveConversationId + "' fullHistoryCount=" + _fullHistory.Count + " visibleCount=" + Messages.Count + " isDirty=" + IsDirty);
             lock (_statusTimerGate)
             {
                 _statusTimer?.Dispose();
@@ -590,10 +592,25 @@ namespace Agent.Models
                 return null;
 
             Messages.Add(message);
-            _logger.Info("[append] kind=" + message.Kind + " textLen=" + (message.Text?.Length ?? 0) + " reasonLen=" + (message.Reasoning?.Length ?? 0) + " thinking=" + message.IsThinking + " partial=" + message.IsPartial);
+            _logger.Info("[append] kind=" + message.Kind + " textLen=" + (message.Text?.Length ?? 0) + " reasonLen=" + (message.Reasoning?.Length ?? 0) + " thinking=" + message.IsThinking + " partial=" + message.IsPartial + " fullHistoryCount=" + _fullHistory.Count + " isDirty=" + IsDirty);
 
             return message;
         }
+
+        /// <summary>
+        /// Removes an entry from the visible transcript (used when a streamed segment turns out
+        /// to be protocol-only content, e.g. an intermediate <c>tool_call</c> JSON card). The
+        /// append-only persistence buffer is kept in sync by <see cref="OnMessagesChanged"/>.
+        /// </summary>
+        public void RemoveMessage(ChatMessage message)
+        {
+            if (message == null)
+                return;
+
+            Messages.Remove(message);
+            _logger.Info("[remove] kind=" + message.Kind + " textLen=" + (message.Text?.Length ?? 0) + " fullHistoryCount=" + _fullHistory.Count + " isDirty=" + IsDirty);
+        }
+
 
         /// <summary>Recomputes <see cref="PinnedMessage"/> from the transcript.</summary>
         public void RefreshPinnedMessage()
@@ -715,6 +732,7 @@ namespace Agent.Models
             {
                 var conversations = _historyStore.ListConversations() ?? new List<ChatConversation>();
                 _logger.Info("[history-list] store=" + _historyStore.GetType().Name + " count=" + conversations.Count);
+                _logger.Info("[history-list] firstIds=" + string.Join(",", conversations.Take(5).Select(c => (c.Id ?? "") + ":'" + (c.Title ?? "") + "'")));
                 History.Clear();
                 foreach (var conversation in conversations)
                     History.Add(conversation);
@@ -745,6 +763,7 @@ namespace Agent.Models
                 return;
 
             // Flush while still scoped to the previous workspace, then switch and reload.
+            _logger.Info("[history-scope] flushing before switch workspaceId='" + (_historyStore.WorkspaceId ?? "") + "'");
             SaveHistoryNow();
             _historyStore.WorkspaceId = normalized;
             ClearConversationState(markDirty: false);
@@ -782,8 +801,8 @@ namespace Agent.Models
 
         /// <summary>
         /// Returns the active conversation, creating one when the chat is closed. Every entry point that
-        /// produces a message on the user's behalf (Send errors, "Send to RPA Writer", "Send exception to
-        /// RPA Writer", notification banners) calls this first, so a message can never be written into a
+        /// produces a message on the user's behalf (Send errors, "Send to Agent Chat", "Send exception to
+        /// Agent Chat", notification banners) calls this first, so a message can never be written into a
         /// transcript that belongs to no conversation — such a message would be neither displayed nor
         /// saved.
         /// <para>
@@ -1020,7 +1039,8 @@ namespace Agent.Models
                 " fullHistoryCount=" + _fullHistory.Count +
                 " visibleCount=" + Messages.Count +
                 " store=" + _historyStore.GetType().Name +
-                " workspaceId='" + (_historyStore.WorkspaceId ?? "") + "'");
+                " workspaceId='" + (_historyStore.WorkspaceId ?? "") + "'" +
+                " isDirty=" + IsDirty);
 
             // Persist from the append-only full history, not from the visible transcript: compaction
             // and scope switches may shrink Messages without the stored conversation losing its tail.
@@ -1047,6 +1067,15 @@ namespace Agent.Models
             }
 
             conversation.UpdatedAtUtc = DateTime.UtcNow;
+
+            var kindSummary = string.Join(", ", conversation.Messages
+                .GroupBy(m => m.Kind)
+                .Select(g => g.Key + "=" + g.Count()));
+            _logger.Info("[history-save] detail id='" + conversation.Id + "'" +
+                " createdAtUtc='" + conversation.CreatedAtUtc.ToString("o") + "'" +
+                " updatedAtUtc='" + conversation.UpdatedAtUtc.ToString("o") + "'" +
+                " transcriptLen=" + (conversation.ProviderTranscriptJson?.Length ?? 0) +
+                " kinds=" + kindSummary);
 
             try
             {
@@ -1203,6 +1232,15 @@ namespace Agent.Models
         /// beyond <see cref="CacheLossDropRatioPercent"/>. The payload carries the loss detail.
         /// </summary>
         public event EventHandler<PromptCacheLossInfo> PromptCacheLost;
+
+        /// <summary>
+        /// Raised when an agent turn completes successfully (not on cancellation or error).
+        /// The WPF host uses it to play a completion sound when enabled in settings.
+        /// </summary>
+        public event EventHandler TurnCompleted;
+
+        /// <summary>Notifies listeners that the current agent turn completed successfully.</summary>
+        public void NotifyTurnCompleted() => TurnCompleted?.Invoke(this, EventArgs.Empty);
 
         /// <summary>
         /// Tolerable cache-hit drop between requests, in percent (0..100). 0 detects any drop,

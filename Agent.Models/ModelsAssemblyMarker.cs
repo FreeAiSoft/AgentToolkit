@@ -8,7 +8,7 @@ namespace Agent.Models
 {
     /// <summary>
     /// Marker type that lets architecture tests locate this assembly
-    /// (<c>ModelArchitectureTests</c> in RPAWriter.Tests).
+    /// (<c>ModelArchitectureTests</c> in Agent.Tests).
     /// It also documents the boundary: everything in <c>Agent.Models</c> must stay
     /// free of WPF, Material.Icons, SQLite, EnvDTE and other Visual Studio dependencies.
     /// </summary>

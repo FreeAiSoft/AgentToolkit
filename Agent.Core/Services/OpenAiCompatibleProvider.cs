@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -46,7 +46,7 @@ namespace Agent.Core.Services
     /// OpenAI-compatible provider: POST {BaseUrl}/chat/completions.
     /// Interoperable with OpenAI, Azure OpenAI (compatible endpoint), Ollama, LM Studio, and vLLM.
     /// </summary>
-    public class OpenAiCompatibleProvider : IAiProvider, ITokenUsageProvider, IMessageNotifier, IRetryNotifier, IPromptReloadable, IStreamingAiProvider, IPromptNotifier
+    public class OpenAiCompatibleProvider : IAiProvider, ITokenUsageProvider, IMessageNotifier, IRetryNotifier, IPromptReloadable, IStreamingAiProvider, IPromptNotifier, IChatResponseNotifier
     {
         private readonly HttpClient _http;
         protected readonly OpenAiOptions _options;
@@ -56,6 +56,9 @@ namespace Agent.Core.Services
 
         /// <summary>Raised on every retry attempt, carrying the provider's status code and response.</summary>
         public event EventHandler<RetryAttemptEventArgs> RetryAttempt;
+
+        /// <summary>Raised after each completed response is returned to the caller.</summary>
+        public event EventHandler<ChatResponseEventArgs> ResponseReceived;
 
         private static readonly Random _random = new Random();
 
@@ -137,6 +140,21 @@ namespace Agent.Core.Services
             });
         }
 
+        private void RaiseResponseReceived(ChatResponse response)
+        {
+            var handler = ResponseReceived;
+            if (handler == null || response == null)
+                return;
+
+            handler(this, new ChatResponseEventArgs
+            {
+                Answer = response.Answer ?? "",
+                Reasoning = response.Reasoning ?? "",
+                FinishReason = response.FinishReason ?? "",
+                ToolCalls = response.ToolCalls ?? new List<NativeToolCall>()
+            });
+        }
+
 
         public async Task<ChatResponse> ChatAsync(string message, CancellationToken cancellationToken = default)
         {
@@ -149,7 +167,9 @@ namespace Agent.Core.Services
             var finishReason = obj["choices"]?[0]?["finish_reason"]?.Value<string>();
             if (string.IsNullOrWhiteSpace(content) && string.IsNullOrWhiteSpace(reasoning))
                 throw new InvalidOperationException("Empty response from the AI provider.");
-            return new ChatResponse { Answer = content ?? "", Reasoning = reasoning, FinishReason = finishReason };
+            var result = new ChatResponse { Answer = content ?? "", Reasoning = reasoning, FinishReason = finishReason };
+            RaiseResponseReceived(result);
+            return result;
         }
 
         public Task<ChatResponse> ChatAsync(IReadOnlyList<ChatMessageData> messages, string systemPrompt, CancellationToken cancellationToken = default)
@@ -165,7 +185,9 @@ namespace Agent.Core.Services
 
             RaisePromptAssembled(systemPrompt, messages);
             var obj = await SendAsync(() => BuildRequest(messages, systemPrompt, tools, stream: false), cancellationToken).ConfigureAwait(false);
-            return ParseChatResponse(obj);
+            var result = ParseChatResponse(obj);
+            RaiseResponseReceived(result);
+            return result;
         }
 
         public Task<ChatResponse> ChatStreamingAsync(
@@ -235,7 +257,9 @@ namespace Agent.Core.Services
                         {
                             response.Dispose();
                         }
-                        return new ChatResponse { Answer = content.ToString(), Reasoning = reasoning.ToString(), FinishReason = finishReason.ToString(), ToolCalls = toolCalls };
+                        var result = new ChatResponse { Answer = content.ToString(), Reasoning = reasoning.ToString(), FinishReason = finishReason.ToString(), ToolCalls = toolCalls };
+                        RaiseResponseReceived(result);
+                        return result;
                     }
 
                     var retryAfter = ReadRetryAfter(response);

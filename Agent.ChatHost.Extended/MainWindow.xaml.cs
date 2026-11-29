@@ -35,5 +35,10 @@ namespace Agent.ChatHost.Extended
             // Build eagerly so the chat is ready even before the Window is loaded (also idempotent).
             Chat.Run();
         }
+
+        private void OnWindowClosing(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            Chat?.Shutdown();
+        }
     }
 }

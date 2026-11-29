@@ -1,9 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Shared WPF controls and host helpers for the agent hosts. This is the only AgentShared
-    assembly that may reference WPF; it stays on net472 so the VSIX hosts (RPAWriter2, VibeCoder)
-    and the net48 studio (AI-RPA) can all consume it.
+    Shared WPF controls and host helpers for agent applications. This is the only AgentShared
+    assembly that may reference WPF; it stays on net472 so it can be consumed from both VSIX
+    extensions and net48 desktop applications.
   -->
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>

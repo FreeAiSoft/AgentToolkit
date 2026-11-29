@@ -70,11 +70,14 @@ namespace Agent.Models
         private bool _addressByName = false;
         private string _logFilePath = "";
         private string _chatLogFilePath = "";
+        private string _chatLogDirectory = "";
         private string _speechToTextProvider = "Auto";
         private string _speechToTextModel = "whisper-1";
         private string _speechToTextLanguage = "ru";
         private string _voskModelPath = "";
         private bool _speechAutoSend = false;
+        private bool _playCompletionSound = true;
+        private string _completionSound = "Asterisk";
         private int _microphoneDeviceNumber = -1;
         private bool _autoCaptureRuntimeExceptions = false;
         private bool _checkpointsEnabled = true;
@@ -100,6 +103,7 @@ namespace Agent.Models
         private readonly IFileOpener _fileOpener;
         private readonly Func<string> _logFilePathResolver;
         private readonly Func<string> _chatLogFilePathResolver;
+        private readonly Func<string> _conversationChatLogFilePathResolver;
 
         private readonly ObservableCollection<string> _additionalReadPaths = new ObservableCollection<string>();
         private readonly List<AgentToolToggleGroup> _nativeToolGroups = new List<AgentToolToggleGroup>();
@@ -127,6 +131,7 @@ namespace Agent.Models
             IFileOpener fileOpener = null,
             Func<string> logFilePathResolver = null,
             Func<string> chatLogFilePathResolver = null,
+            Func<string> conversationChatLogFilePathResolver = null,
             IAgentLogger logger = null)
         {
             _store = settingsStore ?? throw new ArgumentNullException(nameof(settingsStore));
@@ -141,6 +146,7 @@ namespace Agent.Models
             _fileOpener = fileOpener;
             _logFilePathResolver = logFilePathResolver;
             _chatLogFilePathResolver = chatLogFilePathResolver;
+            _conversationChatLogFilePathResolver = conversationChatLogFilePathResolver;
 
             RebuildNativeToolGroups();
         }
@@ -217,10 +223,13 @@ namespace Agent.Models
                 LogFilePath = _logFilePath,
                 ChatLogFilePath = _chatLogFilePath,
                 SpeechToTextProvider = _speechToTextProvider,
+                ChatLogDirectory = _chatLogDirectory,
                 SpeechToTextModel = _speechToTextModel,
                 SpeechToTextLanguage = _speechToTextLanguage,
                 VoskModelPath = _voskModelPath,
                 SpeechAutoSend = _speechAutoSend,
+                PlayCompletionSound = _playCompletionSound,
+                CompletionSound = _completionSound,
                 MicrophoneDeviceNumber = _microphoneDeviceNumber,
                 AutoCaptureRuntimeExceptions = _autoCaptureRuntimeExceptions,
                 CheckpointsEnabled = _checkpointsEnabled,
@@ -371,11 +380,14 @@ namespace Agent.Models
             AddressByName = data.AddressByName;
             LogFilePath = data.LogFilePath;
             ChatLogFilePath = data.ChatLogFilePath;
+            ChatLogDirectory = data.ChatLogDirectory;
             SpeechToTextProvider = data.SpeechToTextProvider;
             SpeechToTextModel = data.SpeechToTextModel;
             SpeechToTextLanguage = data.SpeechToTextLanguage;
             VoskModelPath = data.VoskModelPath;
             SpeechAutoSend = data.SpeechAutoSend;
+            PlayCompletionSound = data.PlayCompletionSound;
+            CompletionSound = data.CompletionSound;
             MicrophoneDeviceNumber = data.MicrophoneDeviceNumber;
             AutoCaptureRuntimeExceptions = data.AutoCaptureRuntimeExceptions;
             CheckpointsEnabled = data.CheckpointsEnabled;
@@ -552,8 +564,38 @@ namespace Agent.Models
 
         /// <summary>Command target: open the chat log file in an external editor.</summary>
         public void OpenChatLogCommand()
-            => OpenLogFile(ResolveLogFilePath(_chatLogFilePathResolver, ChatLogFilePath), "Chat log file path is not available.", "chat log");
+        {
+            var conversationFile = ResolveLogFilePath(_conversationChatLogFilePathResolver, null);
+            if (!string.IsNullOrWhiteSpace(conversationFile))
+            {
+                OpenLogFile(conversationFile, "Chat log file path is not available.", "chat log");
+                return;
+            }
 
+            if (!string.IsNullOrWhiteSpace(ChatLogDirectory))
+            {
+                OpenFolder(ChatLogDirectory, "Chat log folder is not available.");
+                return;
+            }
+
+            OpenLogFile(ResolveLogFilePath(_chatLogFilePathResolver, ChatLogFilePath), "Chat log file path is not available.", "chat log");
+        }
+
+        /// <summary>Command target: open the folder that holds per-conversation chat logs.</summary>
+        public void OpenChatLogFolderCommand()
+            => OpenFolder(ChatLogPaths.ResolveDirectory(ChatLogDirectory), "Chat log folder is not available.");
+
+
+        /// <summary>Command target: pick a folder for the full chat transcript log.</summary>
+        public void BrowseChatLogFolderCommand()
+        {
+            var initial = ChatLogPaths.ResolveDirectory(ChatLogDirectory);
+            var folder = _folderPicker?.PickFolder("Select a folder for the chat transcript log", initial);
+            if (string.IsNullOrWhiteSpace(folder))
+                return;
+
+            ChatLogDirectory = folder.Trim();
+        }
         #endregion
 
         #region File/prompt utility helpers
@@ -641,6 +683,28 @@ namespace Agent.Models
             }
         }
 
+        private void OpenFolder(string folder, string unavailableMessage)
+        {
+            if (string.IsNullOrWhiteSpace(folder))
+            {
+                NotifyMessage(new Notify { Message = unavailableMessage, NotifyLevel = NotifyLevel.Warning });
+                return;
+            }
+
+            try
+            {
+                if (_fileWriter != null)
+                    _fileWriter.CreateDirectory(folder);
+
+                _fileOpener?.Open(folder);
+            }
+            catch (Exception ex)
+            {
+                NotifyMessage(new Notify { Message = "Failed to open chat log folder: " + ex.Message, NotifyLevel = NotifyLevel.Error });
+            }
+        }
+
+
         #endregion
 
         private static string DescribeProvider(SettingsData settings)
@@ -690,6 +754,9 @@ namespace Agent.Models
                     OnPropertyChanged(nameof(ProviderDisplayName));
                     OnPropertyChanged(nameof(ProviderIndex));
                     OnPropertyChanged(nameof(IsApiKeyVisible));
+                    OnPropertyChanged(nameof(AvailableModels));
+                    OnPropertyChanged(nameof(IsModelPickerVisible));
+
                     OnPropertyChanged(nameof(IsAzureVisible));
                     ApplyProviderDefaults();
                 }
@@ -769,6 +836,20 @@ namespace Agent.Models
                         spec.HasSetting(AiProviderSettingFlags.AzureDeploymentName));
             }
         }
+        /// <summary>Models the selected provider offers for the picker; empty for free-form providers.</summary>
+        public IReadOnlyList<AiModelInfo> AvailableModels
+        {
+            get
+            {
+                var spec = AiProviderCatalog.Find(_providerId);
+                return spec?.Models ?? Array.Empty<AiModelInfo>();
+            }
+        }
+
+        /// <summary>True when the selected provider exposes a model picker (non-empty <see cref="AvailableModels"/>).</summary>
+        public bool IsModelPickerVisible => AvailableModels.Count > 0;
+
+
 
         public double Temperature
         {
@@ -893,6 +974,8 @@ namespace Agent.Models
 
         public string ChatLogFilePath { get => _chatLogFilePath; set => SetProperty(ref _chatLogFilePath, value); }
 
+
+        public string ChatLogDirectory { get => _chatLogDirectory; set => SetProperty(ref _chatLogDirectory, value); }
         public string SpeechToTextProvider
         {
             get => _speechToTextProvider;
@@ -911,6 +994,55 @@ namespace Agent.Models
 
         public bool SpeechAutoSend { get => _speechAutoSend; set => SetProperty(ref _speechAutoSend, value); }
 
+        /// <summary>Play a system sound when an agent turn completes successfully.</summary>
+        public bool PlayCompletionSound { get => _playCompletionSound; set => SetProperty(ref _playCompletionSound, value); }
+
+
+        /// <summary>Available completion-sound identifiers, in <see cref="CompletionSoundIndex"/> order.</summary>
+        public static readonly IReadOnlyList<string> CompletionSoundOptions =
+            new[] { "None", "Asterisk", "Beep", "Exclamation", "Question", "Hand" };
+
+        /// <summary>Which system sound to play when an agent turn completes (see <see cref="CompletionSoundOptions"/>).</summary>
+        public string CompletionSound
+        {
+            get => _completionSound;
+            set
+            {
+                var normalized = NormalizeCompletionSound(value);
+                if (SetProperty(ref _completionSound, normalized))
+                    OnPropertyChanged(nameof(CompletionSoundIndex));
+            }
+        }
+
+        /// <summary>Zero-based index of <see cref="CompletionSound"/> within <see cref="CompletionSoundOptions"/>.</summary>
+        public int CompletionSoundIndex
+        {
+            get
+            {
+                for (var i = 0; i < CompletionSoundOptions.Count; i++)
+                {
+                    if (string.Equals(CompletionSoundOptions[i], _completionSound, StringComparison.OrdinalIgnoreCase))
+                        return i;
+                }
+                return 1;
+            }
+            set => CompletionSound = value >= 0 && value < CompletionSoundOptions.Count
+                ? CompletionSoundOptions[value]
+                : "Asterisk";
+        }
+
+        private static string NormalizeCompletionSound(string value)
+        {
+            if (value == null)
+                return "Asterisk";
+
+            foreach (var option in CompletionSoundOptions)
+            {
+                if (string.Equals(option, value, StringComparison.OrdinalIgnoreCase))
+                    return option;
+            }
+            return "Asterisk";
+        }
         /// <summary>Input device number for voice capture: -1 = system default, 0..n-1 = a NAudio WaveInEvent device.</summary>
         public int MicrophoneDeviceNumber { get => _microphoneDeviceNumber; set => SetProperty(ref _microphoneDeviceNumber, value); }
 

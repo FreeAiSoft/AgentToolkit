@@ -14,7 +14,7 @@ namespace Agent.Core.Models
         History
     }
 
-    /// <summary>Main tabs of the RPA Writer window.</summary>
+    /// <summary>Main tabs of the Agent Chat window.</summary>
     public enum MainTab
     {
         /// <summary>Agent chat.</summary>

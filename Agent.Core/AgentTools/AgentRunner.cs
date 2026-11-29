@@ -32,6 +32,19 @@ namespace Agent.Core.AgentTools
         public bool ToolBlocked { get; set; }
         public string BlockedTool { get; set; } = "";
 
+        /// <summary>
+        /// True when the final answer was already rendered by the streaming layer as a content
+        /// card, so the UI must not add a second final card from <see cref="FinalText"/>.
+        /// </summary>
+        public bool FinalRenderedByStream { get; set; }
+
+        /// <summary>
+        /// True when the streamed content of this turn was only a preamble — a native response
+        /// that wrote text and also called a <c>completesRun</c> tool. The session demotes that
+        /// streamed content card to a plain agent-text card and renders <see cref="FinalText"/> once as the terminal answer.
+        /// </summary>
+        public bool FinalTextReplacesStreamedContent { get; set; }
+
         /// <summary>Full provider transcript after the run (user + assistant + tool results + final answer).</summary>
         public IReadOnlyList<ChatMessageData> Transcript { get; set; } = new List<ChatMessageData>();
     }
@@ -367,6 +380,16 @@ namespace Agent.Core.AgentTools
 
                 var prepared = await PrepareContextAsync(messages, systemPrompt, effectiveBudget, cancellationToken).ConfigureAwait(false);
                 var response = await CallWithRecoveryAsync(prepared, toolDefinitions, effectiveBudget, cancellationToken, progress).ConfigureAwait(false);
+                // A native response can write text and also request tool calls. The streamed text
+                // is a preamble, not the terminal answer: demote its card to a plain agent-text card
+                // before TurnEnd so only the real final answer is styled as the terminal result.
+                if (toolCallingMode == ToolCallingMode.Native &&
+                    response?.ToolCalls != null && response.ToolCalls.Count > 0 &&
+                    !string.IsNullOrWhiteSpace(response.Answer))
+                {
+                    progress?.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentDemoteToText });
+                }
+
                 ReportTurnEnd(progress);
 
                 if (toolCallingMode == ToolCallingMode.Native)
@@ -375,7 +398,7 @@ namespace Agent.Core.AgentTools
                     if (nativeCalls == null || nativeCalls.Count == 0)
                     {
                         messages.Add(new ChatMessageData { Role = "assistant", Content = response.Answer ?? "" });
-                        return Result(response.Answer ?? "", response.Reasoning, messages);
+                        return Result(response.Answer ?? "", response.Reasoning, messages, finalRenderedByStream: true);
                     }
 
                     // Record the assistant message that requested the tool calls.
@@ -422,7 +445,9 @@ namespace Agent.Core.AgentTools
                                 var stubCall = nativeCalls[stubIndex];
                                 AppendStagnantLoopStub(messages, stubCall.Name, stubCall.Id, effectiveBudget, native: true, reason: "skipped: run completed by an earlier tool.");
                             }
-                            return Result(finalText, response.Reasoning, messages);
+                            var final = Result(finalText, response.Reasoning, messages);
+                            final.FinalTextReplacesStreamedContent = !string.IsNullOrWhiteSpace(response.Answer);
+                            return final;
                         }
                     }
                     continue;
@@ -441,7 +466,7 @@ namespace Agent.Core.AgentTools
                     }
 
                     messages.Add(new ChatMessageData { Role = "assistant", Content = action.Text });
-                    return Result(action.Text, response.Reasoning, messages);
+                    return Result(action.Text, response.Reasoning, messages, finalRenderedByStream: true);
                 }
 
                 messages.Add(new ChatMessageData { Role = "assistant", Content = response.Answer });
@@ -546,8 +571,8 @@ namespace Agent.Core.AgentTools
             });
         }
 
-        private static AgentRunResult Result(string finalText, string reasoning, IReadOnlyList<ChatMessageData> messages)
-            => new AgentRunResult { FinalText = finalText ?? "", Reasoning = reasoning ?? "", Transcript = messages };
+        private static AgentRunResult Result(string finalText, string reasoning, IReadOnlyList<ChatMessageData> messages, bool finalRenderedByStream = false)
+            => new AgentRunResult { FinalText = finalText ?? "", Reasoning = reasoning ?? "", Transcript = messages, FinalRenderedByStream = finalRenderedByStream };
 
         private async Task<PreparedContext> PrepareContextAsync(
             IReadOnlyList<ChatMessageData> messages,
@@ -604,6 +629,8 @@ namespace Agent.Core.AgentTools
 
                 if (maxTokensAttempts < MaxTokensRecoveryLimit && IsTruncatedWithoutToolCall(response))
                 {
+                    progress?.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentDiscard });
+
                     maxTokensAttempts++;
                     RetryOccurred?.Invoke(this, new AgentRetryArgs
                     {

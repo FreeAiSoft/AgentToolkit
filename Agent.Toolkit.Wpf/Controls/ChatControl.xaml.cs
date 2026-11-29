@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
+using System.Media;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -56,6 +57,7 @@ namespace Agent.Toolkit.Wpf.Controls
             AgentThemeManager.EnsureInitialized();
             DataContextChanged += OnDataContextChanged;
             ChatMessages.CopyMessageRequested += OnCopyMessageRequested;
+            Unloaded += OnUnloaded;
         }
 
         /// <summary>Host seam: agent loop, commit, build errors, robot creation, workspace scoping.</summary>
@@ -82,7 +84,7 @@ namespace Agent.Toolkit.Wpf.Controls
         /// <summary>
         /// Optional persistence seam for the settings the permissions overlay edits. When null, the
         /// permissions overlay falls back to the shared static <see cref="Agent.Core.Services.SettingsStore"/>.
-        /// Hosts that store settings elsewhere (e.g. VibeCoder under its own %AppData% folder)
+        /// Hosts that store settings elsewhere (e.g. under their own %AppData% folder)
         /// inject their own <see cref="Agent.Core.Contracts.ISettingsStore"/> here.
         /// </summary>
         public ISettingsStore SettingsPersistence { get; set; }
@@ -164,6 +166,7 @@ namespace Agent.Toolkit.Wpf.Controls
                 _toolTracker?.Detach();
                 _toolTracker = null;
                 oldModel.PropertyChanged -= OnModelPropertyChanged;
+                oldModel.TurnCompleted -= OnTurnCompleted;
                 oldModel.PromptCacheLost -= OnPromptCacheLost;
             }
 
@@ -172,6 +175,7 @@ namespace Agent.Toolkit.Wpf.Controls
                 return;
 
             model.PropertyChanged += OnModelPropertyChanged;
+            model.TurnCompleted += OnTurnCompleted;
             model.PromptCacheLost += OnPromptCacheLost;
 
             // Tool-call cards are owned by the toolkit: the tracker listens to the tool
@@ -216,6 +220,51 @@ namespace Agent.Toolkit.Wpf.Controls
         private void OnPromptCacheLost(object sender, PromptCacheLossInfo info)
         {
             PromptCacheLost?.Invoke(this, info);
+        }
+
+        private void OnTurnCompleted(object sender, EventArgs e)
+        {
+            if (SettingsModel?.PlayCompletionSound != true)
+                return;
+
+            if (!Dispatcher.CheckAccess())
+            {
+                Dispatcher.BeginInvoke(new Action(() => OnTurnCompleted(sender, e)));
+                return;
+            }
+
+            try
+            {
+                PlayCompletionSound(SettingsModel?.CompletionSound);
+            }
+            catch
+            {
+                // Sound playback is best-effort; never disrupt the chat turn.
+            }
+        }
+
+        private static void PlayCompletionSound(string sound)
+        {
+            switch (sound)
+            {
+                case "None":
+                    return;
+                case "Beep":
+                    SystemSounds.Beep.Play();
+                    return;
+                case "Exclamation":
+                    SystemSounds.Exclamation.Play();
+                    return;
+                case "Question":
+                    SystemSounds.Question.Play();
+                    return;
+                case "Hand":
+                    SystemSounds.Hand.Play();
+                    return;
+                default:
+                    SystemSounds.Asterisk.Play();
+                    return;
+            }
         }
 
         private void RefreshPinnedMessage()
@@ -292,6 +341,17 @@ namespace Agent.Toolkit.Wpf.Controls
         }
 
         public void RefreshHistory() => Model?.RefreshHistory();
+
+        /// <summary>Flushes the active conversation before the host window closes.</summary>
+        public void Shutdown() => Model?.Closing();
+
+        private void OnUnloaded(object sender, RoutedEventArgs e)
+        {
+            // Insurance flush: the chat tab may be unloaded (tab switch) or the window may close.
+            // SaveHistoryNow is idempotent (skips empty conversations and chats with no active
+            // conversation), so this is safe to call without disposing the status timer.
+            Model?.SaveHistoryNow();
+        }
 
         public void SetInputText(string text)
         {
@@ -617,7 +677,7 @@ namespace Agent.Toolkit.Wpf.Controls
                     AllowExecuteCommandCheckBox.IsChecked = settingsModel != null ? settingsModel.AllowExecuteCommand : settings.AllowExecuteCommand;
                     AllowWebFetchCheckBox.IsChecked = settingsModel != null ? settingsModel.AllowWebFetch : settings.AllowWebFetch;
                     AllowMcpCheckBox.IsChecked = settingsModel != null ? settingsModel.AllowMcp : settings.AllowMcp;
-                    AskBeforeEachToolCheckBox.IsChecked = settingsModel != null ? settingsModel.AskBeforeEachTool : settings.AskBeforeEachTool;
+
                 }
                 finally
                 {
@@ -645,7 +705,7 @@ namespace Agent.Toolkit.Wpf.Controls
                 SettingsModel.AllowExecuteCommand = AllowExecuteCommandCheckBox?.IsChecked ?? false;
                 SettingsModel.AllowWebFetch = AllowWebFetchCheckBox?.IsChecked ?? false;
                 SettingsModel.AllowMcp = AllowMcpCheckBox?.IsChecked ?? false;
-                SettingsModel.AskBeforeEachTool = AskBeforeEachToolCheckBox?.IsChecked ?? false;
+
                 SettingsModel.SaveSettingsCommand();
                 Host?.RebuildAgentTools();
                 return;
@@ -659,7 +719,7 @@ namespace Agent.Toolkit.Wpf.Controls
             Settings.AllowExecuteCommand = AllowExecuteCommandCheckBox?.IsChecked ?? false;
             Settings.AllowWebFetch = AllowWebFetchCheckBox?.IsChecked ?? false;
             Settings.AllowMcp = AllowMcpCheckBox?.IsChecked ?? false;
-            Settings.AskBeforeEachTool = AskBeforeEachToolCheckBox?.IsChecked ?? false;
+
             if (SettingsPersistence != null)
                 SettingsPersistence.Save(Settings);
             else
@@ -707,6 +767,7 @@ namespace Agent.Toolkit.Wpf.Controls
 
         private void OnShowHistory(object sender, RoutedEventArgs e)
         {
+            WpfLog.Info("[history-view] OnShowHistory → SaveHistoryNow");
             Model?.SaveHistoryNow();
             ShowHistoryView();
         }

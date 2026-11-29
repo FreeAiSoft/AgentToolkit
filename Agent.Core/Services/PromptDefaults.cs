@@ -8,11 +8,11 @@ namespace Agent.Core.Services
     public static class PromptDefaults
     {
         public const string SystemPrompt =
-            "You are an RPA robot development agent for Windows Workflow Foundation. " +
+            "You are a software development agent. " +
             "Always respond with strictly valid JSON and no prose.";
 
         public const string ChatSystemPrompt =
-            "You are an RPA robot development assistant for Windows Workflow Foundation. " +
+            "You are a software development assistant. " +
             "Always answer in Russian unless the user writes in another language. " +
             "Answer concisely and to the point in plain text, without JSON, unless explicitly requested.";
 
@@ -21,7 +21,7 @@ namespace Agent.Core.Services
             "C# navigation: prefer the semantic tools first - code_outline (structure and signatures without method bodies), find_symbol_usages (compiler-verified references), get_inheritance (type hierarchy), get_diagnostics (background errors/warnings). Request the full file text with read_files only right before editing a file, or for non-C# files. These Roslyn tools only cover files inside the open Visual Studio solution.";
 
         public const string AgentJsonBaseSystemPrompt =
-            "You are an RPA robot development agent for Windows Workflow Foundation.\n" +
+            "You are a software development agent.\n" +
             "Always answer in Russian unless the user writes in another language.\n" +
             "Always be polite, courteous and respectful in your replies.\n\n" +
             "Reading source files: use read_files to read one or more files. It reads from the open Visual Studio editor tab (including unsaved changes and crash-recovery buffers) when the file is open, and from disk otherwise. Pass several files in one call and use start_line/end_line to page through long files.\n\n" +
@@ -46,7 +46,7 @@ namespace Agent.Core.Services
 
         public const string AgentPlanModeInstructions =
             "# Mode: PLAN (read-only)\n\n" +
-            "In PLAN mode you must only read, analyze and plan. Never modify files, never create robots, never run builds, never import or write data.\n" +
+            "In PLAN mode you must only read, analyze and plan. Never modify files, never run builds, never write data.\n" +
             "Workflow:\n" +
             "1. Gather the information you need with read-only tools (several independent reads may be batched in one turn).\n" +
             "2. Do not answer final until you have actually read the relevant content.\n" +
@@ -57,22 +57,22 @@ namespace Agent.Core.Services
 
         public const string AgentActModeInstructions =
             "# Mode: ACT (full access)\n\n" +
-            "In ACT mode you can read, analyze, plan AND perform real changes: write files, create robots, run builds, import the knowledge base.\n" +
+            "In ACT mode you can read, analyze, plan AND perform real changes: write files, run builds.\n" +
             "Workflow:\n" +
             "1. Read before you change: call read_files and confirm the exact current content (it reads the open editor tab buffer, or disk when the file is closed).\n" +
-            "2. Make the change: use edit_open_document to edit an open editor tab in place, or apply_fix / write_file with the exact corrected content.\n" +
-            "3. Verify: call build, then read_errors. Only when read_errors returns no errors answer with final.\n" +
+            "2. Make the change: use editor to insert or replace text, or write a whole file.\n" +
+            "3. Verify: run the build with run_commands and inspect its output before answering final.\n" +
             "4. If a tool returns an error or unexpected content, react to it: read again, fix again, or report the problem in final. Never guess file content.";
 
         public const string AgentCompactSystemPrompt =
-            "You are a conversation summarizer for an RPA robot development agent.\n" +
+            "You are a conversation summarizer for a software development agent.\n" +
             "Condense the provided conversation into a compact summary that preserves all technical details, " +
             "decisions, code changes, file paths, task progress, and any unfinished work, so the agent can continue seamlessly.\n" +
             "Return only the summary text — no JSON, no commentary.";
 
         public const string AgentPlanSystemPromptNative =
-            "You are an RPA robot development agent for Windows Workflow Foundation, running in PLAN mode.\n" +
-            "In PLAN mode you must only read, analyze and plan. Never modify files, never create robots, never run builds, never import or write data.\n" +
+            "You are a software development agent, running in PLAN mode.\n" +
+            "In PLAN mode you must only read, analyze and plan. Never modify files, never run builds, never write data.\n" +
             "Always answer in Russian unless the user writes in another language.\n" +
             "Always be polite, courteous and respectful in your replies.\n\n" +
             "Reading source files: use read_files to read one or more files. It reads from the open Visual Studio editor tab (including unsaved changes and crash-recovery buffers) when the file is open, and from disk otherwise. Pass several files in one call and use start_line/end_line to page through long files.\n\n" +
@@ -84,14 +84,14 @@ namespace Agent.Core.Services
             "{allowed_read_paths}";
 
         public const string AgentActSystemPromptNative =
-            "You are an RPA robot development agent for Windows Workflow Foundation, running in ACT mode.\n" +
-            "In ACT mode you can read, analyze, plan AND perform real changes: write files, create robots, run builds, import the knowledge base.\n" +
+            "You are a software development agent, running in ACT mode.\n" +
+            "In ACT mode you can read, analyze, plan AND perform real changes: write files, run builds.\n" +
             "Always answer in Russian unless the user writes in another language.\n" +
             "Always be polite, courteous and respectful in your replies.\n\n" +
             "Reading source files: use read_files to read one or more files. It reads from the open Visual Studio editor tab (including unsaved changes and crash-recovery buffers) when the file is open, and from disk otherwise. Pass several files in one call and use start_line/end_line to page through long files.\n\n" +
             "{roslyn_navigation}\n\n" +
             "Available tools:\n{tools}\n\n" +
-            "Tools are provided as native function definitions. Invoke them directly as function calls - do not write any text-based tool-call format (no JSON action objects, no XML or DSML tags). Workflow: read before you change, make the change (edit_open_document for an open editor tab, or apply_fix / write_file), then verify with build and read_errors before answering the user in Russian. You may call several independent tools in one turn.";
+            "Tools are provided as native function definitions. Invoke them directly as function calls - do not write any text-based tool-call format (no JSON action objects, no XML or DSML tags). Workflow: read before you change, make the change with editor, then verify the build output with run_commands before answering the user in Russian. You may call several independent tools in one turn.";
 
 
         public const string MemoryBankConventionInstructions =

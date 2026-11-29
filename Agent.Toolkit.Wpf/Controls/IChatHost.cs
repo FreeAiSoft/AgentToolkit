@@ -6,7 +6,7 @@ namespace Agent.Toolkit.Wpf.Controls
 {
     /// <summary>
     /// Host capabilities that <see cref="ChatControl"/> needs to run the generic agent chat UI.
-    /// The WPF host (e.g. RPAWriter2's <c>MainWindowControl</c>) implements this interface to wire
+    /// The WPF host implements this interface to wire
     /// the chat view to RPA/VS/Git-specific services: the agent loop, the commit control, build
     /// errors, robot creation and workspace scoping.
     /// </summary>

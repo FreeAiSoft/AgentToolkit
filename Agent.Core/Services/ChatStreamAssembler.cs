@@ -86,6 +86,10 @@ namespace Agent.Core.Services
                     EnsureContent(delta.SegmentId);
                     CloseContent(delta.Text);
                     break;
+                case ChatStreamPhase.ContentDiscard:
+                    DiscardContent();
+                    break;
+
 
                 case ChatStreamPhase.TurnEnd:
                     CloseReasoningIfOpen();
@@ -217,6 +221,18 @@ namespace Agent.Core.Services
             _contentText = null;
             Raise(ChatStreamSegmentKind.Content, ChatStreamSegmentEventKind.Closed, id, text);
         }
+        /// <summary>
+        /// Drops the current content segment without emitting a Closed event, so the next
+        /// content deltas open a fresh segment. Used by the runner before a max-tokens nudge:
+        /// the truncated answer is discarded and re-streamed in full.
+        /// </summary>
+        private void DiscardContent()
+        {
+            _contentOpen = false;
+            _contentId = null;
+            _contentText = null;
+        }
+
 
         private string MintId(ChatStreamSegmentKind kind)
         {

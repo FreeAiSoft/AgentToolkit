@@ -83,6 +83,15 @@ namespace Agent.Core.Contracts
     }
 
     /// <summary>
+    /// Optional capability for AI providers that report the completed model response
+    /// (answer + reasoning + finish reason + tool calls) after each request finishes.
+    /// </summary>
+    public interface IChatResponseNotifier
+    {
+        event EventHandler<ChatResponseEventArgs> ResponseReceived;
+    }
+
+    /// <summary>
     /// Optional capability for AI providers that report every retry attempt,
     /// including the provider's status code and response body.
     /// </summary>
@@ -210,6 +219,16 @@ namespace Agent.Core.Contracts
 
         /// <summary>System prompt used when compacting the transcript.</summary>
         string CompactSystemPrompt { get; }
+    }
+
+    /// <summary>
+    /// Optional runtime capability: scopes the full-chat transcript logger to the active
+    /// conversation so each conversation is written to its own log file instead of one shared file.
+    /// </summary>
+    public interface IConversationTranscriptScope
+    {
+        /// <summary>Conversation id used to name the transcript file; empty selects the shared default.</summary>
+        string ConversationId { get; set; }
     }
 
     /// <summary>

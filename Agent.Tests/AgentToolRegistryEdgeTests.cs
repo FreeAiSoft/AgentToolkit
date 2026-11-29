@@ -18,7 +18,6 @@ namespace Agent.Tests
             var names = NativeToolCatalog.All.Select(e => e.Name).ToList();
 
             Assert.That(names, Does.Contain("read_files"));
-            Assert.That(names, Does.Contain("build"));
             Assert.That(names, Does.Contain("editor"));
             Assert.That(names, Does.Contain("run_commands"));
             Assert.That(names, Does.Contain("ask_question"));
@@ -44,7 +43,6 @@ namespace Agent.Tests
             Assert.That(invalid, Is.False);
         }
 
-        [TestCase("build", true)]
         [TestCase("editor", true)]
         [TestCase("run_commands", true)]
         [TestCase("download_file", true)]

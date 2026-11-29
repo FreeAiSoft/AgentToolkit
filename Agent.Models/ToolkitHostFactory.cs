@@ -35,6 +35,11 @@ namespace Agent.Models
                 ?? new ToolkitSettingsStore(appDataDirectory, config.WorkspaceProvider, logger: logger);
             var historyStore = config.HistoryStore ?? new InMemoryChatHistoryStore();
 
+            logger.Info("[toolkit-host] appDataDirectory=" + appDataDirectory +
+                " logger=" + logger.GetType().Name +
+                " historyStore=" + historyStore.GetType().Name +
+                " settingsStore=" + settingsStore.GetType().Name);
+
             var settings = new SettingsModel(settingsStore, workspaceProvider: config.WorkspaceProvider, logger: logger);
             var chat = new ChatModel(historyStore, config.UiStateStore, workspaceProvider: config.WorkspaceProvider, logger: logger);
 
