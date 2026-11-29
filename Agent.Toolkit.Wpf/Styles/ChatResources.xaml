@@ -365,6 +365,15 @@
             <DataTrigger Binding="{Binding KindName}" Value="Checkpoint">
                 <Setter Property="IsExpanded" Value="True"/>
             </DataTrigger>
+            <!-- Tool cards stay collapsed by default so their result content is not
+                 expanded during the turn; the chevron re-opens them on demand. -->
+            <DataTrigger Binding="{Binding KindName}" Value="ToolCall">
+                <Setter Property="IsExpanded" Value="False"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding KindName}" Value="ToolBlocked">
+                <Setter Property="IsExpanded" Value="False"/>
+            </DataTrigger>
+
             <!-- Auto-collapse reasoning-only agent cards once streaming finishes; the
                  header then shows the "reasoning" label and the chevron re-opens it. -->
             <MultiDataTrigger>
