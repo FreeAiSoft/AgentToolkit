@@ -2,12 +2,12 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
 
-    <!-- Global scrollbar thickness: 10 px in both orientations.
+    <!-- Global scrollbar thickness: 3 px in both orientations.
          The ScrollViewer, TextBox, ListBox and DataGrid templates size their scrollbars
          through these DynamicResource system keys, so overriding them here makes every
          scrollbar in the application thin regardless of the hosting control. -->
-    <sys:Double x:Key="{x:Static SystemParameters.VerticalScrollBarWidthKey}">10</sys:Double>
-    <sys:Double x:Key="{x:Static SystemParameters.HorizontalScrollBarHeightKey}">10</sys:Double>
+    <sys:Double x:Key="{x:Static SystemParameters.VerticalScrollBarWidthKey}">3</sys:Double>
+    <sys:Double x:Key="{x:Static SystemParameters.HorizontalScrollBarHeightKey}">3</sys:Double>
 
     <!-- Transparent page up/down button: keeps the Track layout stable without drawing arrows. -->
     <Style x:Key="ScrollBarPageButton" TargetType="RepeatButton">
@@ -33,8 +33,8 @@
         <Setter Property="OverridesDefaultStyle" Value="True"/>
         <Setter Property="IsTabStop" Value="False"/>
         <Setter Property="Background" Value="{DynamicResource Theme.ScrollThumb}"/>
-        <Setter Property="MinWidth" Value="10"/>
-        <Setter Property="MinHeight" Value="10"/>
+        <Setter Property="MinWidth" Value="3"/>
+        <Setter Property="MinHeight" Value="3"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Thumb">
@@ -55,8 +55,8 @@
     <!-- Implicit dark, thin scrollbar style: applies to every ScrollBar in the UI. -->
     <Style TargetType="ScrollBar">
         <Setter Property="Background" Value="{DynamicResource Theme.ScrollBackground}"/>
-        <Setter Property="MinWidth" Value="10"/>
-        <Setter Property="MinHeight" Value="10"/>
+        <Setter Property="MinWidth" Value="3"/>
+        <Setter Property="MinHeight" Value="3"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ScrollBar">
@@ -85,16 +85,16 @@
         </Setter>
         <Style.Triggers>
             <Trigger Property="Orientation" Value="Vertical">
-                <Setter Property="Width" Value="10"/>
+                <Setter Property="Width" Value="3"/>
                 <Setter Property="HorizontalAlignment" Value="Right"/>
             </Trigger>
             <Trigger Property="Orientation" Value="Horizontal">
-                <Setter Property="Height" Value="10"/>
+                <Setter Property="Height" Value="3"/>
                 <Setter Property="VerticalAlignment" Value="Bottom"/>
             </Trigger>
         </Style.Triggers>
     </Style>
-    <!-- Implicit ScrollViewer template: pins the scrollbar width/height to 10 px directly.
+    <!-- Implicit ScrollViewer template: pins the scrollbar width/height to 3 px directly.
          The stock ScrollViewer template sizes its ScrollBar children from the system parameter keys,
          and a local template value wins over the ScrollBar style's Orientation triggers. Overriding
          the template here guarantees every ScrollViewer (chat list, settings sections, history,
@@ -122,7 +122,7 @@
                                                 CanContentScroll="{TemplateBinding CanContentScroll}"/>
                         <ScrollBar x:Name="PART_VerticalScrollBar"
                                    Grid.Column="1" Grid.Row="0"
-                                   Width="10"
+                                   Width="3"
                                    Minimum="0"
                                    Maximum="{TemplateBinding ScrollableHeight}"
                                    ViewportSize="{TemplateBinding ViewportHeight}"
@@ -132,7 +132,7 @@
                         <ScrollBar x:Name="PART_HorizontalScrollBar"
                                    Grid.Column="0" Grid.Row="1"
                                    Orientation="Horizontal"
-                                   Height="10"
+                                   Height="3"
                                    Minimum="0"
                                    Maximum="{TemplateBinding ScrollableWidth}"
                                    ViewportSize="{TemplateBinding ViewportWidth}"

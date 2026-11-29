@@ -5,7 +5,7 @@ using NUnit.Framework;
 namespace Agent.Tests
 {
     /// <summary>
-    /// Regression guard for the global 10 px scrollbar styling. <c>DarkScrollBars.xaml</c> is the
+    /// Regression guard for the global 3 px scrollbar styling. <c>DarkScrollBars.xaml</c> is the
     /// single source of truth: it overrides the system scrollbar width/height keys and defines the
     /// implicit <c>ScrollBar</c> style, so every ScrollViewer/ListBox/TextBox/ComboBox/DataGrid
     /// scrollbar inside the merged trees is thin. The host applications merge
@@ -18,18 +18,18 @@ namespace Agent.Tests
         private static string XamlPath => Path.Combine(FindRepoRoot(), "Agent.Toolkit.Wpf", "Styles", "DarkScrollBars.xaml");
 
         [Test]
-        public void DarkScrollBars_SetsTenPixelSystemKeys()
+        public void DarkScrollBars_SetsThreePixelSystemKeys()
         {
             var xaml = File.ReadAllText(XamlPath);
 
-            Assert.That(xaml, Does.Contain("x:Key=\"{x:Static SystemParameters.VerticalScrollBarWidthKey}\">10</sys:Double>"),
-                "DarkScrollBars.xaml must set SystemParameters.VerticalScrollBarWidthKey to 10.");
-            Assert.That(xaml, Does.Contain("x:Key=\"{x:Static SystemParameters.HorizontalScrollBarHeightKey}\">10</sys:Double>"),
-                "DarkScrollBars.xaml must set SystemParameters.HorizontalScrollBarHeightKey to 10.");
+            Assert.That(xaml, Does.Contain("x:Key=\"{x:Static SystemParameters.VerticalScrollBarWidthKey}\">3</sys:Double>"),
+                "DarkScrollBars.xaml must set SystemParameters.VerticalScrollBarWidthKey to 3.");
+            Assert.That(xaml, Does.Contain("x:Key=\"{x:Static SystemParameters.HorizontalScrollBarHeightKey}\">3</sys:Double>"),
+                "DarkScrollBars.xaml must set SystemParameters.HorizontalScrollBarHeightKey to 3.");
         }
 
         [Test]
-        public void DarkScrollBars_ImplicitScrollBarStyle_IsTenPixelsPerOrientation()
+        public void DarkScrollBars_ImplicitScrollBarStyle_IsThreePixelsPerOrientation()
         {
             var xaml = File.ReadAllText(XamlPath);
             var style = ExtractImplicitScrollBarStyle(xaml);
@@ -39,13 +39,13 @@ namespace Agent.Tests
 
             Assert.That(style, Does.Contain("<Trigger Property=\"Orientation\" Value=\"Vertical\">"),
                 "The implicit ScrollBar style must have a Vertical orientation trigger.");
-            Assert.That(style, Does.Contain("<Setter Property=\"Width\" Value=\"10\"/>"),
-                "The Vertical scrollbar must be 10 px wide.");
+            Assert.That(style, Does.Contain("<Setter Property=\"Width\" Value=\"3\"/>"),
+                "The Vertical scrollbar must be 3 px wide.");
 
             Assert.That(style, Does.Contain("<Trigger Property=\"Orientation\" Value=\"Horizontal\">"),
                 "The implicit ScrollBar style must have a Horizontal orientation trigger.");
-            Assert.That(style, Does.Contain("<Setter Property=\"Height\" Value=\"10\"/>"),
-                "The Horizontal scrollbar must be 10 px tall.");
+            Assert.That(style, Does.Contain("<Setter Property=\"Height\" Value=\"3\"/>"),
+                "The Horizontal scrollbar must be 3 px tall.");
         }
 
         [Test]
@@ -61,7 +61,7 @@ namespace Agent.Tests
         }
 
         [Test]
-        public void DarkScrollBars_ImplicitScrollViewerStyle_PinsTenPixelScrollbars()
+        public void DarkScrollBars_ImplicitScrollViewerStyle_PinsThreePixelScrollbars()
         {
             var xaml = File.ReadAllText(XamlPath);
             var style = ExtractImplicitScrollViewerStyle(xaml);
@@ -74,10 +74,10 @@ namespace Agent.Tests
                 "The ScrollViewer template must expose PART_VerticalScrollBar.");
             Assert.That(style, Does.Contain("x:Name=\"PART_HorizontalScrollBar\""),
                 "The ScrollViewer template must expose PART_HorizontalScrollBar.");
-            Assert.That(style, Does.Contain("Width=\"10\""),
-                "The vertical scrollbar must be pinned to 10 px in the ScrollViewer template.");
-            Assert.That(style, Does.Contain("Height=\"10\""),
-                "The horizontal scrollbar must be pinned to 10 px in the ScrollViewer template.");
+            Assert.That(style, Does.Contain("Width=\"3\""),
+                "The vertical scrollbar must be pinned to 3 px in the ScrollViewer template.");
+            Assert.That(style, Does.Contain("Height=\"3\""),
+                "The horizontal scrollbar must be pinned to 3 px in the ScrollViewer template.");
         }
 
         private static string ExtractImplicitScrollViewerStyle(string xaml)

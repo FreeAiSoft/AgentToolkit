@@ -17,9 +17,9 @@
 
             <Style x:Key="CodeScrollBarStyle" TargetType="ScrollBar">
                 <Setter Property="Background" Value="{DynamicResource Theme.ScrollBackground}"/>
-                <Setter Property="MinWidth" Value="10"/>
-                <Setter Property="MinHeight" Value="10"/>
-                <Setter Property="Height" Value="10"/>
+                <Setter Property="MinWidth" Value="3"/>
+                <Setter Property="MinHeight" Value="3"/>
+                <Setter Property="Height" Value="3"/>
                 <Setter Property="VerticalAlignment" Value="Bottom"/>
                 <Setter Property="Template">
                     <Setter.Value>
