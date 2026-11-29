@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/Solution Items/">
     <File Path="agents.md" />
+    <File Path="docs/host-integration-api.md" />
   </Folder>
   <Project Path="Agent.ChatHost.Extended/Agent.ChatHost.Extended.csproj" />
   <Project Path="Agent.ChatHost/Agent.ChatHost.csproj" />
