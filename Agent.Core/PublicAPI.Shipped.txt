@@ -1,0 +1,1939 @@
+﻿Agent.Core.AgentTools.AgentPromptBuilder
+Agent.Core.AgentTools.AgentResponse
+Agent.Core.AgentTools.AgentResponse.AgentResponse() -> void
+Agent.Core.AgentTools.AgentResponse.IsFinal.get -> bool
+Agent.Core.AgentTools.AgentResponse.Text.get -> string
+Agent.Core.AgentTools.AgentResponse.ToolCalls.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.AgentTools.AgentToolCallSpec>
+Agent.Core.AgentTools.AgentResponseParser
+Agent.Core.AgentTools.AgentResumeSnapshot
+Agent.Core.AgentTools.AgentResumeSnapshot.AgentResumeSnapshot() -> void
+Agent.Core.AgentTools.AgentResumeSnapshot.Environment.get -> Agent.Core.AgentTools.AgentToolEnvironment
+Agent.Core.AgentTools.AgentResumeSnapshot.Environment.set -> void
+Agent.Core.AgentTools.AgentResumeSnapshot.Messages.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatMessageData>
+Agent.Core.AgentTools.AgentResumeSnapshot.Messages.set -> void
+Agent.Core.AgentTools.AgentResumeSnapshot.NextIteration.get -> int
+Agent.Core.AgentTools.AgentResumeSnapshot.NextIteration.set -> void
+Agent.Core.AgentTools.AgentRetryArgs
+Agent.Core.AgentTools.AgentRetryArgs.AgentRetryArgs() -> void
+Agent.Core.AgentTools.AgentRetryArgs.Attempt.get -> int
+Agent.Core.AgentTools.AgentRetryArgs.Attempt.set -> void
+Agent.Core.AgentTools.AgentRetryArgs.AttemptLimit.get -> int
+Agent.Core.AgentTools.AgentRetryArgs.AttemptLimit.set -> void
+Agent.Core.AgentTools.AgentRetryArgs.Detail.get -> string
+Agent.Core.AgentTools.AgentRetryArgs.Detail.set -> void
+Agent.Core.AgentTools.AgentRetryArgs.Kind.get -> string
+Agent.Core.AgentTools.AgentRetryArgs.Kind.set -> void
+Agent.Core.AgentTools.AgentRunner
+Agent.Core.AgentTools.AgentRunner.AgentRunner(Agent.Core.Contracts.IAiProvider ai, Agent.Core.AgentTools.AgentToolRegistry registry, System.Func<Agent.Core.Models.AgentMode, string> systemPromptFactory, Agent.Core.Context.ContextBudget budget, string compactSystemPrompt = null, Agent.Core.Models.ToolCallingMode toolCallingMode = Agent.Core.Models.ToolCallingMode.JsonChat, Agent.Core.Models.AgentPermissions allowedPermissions = Agent.Core.Models.AgentPermissions.All, Agent.Core.AgentTools.ToolApprovalGate approvalGate = null) -> void
+Agent.Core.AgentTools.AgentRunner.AgentRunner(Agent.Core.Contracts.IAiProvider ai, Agent.Core.AgentTools.AgentToolRegistry registry, System.Func<Agent.Core.Models.AgentMode, string> systemPromptFactory, int maxIterations = 8, Agent.Core.Models.ToolCallingMode toolCallingMode = Agent.Core.Models.ToolCallingMode.JsonChat, Agent.Core.Models.AgentPermissions allowedPermissions = Agent.Core.Models.AgentPermissions.All, Agent.Core.AgentTools.ToolApprovalGate approvalGate = null) -> void
+Agent.Core.AgentTools.AgentRunner.CompactAsync(System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatMessageData> transcript, Agent.Core.Context.ContextBudget budget, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatMessageData>>
+Agent.Core.AgentTools.AgentRunner.CompactionFinished -> System.EventHandler
+Agent.Core.AgentTools.AgentRunner.CompactionStarted -> System.EventHandler
+Agent.Core.AgentTools.AgentRunner.ContextCompacted -> System.EventHandler
+Agent.Core.AgentTools.AgentRunner.ResumeAsync(Agent.Core.AgentTools.AgentResumeSnapshot snapshot, Agent.Core.Models.AgentMode mode, Agent.Core.Context.ContextBudget budget, System.Threading.CancellationToken cancellationToken, Agent.Core.AgentTools.AgentToolEnvironment environment, System.IProgress<Agent.Core.Models.ChatStreamDelta> progress = null, System.IProgress<Agent.Core.AgentTools.AgentResumeSnapshot> resumeProgress = null, System.Func<string> steerSource = null) -> System.Threading.Tasks.Task<Agent.Core.AgentTools.AgentRunResult>
+Agent.Core.AgentTools.AgentRunner.ResumeAsync(Agent.Core.AgentTools.AgentResumeSnapshot snapshot, Agent.Core.Models.AgentMode mode, Agent.Core.Context.ContextBudget budget, System.Threading.CancellationToken cancellationToken, System.IProgress<Agent.Core.Models.ChatStreamDelta> progress = null, System.IProgress<Agent.Core.AgentTools.AgentResumeSnapshot> resumeProgress = null, System.Func<string> steerSource = null) -> System.Threading.Tasks.Task<Agent.Core.AgentTools.AgentRunResult>
+Agent.Core.AgentTools.AgentRunner.RetryOccurred -> System.EventHandler<Agent.Core.AgentTools.AgentRetryArgs>
+Agent.Core.AgentTools.AgentRunner.RunAsync(string userText, Agent.Core.Models.AgentMode mode, System.Threading.CancellationToken cancellationToken, System.IProgress<Agent.Core.Models.ChatStreamDelta> progress = null) -> System.Threading.Tasks.Task<Agent.Core.AgentTools.AgentRunResult>
+Agent.Core.AgentTools.AgentRunner.RunAsync(System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatMessageData> history, string userText, Agent.Core.Models.AgentMode mode, Agent.Core.Context.ContextBudget budget, System.Threading.CancellationToken cancellationToken, System.IProgress<Agent.Core.Models.ChatStreamDelta> progress = null) -> System.Threading.Tasks.Task<Agent.Core.AgentTools.AgentRunResult>
+Agent.Core.AgentTools.AgentRunner.RunAsync(System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatMessageData> history, string userText, System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatImagePart> images, Agent.Core.Models.AgentMode mode, Agent.Core.Context.ContextBudget budget, System.Threading.CancellationToken cancellationToken, Agent.Core.AgentTools.AgentToolEnvironment environment, System.IProgress<Agent.Core.Models.ChatStreamDelta> progress = null, System.IProgress<Agent.Core.AgentTools.AgentResumeSnapshot> resumeProgress = null, System.Func<string> steerSource = null) -> System.Threading.Tasks.Task<Agent.Core.AgentTools.AgentRunResult>
+Agent.Core.AgentTools.AgentRunner.RunAsync(System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatMessageData> history, string userText, System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatImagePart> images, Agent.Core.Models.AgentMode mode, Agent.Core.Context.ContextBudget budget, System.Threading.CancellationToken cancellationToken, System.IProgress<Agent.Core.Models.ChatStreamDelta> progress = null, System.IProgress<Agent.Core.AgentTools.AgentResumeSnapshot> resumeProgress = null, System.Func<string> steerSource = null) -> System.Threading.Tasks.Task<Agent.Core.AgentTools.AgentRunResult>
+Agent.Core.AgentTools.AgentRunner.ToolExecuted -> System.EventHandler<Agent.Core.AgentTools.AgentToolCall>
+Agent.Core.AgentTools.AgentRunner.ToolRepetitionDetected -> System.EventHandler<Agent.Core.AgentTools.AgentToolRepetitionArgs>
+Agent.Core.AgentTools.AgentRunResult
+Agent.Core.AgentTools.AgentRunResult.AgentRunResult() -> void
+Agent.Core.AgentTools.AgentRunResult.BlockedTool.get -> string
+Agent.Core.AgentTools.AgentRunResult.BlockedTool.set -> void
+Agent.Core.AgentTools.AgentRunResult.FinalRenderedByStream.get -> bool
+Agent.Core.AgentTools.AgentRunResult.FinalRenderedByStream.set -> void
+Agent.Core.AgentTools.AgentRunResult.FinalText.get -> string
+Agent.Core.AgentTools.AgentRunResult.FinalText.set -> void
+Agent.Core.AgentTools.AgentRunResult.FinalTextReplacesStreamedContent.get -> bool
+Agent.Core.AgentTools.AgentRunResult.FinalTextReplacesStreamedContent.set -> void
+Agent.Core.AgentTools.AgentRunResult.Reasoning.get -> string
+Agent.Core.AgentTools.AgentRunResult.Reasoning.set -> void
+Agent.Core.AgentTools.AgentRunResult.ToolBlocked.get -> bool
+Agent.Core.AgentTools.AgentRunResult.ToolBlocked.set -> void
+Agent.Core.AgentTools.AgentRunResult.Transcript.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatMessageData>
+Agent.Core.AgentTools.AgentRunResult.Transcript.set -> void
+Agent.Core.AgentTools.AgentTool
+Agent.Core.AgentTools.AgentTool.AgentTool(string name, string description, string parametersSchema, bool mutates, System.Func<Newtonsoft.Json.Linq.JObject, System.Threading.CancellationToken, System.Threading.Tasks.Task<string>> handler, System.Func<Newtonsoft.Json.Linq.JObject, System.Threading.CancellationToken, System.Threading.Tasks.Task<string>> displayHandler = null, Agent.Core.Models.AgentPermissions? permission = null, bool completesRun = false) -> void
+Agent.Core.AgentTools.AgentTool.CompletesRun.get -> bool
+Agent.Core.AgentTools.AgentTool.Description.get -> string
+Agent.Core.AgentTools.AgentTool.ExecuteAsync(Newtonsoft.Json.Linq.JObject arguments, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string>
+Agent.Core.AgentTools.AgentTool.GetDisplayResultAsync(Newtonsoft.Json.Linq.JObject arguments, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string>
+Agent.Core.AgentTools.AgentTool.Mutates.get -> bool
+Agent.Core.AgentTools.AgentTool.Name.get -> string
+Agent.Core.AgentTools.AgentTool.ParametersSchema.get -> string
+Agent.Core.AgentTools.AgentTool.Permission.get -> Agent.Core.Models.AgentPermissions
+Agent.Core.AgentTools.AgentToolCall
+Agent.Core.AgentTools.AgentToolCall.AgentToolCall() -> void
+Agent.Core.AgentTools.AgentToolCall.Blocked.get -> bool
+Agent.Core.AgentTools.AgentToolCall.Blocked.set -> void
+Agent.Core.AgentTools.AgentToolCall.DisplayResult.get -> string
+Agent.Core.AgentTools.AgentToolCall.DisplayResult.set -> void
+Agent.Core.AgentTools.AgentToolCall.Rejected.get -> bool
+Agent.Core.AgentTools.AgentToolCall.Rejected.set -> void
+Agent.Core.AgentTools.AgentToolCall.Result.get -> string
+Agent.Core.AgentTools.AgentToolCall.Result.set -> void
+Agent.Core.AgentTools.AgentToolCall.ToolName.get -> string
+Agent.Core.AgentTools.AgentToolCall.ToolName.set -> void
+Agent.Core.AgentTools.AgentToolCallSpec
+Agent.Core.AgentTools.AgentToolCallSpec.AgentToolCallSpec() -> void
+Agent.Core.AgentTools.AgentToolCallSpec.Arguments.get -> Newtonsoft.Json.Linq.JObject
+Agent.Core.AgentTools.AgentToolCallSpec.Arguments.set -> void
+Agent.Core.AgentTools.AgentToolCallSpec.ToolName.get -> string
+Agent.Core.AgentTools.AgentToolCallSpec.ToolName.set -> void
+Agent.Core.AgentTools.AgentToolCatalogEntry
+Agent.Core.AgentTools.AgentToolCatalogEntry.AgentToolCatalogEntry(string name, string group, string description, bool mutates) -> void
+Agent.Core.AgentTools.AgentToolCatalogEntry.Description.get -> string
+Agent.Core.AgentTools.AgentToolCatalogEntry.Group.get -> string
+Agent.Core.AgentTools.AgentToolCatalogEntry.Mutates.get -> bool
+Agent.Core.AgentTools.AgentToolCatalogEntry.Name.get -> string
+Agent.Core.AgentTools.AgentToolEnvironment
+Agent.Core.AgentTools.AgentToolEnvironment.AddressByName.get -> bool
+Agent.Core.AgentTools.AgentToolEnvironment.AddressByName.set -> void
+Agent.Core.AgentTools.AgentToolEnvironment.AgentToolEnvironment() -> void
+Agent.Core.AgentTools.AgentToolEnvironment.AllowedPermissions.get -> Agent.Core.Models.AgentPermissions
+Agent.Core.AgentTools.AgentToolEnvironment.AllowedPermissions.set -> void
+Agent.Core.AgentTools.AgentToolEnvironment.AllowedReadPaths.get -> System.Collections.Generic.IReadOnlyList<string>
+Agent.Core.AgentTools.AgentToolEnvironment.AllowedReadPaths.set -> void
+Agent.Core.AgentTools.AgentToolEnvironment.BuildPrompt(Agent.Core.Models.AgentMode mode) -> string
+Agent.Core.AgentTools.AgentToolEnvironment.BuildToolDefinitions(Agent.Core.Models.AgentMode mode) -> System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ToolDefinition>
+Agent.Core.AgentTools.AgentToolEnvironment.MemoryBankMode.get -> Agent.Core.Models.MemoryBankMode
+Agent.Core.AgentTools.AgentToolEnvironment.MemoryBankMode.set -> void
+Agent.Core.AgentTools.AgentToolEnvironment.Registry.get -> Agent.Core.AgentTools.AgentToolRegistry
+Agent.Core.AgentTools.AgentToolEnvironment.Registry.set -> void
+Agent.Core.AgentTools.AgentToolEnvironment.ToolCallingMode.get -> Agent.Core.Models.ToolCallingMode
+Agent.Core.AgentTools.AgentToolEnvironment.ToolCallingMode.set -> void
+Agent.Core.AgentTools.AgentToolEnvironment.UserName.get -> string
+Agent.Core.AgentTools.AgentToolEnvironment.UserName.set -> void
+Agent.Core.AgentTools.AgentToolRegistry
+Agent.Core.AgentTools.AgentToolRegistry.AgentToolRegistry() -> void
+Agent.Core.AgentTools.AgentToolRegistry.Disable(string name) -> void
+Agent.Core.AgentTools.AgentToolRegistry.Find(string name) -> Agent.Core.AgentTools.IAgentTool
+Agent.Core.AgentTools.AgentToolRegistry.ForMode(Agent.Core.Models.AgentMode mode) -> System.Collections.Generic.IReadOnlyList<Agent.Core.AgentTools.IAgentTool>
+Agent.Core.AgentTools.AgentToolRegistry.ForMode(Agent.Core.Models.AgentMode mode, Agent.Core.Models.AgentPermissions allowed) -> System.Collections.Generic.IReadOnlyList<Agent.Core.AgentTools.IAgentTool>
+Agent.Core.AgentTools.AgentToolRegistry.Register(Agent.Core.AgentTools.IAgentTool tool) -> void
+Agent.Core.AgentTools.AgentToolRegistry.TryGetExecutableTool(string name, Agent.Core.Models.AgentMode mode, Agent.Core.Models.AgentPermissions allowed, out Agent.Core.AgentTools.IAgentTool tool, out string blockReason) -> bool
+Agent.Core.AgentTools.AgentToolRegistry.Without(string toolName) -> Agent.Core.AgentTools.AgentToolRegistry
+Agent.Core.AgentTools.AgentToolRepetitionArgs
+Agent.Core.AgentTools.AgentToolRepetitionArgs.AgentToolRepetitionArgs() -> void
+Agent.Core.AgentTools.AgentToolRepetitionArgs.Threshold.get -> int
+Agent.Core.AgentTools.AgentToolRepetitionArgs.Threshold.set -> void
+Agent.Core.AgentTools.AgentToolRepetitionArgs.ToolName.get -> string
+Agent.Core.AgentTools.AgentToolRepetitionArgs.ToolName.set -> void
+Agent.Core.AgentTools.DefaultNativeToolHandlers
+Agent.Core.AgentTools.IAgentTool
+Agent.Core.AgentTools.IAgentTool.CompletesRun.get -> bool
+Agent.Core.AgentTools.IAgentTool.Description.get -> string
+Agent.Core.AgentTools.IAgentTool.ExecuteAsync(Newtonsoft.Json.Linq.JObject arguments, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string>
+Agent.Core.AgentTools.IAgentTool.GetDisplayResultAsync(Newtonsoft.Json.Linq.JObject arguments, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string>
+Agent.Core.AgentTools.IAgentTool.Mutates.get -> bool
+Agent.Core.AgentTools.IAgentTool.Name.get -> string
+Agent.Core.AgentTools.IAgentTool.ParametersSchema.get -> string
+Agent.Core.AgentTools.IAgentTool.Permission.get -> Agent.Core.Models.AgentPermissions
+Agent.Core.AgentTools.NativeToolCatalog
+Agent.Core.AgentTools.NativeToolHandlers
+Agent.Core.AgentTools.NativeToolHandlers.AskQuestion.get -> System.Func<Newtonsoft.Json.Linq.JObject, System.Threading.CancellationToken, System.Threading.Tasks.Task<string>>
+Agent.Core.AgentTools.NativeToolHandlers.AskQuestion.set -> void
+Agent.Core.AgentTools.NativeToolHandlers.DownloadFile.get -> System.Func<Newtonsoft.Json.Linq.JObject, System.Threading.CancellationToken, System.Threading.Tasks.Task<string>>
+Agent.Core.AgentTools.NativeToolHandlers.DownloadFile.set -> void
+Agent.Core.AgentTools.NativeToolHandlers.Editor.get -> System.Func<Newtonsoft.Json.Linq.JObject, System.Threading.CancellationToken, System.Threading.Tasks.Task<string>>
+Agent.Core.AgentTools.NativeToolHandlers.Editor.set -> void
+Agent.Core.AgentTools.NativeToolHandlers.FetchWebContent.get -> System.Func<Newtonsoft.Json.Linq.JObject, System.Threading.CancellationToken, System.Threading.Tasks.Task<string>>
+Agent.Core.AgentTools.NativeToolHandlers.FetchWebContent.set -> void
+Agent.Core.AgentTools.NativeToolHandlers.Get(string name) -> System.Func<Newtonsoft.Json.Linq.JObject, System.Threading.CancellationToken, System.Threading.Tasks.Task<string>>
+Agent.Core.AgentTools.NativeToolHandlers.GitDiff.get -> System.Func<Newtonsoft.Json.Linq.JObject, System.Threading.CancellationToken, System.Threading.Tasks.Task<string>>
+Agent.Core.AgentTools.NativeToolHandlers.GitDiff.set -> void
+Agent.Core.AgentTools.NativeToolHandlers.GitStatus.get -> System.Func<Newtonsoft.Json.Linq.JObject, System.Threading.CancellationToken, System.Threading.Tasks.Task<string>>
+Agent.Core.AgentTools.NativeToolHandlers.GitStatus.set -> void
+Agent.Core.AgentTools.NativeToolHandlers.ListFiles.get -> System.Func<Newtonsoft.Json.Linq.JObject, System.Threading.CancellationToken, System.Threading.Tasks.Task<string>>
+Agent.Core.AgentTools.NativeToolHandlers.ListFiles.set -> void
+Agent.Core.AgentTools.NativeToolHandlers.NativeToolHandlers() -> void
+Agent.Core.AgentTools.NativeToolHandlers.ReadFiles.get -> System.Func<Newtonsoft.Json.Linq.JObject, System.Threading.CancellationToken, System.Threading.Tasks.Task<string>>
+Agent.Core.AgentTools.NativeToolHandlers.ReadFiles.set -> void
+Agent.Core.AgentTools.NativeToolHandlers.ReadMemory.get -> System.Func<Newtonsoft.Json.Linq.JObject, System.Threading.CancellationToken, System.Threading.Tasks.Task<string>>
+Agent.Core.AgentTools.NativeToolHandlers.ReadMemory.set -> void
+Agent.Core.AgentTools.NativeToolHandlers.RunCommands.get -> System.Func<Newtonsoft.Json.Linq.JObject, System.Threading.CancellationToken, System.Threading.Tasks.Task<string>>
+Agent.Core.AgentTools.NativeToolHandlers.RunCommands.set -> void
+Agent.Core.AgentTools.NativeToolHandlers.Skills.get -> System.Func<Newtonsoft.Json.Linq.JObject, System.Threading.CancellationToken, System.Threading.Tasks.Task<string>>
+Agent.Core.AgentTools.NativeToolHandlers.Skills.set -> void
+Agent.Core.AgentTools.NativeToolHandlers.SpawnAgent.get -> System.Func<Newtonsoft.Json.Linq.JObject, System.Threading.CancellationToken, System.Threading.Tasks.Task<string>>
+Agent.Core.AgentTools.NativeToolHandlers.SpawnAgent.set -> void
+Agent.Core.AgentTools.NativeToolHandlers.SubmitAndExit.get -> System.Func<Newtonsoft.Json.Linq.JObject, System.Threading.CancellationToken, System.Threading.Tasks.Task<string>>
+Agent.Core.AgentTools.NativeToolHandlers.SubmitAndExit.set -> void
+Agent.Core.AgentTools.NativeToolHandlers.UpdateMemory.get -> System.Func<Newtonsoft.Json.Linq.JObject, System.Threading.CancellationToken, System.Threading.Tasks.Task<string>>
+Agent.Core.AgentTools.NativeToolHandlers.UpdateMemory.set -> void
+Agent.Core.AgentTools.NativeToolHostDependencies
+Agent.Core.AgentTools.NativeToolHostDependencies.AllowedReadPaths.get -> System.Collections.Generic.IReadOnlyList<string>
+Agent.Core.AgentTools.NativeToolHostDependencies.AllowedReadPaths.set -> void
+Agent.Core.AgentTools.NativeToolHostDependencies.AskQuestion.get -> System.Func<Newtonsoft.Json.Linq.JObject, System.Threading.CancellationToken, System.Threading.Tasks.Task<string>>
+Agent.Core.AgentTools.NativeToolHostDependencies.AskQuestion.set -> void
+Agent.Core.AgentTools.NativeToolHostDependencies.CommandRunner.get -> System.Func<string, System.Threading.CancellationToken, System.Threading.Tasks.Task<string>>
+Agent.Core.AgentTools.NativeToolHostDependencies.CommandRunner.set -> void
+Agent.Core.AgentTools.NativeToolHostDependencies.DenySensitiveFiles.get -> bool
+Agent.Core.AgentTools.NativeToolHostDependencies.DenySensitiveFiles.set -> void
+Agent.Core.AgentTools.NativeToolHostDependencies.DenyServiceDirectories.get -> bool
+Agent.Core.AgentTools.NativeToolHostDependencies.DenyServiceDirectories.set -> void
+Agent.Core.AgentTools.NativeToolHostDependencies.EffectiveMemoryBankRoot.get -> string
+Agent.Core.AgentTools.NativeToolHostDependencies.FileDownloader.get -> System.Func<string, System.Threading.CancellationToken, System.Threading.Tasks.Task<string>>
+Agent.Core.AgentTools.NativeToolHostDependencies.FileDownloader.set -> void
+Agent.Core.AgentTools.NativeToolHostDependencies.FileWriter.get -> Agent.Core.Contracts.IFileWriter
+Agent.Core.AgentTools.NativeToolHostDependencies.FileWriter.set -> void
+Agent.Core.AgentTools.NativeToolHostDependencies.GitRunner.get -> Agent.Core.Checkpoints.IGitRunner
+Agent.Core.AgentTools.NativeToolHostDependencies.GitRunner.set -> void
+Agent.Core.AgentTools.NativeToolHostDependencies.MemoryBankRoot.get -> string
+Agent.Core.AgentTools.NativeToolHostDependencies.MemoryBankRoot.set -> void
+Agent.Core.AgentTools.NativeToolHostDependencies.NativeToolHostDependencies() -> void
+Agent.Core.AgentTools.NativeToolHostDependencies.RepositoryRoot.get -> string
+Agent.Core.AgentTools.NativeToolHostDependencies.RepositoryRoot.set -> void
+Agent.Core.AgentTools.NativeToolHostDependencies.SkillsPath.get -> string
+Agent.Core.AgentTools.NativeToolHostDependencies.SkillsPath.set -> void
+Agent.Core.AgentTools.NativeToolHostDependencies.WebFetcher.get -> System.Func<string, System.Threading.CancellationToken, System.Threading.Tasks.Task<string>>
+Agent.Core.AgentTools.NativeToolHostDependencies.WebFetcher.set -> void
+Agent.Core.AgentTools.SubAgentRunner
+Agent.Core.AgentTools.ToolApprovalDecision
+Agent.Core.AgentTools.ToolApprovalDecision.Approve = 0 -> Agent.Core.AgentTools.ToolApprovalDecision
+Agent.Core.AgentTools.ToolApprovalDecision.Reject = 1 -> Agent.Core.AgentTools.ToolApprovalDecision
+Agent.Core.AgentTools.ToolApprovalGate
+Agent.Core.AgentTools.ToolApprovalRequest
+Agent.Core.AgentTools.ToolApprovalRequest.ArgumentsSummary.get -> string
+Agent.Core.AgentTools.ToolApprovalRequest.ArgumentsSummary.set -> void
+Agent.Core.AgentTools.ToolApprovalRequest.Description.get -> string
+Agent.Core.AgentTools.ToolApprovalRequest.Description.set -> void
+Agent.Core.AgentTools.ToolApprovalRequest.Mutates.get -> bool
+Agent.Core.AgentTools.ToolApprovalRequest.Mutates.set -> void
+Agent.Core.AgentTools.ToolApprovalRequest.Permission.get -> Agent.Core.Models.AgentPermissions
+Agent.Core.AgentTools.ToolApprovalRequest.Permission.set -> void
+Agent.Core.AgentTools.ToolApprovalRequest.ToolApprovalRequest() -> void
+Agent.Core.AgentTools.ToolApprovalRequest.ToolName.get -> string
+Agent.Core.AgentTools.ToolApprovalRequest.ToolName.set -> void
+Agent.Core.AgentTools.ToolExecutionBus
+Agent.Core.AgentTools.ToolRepetitionDetector
+Agent.Core.AgentTools.ToolRepetitionDetector.IsBlocked(string toolName, Newtonsoft.Json.Linq.JObject arguments) -> bool
+Agent.Core.AgentTools.ToolRepetitionDetector.ToolRepetitionDetector(int limit = 3) -> void
+Agent.Core.AgentTools.ToolSchemaConverter
+Agent.Core.Checkpoints.Checkpoint
+Agent.Core.Checkpoints.Checkpoint.Checkpoint() -> void
+Agent.Core.Checkpoints.Checkpoint.CreatedAtUtc.get -> System.DateTimeOffset
+Agent.Core.Checkpoints.Checkpoint.CreatedAtUtc.set -> void
+Agent.Core.Checkpoints.Checkpoint.Message.get -> string
+Agent.Core.Checkpoints.Checkpoint.Message.set -> void
+Agent.Core.Checkpoints.Checkpoint.Ref.get -> string
+Agent.Core.Checkpoints.Checkpoint.Ref.set -> void
+Agent.Core.Checkpoints.Checkpoint.Sequence.get -> int
+Agent.Core.Checkpoints.Checkpoint.Sequence.set -> void
+Agent.Core.Checkpoints.CheckpointController
+Agent.Core.Checkpoints.CheckpointController.CheckpointController(Agent.Core.Checkpoints.ICheckpointHostIntegration integration) -> void
+Agent.Core.Checkpoints.CheckpointController.CheckpointRestored -> System.EventHandler<Agent.Core.Checkpoints.CheckpointRestoredEventArgs>
+Agent.Core.Checkpoints.CheckpointController.CheckpointRestoreRequested -> System.EventHandler<Agent.Core.Checkpoints.CheckpointRestoreRequestedEventArgs>
+Agent.Core.Checkpoints.CheckpointController.CheckpointSaved -> System.EventHandler<Agent.Core.Checkpoints.CheckpointSavedEventArgs>
+Agent.Core.Checkpoints.CheckpointController.DiffOpenRequested -> System.EventHandler<Agent.Core.Checkpoints.DiffOpenRequestedEventArgs>
+Agent.Core.Checkpoints.CheckpointController.Dispose() -> void
+Agent.Core.Checkpoints.CheckpointController.GetDiffAsync(string from, string to, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Agent.Core.Checkpoints.CheckpointDiff>>
+Agent.Core.Checkpoints.CheckpointController.Reset() -> void
+Agent.Core.Checkpoints.CheckpointController.RestoreCheckpointAsync(string commitHash, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task
+Agent.Core.Checkpoints.CheckpointController.SaveCheckpointAsync(string message, bool allowEmpty, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Agent.Core.Checkpoints.CheckpointSaveResult>
+Agent.Core.Checkpoints.CheckpointController.TaskId.get -> string
+Agent.Core.Checkpoints.CheckpointController.TaskId.set -> void
+Agent.Core.Checkpoints.CheckpointDiff
+Agent.Core.Checkpoints.CheckpointDiff.AbsolutePath.get -> string
+Agent.Core.Checkpoints.CheckpointDiff.AbsolutePath.set -> void
+Agent.Core.Checkpoints.CheckpointDiff.After.get -> string
+Agent.Core.Checkpoints.CheckpointDiff.After.set -> void
+Agent.Core.Checkpoints.CheckpointDiff.Before.get -> string
+Agent.Core.Checkpoints.CheckpointDiff.Before.set -> void
+Agent.Core.Checkpoints.CheckpointDiff.CheckpointDiff() -> void
+Agent.Core.Checkpoints.CheckpointDiff.RelativePath.get -> string
+Agent.Core.Checkpoints.CheckpointDiff.RelativePath.set -> void
+Agent.Core.Checkpoints.CheckpointDiffBuilder
+Agent.Core.Checkpoints.CheckpointExcludePatterns
+Agent.Core.Checkpoints.CheckpointRestoredEventArgs
+Agent.Core.Checkpoints.CheckpointRestoredEventArgs.CheckpointRestoredEventArgs() -> void
+Agent.Core.Checkpoints.CheckpointRestoredEventArgs.CommitHash.get -> string
+Agent.Core.Checkpoints.CheckpointRestoredEventArgs.CommitHash.set -> void
+Agent.Core.Checkpoints.CheckpointRestoreRequestedEventArgs
+Agent.Core.Checkpoints.CheckpointRestoreRequestedEventArgs.CheckpointRestoreRequestedEventArgs() -> void
+Agent.Core.Checkpoints.CheckpointRestoreRequestedEventArgs.CommitHash.get -> string
+Agent.Core.Checkpoints.CheckpointRestoreRequestedEventArgs.CommitHash.set -> void
+Agent.Core.Checkpoints.CheckpointSavedEventArgs
+Agent.Core.Checkpoints.CheckpointSavedEventArgs.Checkpoint.get -> Agent.Core.Checkpoints.Checkpoint
+Agent.Core.Checkpoints.CheckpointSavedEventArgs.Checkpoint.set -> void
+Agent.Core.Checkpoints.CheckpointSavedEventArgs.CheckpointSavedEventArgs() -> void
+Agent.Core.Checkpoints.CheckpointSavedEventArgs.Result.get -> Agent.Core.Checkpoints.CheckpointSaveResult
+Agent.Core.Checkpoints.CheckpointSavedEventArgs.Result.set -> void
+Agent.Core.Checkpoints.CheckpointSaveResult
+Agent.Core.Checkpoints.CheckpointSaveResult.CheckpointSaveResult() -> void
+Agent.Core.Checkpoints.CheckpointSaveResult.CommitHash.get -> string
+Agent.Core.Checkpoints.CheckpointSaveResult.CommitHash.set -> void
+Agent.Core.Checkpoints.CheckpointSaveResult.IsEmpty.get -> bool
+Agent.Core.Checkpoints.CheckpointSaveResult.IsEmpty.set -> void
+Agent.Core.Checkpoints.CheckpointService
+Agent.Core.Checkpoints.CheckpointService.Checkpoints.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Checkpoints.Checkpoint>
+Agent.Core.Checkpoints.CheckpointService.CheckpointService(Agent.Core.Checkpoints.CheckpointServiceOptions options) -> void
+Agent.Core.Checkpoints.CheckpointService.DeleteAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task
+Agent.Core.Checkpoints.CheckpointService.Dispose() -> void
+Agent.Core.Checkpoints.CheckpointService.GetCheckpointsAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Agent.Core.Checkpoints.Checkpoint>>
+Agent.Core.Checkpoints.CheckpointService.GetDiffAsync(string from, string to, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Agent.Core.Checkpoints.CheckpointDiff>>
+Agent.Core.Checkpoints.CheckpointService.InitializeAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Agent.Core.Checkpoints.InitResult>
+Agent.Core.Checkpoints.CheckpointService.IsInitialized.get -> bool
+Agent.Core.Checkpoints.CheckpointService.RestoreAsync(string commitHash, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task
+Agent.Core.Checkpoints.CheckpointService.SaveAsync(string message, bool allowEmpty, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Agent.Core.Checkpoints.CheckpointSaveResult>
+Agent.Core.Checkpoints.CheckpointServiceOptions
+Agent.Core.Checkpoints.CheckpointServiceOptions.CheckpointServiceOptions() -> void
+Agent.Core.Checkpoints.CheckpointServiceOptions.Log.get -> System.Action<string>
+Agent.Core.Checkpoints.CheckpointServiceOptions.Log.set -> void
+Agent.Core.Checkpoints.CheckpointServiceOptions.StateDir.get -> string
+Agent.Core.Checkpoints.CheckpointServiceOptions.StateDir.set -> void
+Agent.Core.Checkpoints.CheckpointServiceOptions.TaskId.get -> string
+Agent.Core.Checkpoints.CheckpointServiceOptions.TaskId.set -> void
+Agent.Core.Checkpoints.CheckpointServiceOptions.WorkspaceDir.get -> string
+Agent.Core.Checkpoints.CheckpointServiceOptions.WorkspaceDir.set -> void
+Agent.Core.Checkpoints.DiffFileModel
+Agent.Core.Checkpoints.DiffFileModel.AddedCount.get -> int
+Agent.Core.Checkpoints.DiffFileModel.AddedCount.set -> void
+Agent.Core.Checkpoints.DiffFileModel.ChangeSummary.get -> string
+Agent.Core.Checkpoints.DiffFileModel.DiffFileModel() -> void
+Agent.Core.Checkpoints.DiffFileModel.RelativePath.get -> string
+Agent.Core.Checkpoints.DiffFileModel.RelativePath.set -> void
+Agent.Core.Checkpoints.DiffFileModel.RemovedCount.get -> int
+Agent.Core.Checkpoints.DiffFileModel.RemovedCount.set -> void
+Agent.Core.Checkpoints.DiffFileModel.Rows.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Checkpoints.DiffRowModel>
+Agent.Core.Checkpoints.DiffFileModel.Rows.set -> void
+Agent.Core.Checkpoints.DiffOpenRequestedEventArgs
+Agent.Core.Checkpoints.DiffOpenRequestedEventArgs.DiffOpenRequestedEventArgs() -> void
+Agent.Core.Checkpoints.DiffOpenRequestedEventArgs.Diffs.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Checkpoints.CheckpointDiff>
+Agent.Core.Checkpoints.DiffOpenRequestedEventArgs.Diffs.set -> void
+Agent.Core.Checkpoints.DiffOpenRequestedEventArgs.From.get -> string
+Agent.Core.Checkpoints.DiffOpenRequestedEventArgs.From.set -> void
+Agent.Core.Checkpoints.DiffOpenRequestedEventArgs.To.get -> string
+Agent.Core.Checkpoints.DiffOpenRequestedEventArgs.To.set -> void
+Agent.Core.Checkpoints.DiffRowKind
+Agent.Core.Checkpoints.DiffRowKind.Deleted = 2 -> Agent.Core.Checkpoints.DiffRowKind
+Agent.Core.Checkpoints.DiffRowKind.Inserted = 1 -> Agent.Core.Checkpoints.DiffRowKind
+Agent.Core.Checkpoints.DiffRowKind.Modified = 3 -> Agent.Core.Checkpoints.DiffRowKind
+Agent.Core.Checkpoints.DiffRowKind.Unchanged = 0 -> Agent.Core.Checkpoints.DiffRowKind
+Agent.Core.Checkpoints.DiffRowModel
+Agent.Core.Checkpoints.DiffRowModel.DiffRowModel() -> void
+Agent.Core.Checkpoints.DiffRowModel.Kind.get -> Agent.Core.Checkpoints.DiffRowKind
+Agent.Core.Checkpoints.DiffRowModel.Kind.set -> void
+Agent.Core.Checkpoints.DiffRowModel.LeftNumber.get -> int?
+Agent.Core.Checkpoints.DiffRowModel.LeftNumber.set -> void
+Agent.Core.Checkpoints.DiffRowModel.LeftText.get -> string
+Agent.Core.Checkpoints.DiffRowModel.LeftText.set -> void
+Agent.Core.Checkpoints.DiffRowModel.RightNumber.get -> int?
+Agent.Core.Checkpoints.DiffRowModel.RightNumber.set -> void
+Agent.Core.Checkpoints.DiffRowModel.RightText.get -> string
+Agent.Core.Checkpoints.DiffRowModel.RightText.set -> void
+Agent.Core.Checkpoints.GitResult
+Agent.Core.Checkpoints.GitResult.ExitCode.get -> int
+Agent.Core.Checkpoints.GitResult.ExitCode.set -> void
+Agent.Core.Checkpoints.GitResult.GitResult() -> void
+Agent.Core.Checkpoints.GitResult.StdErr.get -> string
+Agent.Core.Checkpoints.GitResult.StdErr.set -> void
+Agent.Core.Checkpoints.GitResult.StdOut.get -> string
+Agent.Core.Checkpoints.GitResult.StdOut.set -> void
+Agent.Core.Checkpoints.GitResult.Success.get -> bool
+Agent.Core.Checkpoints.ICheckpointHostIntegration
+Agent.Core.Checkpoints.ICheckpointHostIntegration.GetSolutionDirectory() -> string
+Agent.Core.Checkpoints.ICheckpointHostIntegration.GetStateDirectory() -> string
+Agent.Core.Checkpoints.ICheckpointHostIntegration.SaveAllDocumentsAsync() -> System.Threading.Tasks.Task<bool>
+Agent.Core.Checkpoints.ICheckpointService
+Agent.Core.Checkpoints.ICheckpointService.Checkpoints.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Checkpoints.Checkpoint>
+Agent.Core.Checkpoints.ICheckpointService.DeleteAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task
+Agent.Core.Checkpoints.ICheckpointService.GetCheckpointsAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Agent.Core.Checkpoints.Checkpoint>>
+Agent.Core.Checkpoints.ICheckpointService.GetDiffAsync(string from, string to, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Agent.Core.Checkpoints.CheckpointDiff>>
+Agent.Core.Checkpoints.ICheckpointService.InitializeAsync(System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Agent.Core.Checkpoints.InitResult>
+Agent.Core.Checkpoints.ICheckpointService.IsInitialized.get -> bool
+Agent.Core.Checkpoints.ICheckpointService.RestoreAsync(string commitHash, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task
+Agent.Core.Checkpoints.ICheckpointService.SaveAsync(string message, bool allowEmpty, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Agent.Core.Checkpoints.CheckpointSaveResult>
+Agent.Core.Checkpoints.IGitRunner
+Agent.Core.Checkpoints.IGitRunner.RunAsync(string workingDir, System.Collections.Generic.IReadOnlyList<string> args, System.Threading.CancellationToken ct, int timeoutSeconds = 120) -> System.Threading.Tasks.Task<Agent.Core.Checkpoints.GitResult>
+Agent.Core.Checkpoints.InitResult
+Agent.Core.Checkpoints.InitResult.BaseHash.get -> string
+Agent.Core.Checkpoints.InitResult.BaseHash.set -> void
+Agent.Core.Checkpoints.InitResult.Created.get -> bool
+Agent.Core.Checkpoints.InitResult.Created.set -> void
+Agent.Core.Checkpoints.InitResult.DurationMs.get -> long
+Agent.Core.Checkpoints.InitResult.DurationMs.set -> void
+Agent.Core.Checkpoints.InitResult.InitResult() -> void
+Agent.Core.Checkpoints.ProcessGitRunner
+Agent.Core.Checkpoints.ProcessGitRunner.ProcessGitRunner() -> void
+Agent.Core.Checkpoints.ProcessGitRunner.RunAsync(string workingDir, System.Collections.Generic.IReadOnlyList<string> args, System.Threading.CancellationToken ct, int timeoutSeconds = 120) -> System.Threading.Tasks.Task<Agent.Core.Checkpoints.GitResult>
+Agent.Core.Context.CacheLossCauseClassifier
+Agent.Core.Context.CacheLossCauseInfo
+Agent.Core.Context.CacheLossCauseInfo.CacheLossCauseInfo() -> void
+Agent.Core.Context.CacheLossCauseInfo.Kind.get -> Agent.Core.Context.CacheLossCauseKind
+Agent.Core.Context.CacheLossCauseInfo.Kind.set -> void
+Agent.Core.Context.CacheLossCauseInfo.Message.get -> string
+Agent.Core.Context.CacheLossCauseInfo.Message.set -> void
+Agent.Core.Context.CacheLossCauseKind
+Agent.Core.Context.CacheLossCauseKind.ModeSwitch = 1 -> Agent.Core.Context.CacheLossCauseKind
+Agent.Core.Context.CacheLossCauseKind.None = 0 -> Agent.Core.Context.CacheLossCauseKind
+Agent.Core.Context.CacheLossCauseKind.OrphanedUser = 2 -> Agent.Core.Context.CacheLossCauseKind
+Agent.Core.Context.CacheLossCauseKind.ProviderColdCache = 3 -> Agent.Core.Context.CacheLossCauseKind
+Agent.Core.Context.ContextAssembler
+Agent.Core.Context.ContextAssembler.ContextAssembler(Agent.Core.Contracts.ITokenEstimator estimator, Agent.Core.Contracts.IContextCondenser condenser) -> void
+Agent.Core.Context.ContextAssembler.PrepareAsync(System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatMessageData> transcript, string systemPrompt, Agent.Core.Context.ContextBudget budget, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Agent.Core.Context.PreparedContext>
+Agent.Core.Context.ContextBudget
+Agent.Core.Context.ContextBudget.AutoCompact.get -> bool
+Agent.Core.Context.ContextBudget.AutoCompact.set -> void
+Agent.Core.Context.ContextBudget.CompactThresholdFraction.get -> double
+Agent.Core.Context.ContextBudget.CompactThresholdFraction.set -> void
+Agent.Core.Context.ContextBudget.CompactThresholdTokens.get -> int
+Agent.Core.Context.ContextBudget.ContextBudget() -> void
+Agent.Core.Context.ContextBudget.ContextWindowSize.get -> int
+Agent.Core.Context.ContextBudget.ContextWindowSize.set -> void
+Agent.Core.Context.ContextBudget.KeepRecentMessages.get -> int
+Agent.Core.Context.ContextBudget.KeepRecentMessages.set -> void
+Agent.Core.Context.ContextBudget.MaxInputTokens.get -> int
+Agent.Core.Context.ContextBudget.MaxIterations.get -> int
+Agent.Core.Context.ContextBudget.MaxIterations.set -> void
+Agent.Core.Context.ContextBudget.MaxStagnantRepeats.get -> int
+Agent.Core.Context.ContextBudget.MaxStagnantRepeats.set -> void
+Agent.Core.Context.ContextBudget.ReserveFraction.get -> double
+Agent.Core.Context.ContextBudget.ReserveFraction.set -> void
+Agent.Core.Context.ContextBudget.ReserveTokens.get -> int
+Agent.Core.Context.ContextBudget.StagnantLoopNudge.get -> bool
+Agent.Core.Context.ContextBudget.StagnantLoopNudge.set -> void
+Agent.Core.Context.ContextBudget.ToolResultMaxChars.get -> int
+Agent.Core.Context.ContextBudget.ToolResultMaxChars.set -> void
+Agent.Core.Context.ContextBudget.UseToolRole.get -> bool
+Agent.Core.Context.ContextBudget.UseToolRole.set -> void
+Agent.Core.Context.ContextCondenser
+Agent.Core.Context.ContextCondenser.CompactionFinished -> System.EventHandler
+Agent.Core.Context.ContextCondenser.CompactionStarted -> System.EventHandler
+Agent.Core.Context.ContextCondenser.CondenseAsync(System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatMessageData> transcript, Agent.Core.Context.ContextBudget budget, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatMessageData>>
+Agent.Core.Context.ContextCondenser.ContextCondenser(Agent.Core.Contracts.IAiProvider ai, Agent.Core.Contracts.ITokenEstimator estimator, string compactSystemPrompt) -> void
+Agent.Core.Context.ContextUsageCalculator
+Agent.Core.Context.ContextUsageInfo
+Agent.Core.Context.ContextUsageInfo.CacheHitRatioPercent.get -> double
+Agent.Core.Context.ContextUsageInfo.CacheHitRatioPercent.set -> void
+Agent.Core.Context.ContextUsageInfo.CacheText.get -> string
+Agent.Core.Context.ContextUsageInfo.CacheText.set -> void
+Agent.Core.Context.ContextUsageInfo.ContextUsageInfo() -> void
+Agent.Core.Context.ContextUsageInfo.ContextWindowSize.get -> int
+Agent.Core.Context.ContextUsageInfo.ContextWindowSize.set -> void
+Agent.Core.Context.ContextUsageInfo.FillText.get -> string
+Agent.Core.Context.ContextUsageInfo.FillText.set -> void
+Agent.Core.Context.ContextUsageInfo.IsAvailable.get -> bool
+Agent.Core.Context.ContextUsageInfo.IsAvailable.set -> void
+Agent.Core.Context.ContextUsageInfo.MissRatioPercent.get -> double
+Agent.Core.Context.ContextUsageInfo.RatioPercent.get -> double
+Agent.Core.Context.ContextUsageInfo.RatioPercent.set -> void
+Agent.Core.Context.ContextUsageInfo.RemainderRatioPercent.get -> double
+Agent.Core.Context.ContextUsageInfo.StatsText.get -> string
+Agent.Core.Context.ContextUsageInfo.StatsText.set -> void
+Agent.Core.Context.ContextUsageInfo.Status.get -> Agent.Core.Context.ContextUsageStatus
+Agent.Core.Context.ContextUsageInfo.Status.set -> void
+Agent.Core.Context.ContextUsageInfo.UsedTokens.get -> int
+Agent.Core.Context.ContextUsageInfo.UsedTokens.set -> void
+Agent.Core.Context.ContextUsageStatus
+Agent.Core.Context.ContextUsageStatus.Idle = 0 -> Agent.Core.Context.ContextUsageStatus
+Agent.Core.Context.ContextUsageStatus.Normal = 1 -> Agent.Core.Context.ContextUsageStatus
+Agent.Core.Context.ContextUsageStatus.Overflow = 3 -> Agent.Core.Context.ContextUsageStatus
+Agent.Core.Context.ContextUsageStatus.Warning = 2 -> Agent.Core.Context.ContextUsageStatus
+Agent.Core.Context.PreparedContext
+Agent.Core.Context.PreparedContext.EstimatedInputTokens.get -> int
+Agent.Core.Context.PreparedContext.EstimatedInputTokens.set -> void
+Agent.Core.Context.PreparedContext.Messages.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatMessageData>
+Agent.Core.Context.PreparedContext.Messages.set -> void
+Agent.Core.Context.PreparedContext.PreparedContext() -> void
+Agent.Core.Context.PreparedContext.SystemPrompt.get -> string
+Agent.Core.Context.PreparedContext.SystemPrompt.set -> void
+Agent.Core.Context.PreparedContext.WasCondensed.get -> bool
+Agent.Core.Context.PreparedContext.WasCondensed.set -> void
+Agent.Core.Context.PromptCacheLossDetector
+Agent.Core.Context.PromptCacheLossInfo
+Agent.Core.Context.PromptCacheLossInfo.CurrentCacheHitTokens.get -> int
+Agent.Core.Context.PromptCacheLossInfo.CurrentCacheHitTokens.set -> void
+Agent.Core.Context.PromptCacheLossInfo.CurrentCacheMissTokens.get -> int
+Agent.Core.Context.PromptCacheLossInfo.CurrentCacheMissTokens.set -> void
+Agent.Core.Context.PromptCacheLossInfo.CurrentPromptTokens.get -> int
+Agent.Core.Context.PromptCacheLossInfo.CurrentPromptTokens.set -> void
+Agent.Core.Context.PromptCacheLossInfo.Kind.get -> Agent.Core.Context.PromptCacheLossKind
+Agent.Core.Context.PromptCacheLossInfo.Kind.set -> void
+Agent.Core.Context.PromptCacheLossInfo.LostPercent.get -> int
+Agent.Core.Context.PromptCacheLossInfo.LostPercent.set -> void
+Agent.Core.Context.PromptCacheLossInfo.LostTokens.get -> int
+Agent.Core.Context.PromptCacheLossInfo.LostTokens.set -> void
+Agent.Core.Context.PromptCacheLossInfo.Message.get -> string
+Agent.Core.Context.PromptCacheLossInfo.Message.set -> void
+Agent.Core.Context.PromptCacheLossInfo.PreviousCacheHitTokens.get -> int
+Agent.Core.Context.PromptCacheLossInfo.PreviousCacheHitTokens.set -> void
+Agent.Core.Context.PromptCacheLossInfo.PromptCacheLossInfo() -> void
+Agent.Core.Context.PromptCacheLossKind
+Agent.Core.Context.PromptCacheLossKind.Full = 1 -> Agent.Core.Context.PromptCacheLossKind
+Agent.Core.Context.PromptCacheLossKind.None = 0 -> Agent.Core.Context.PromptCacheLossKind
+Agent.Core.Context.PromptCacheLossKind.Partial = 2 -> Agent.Core.Context.PromptCacheLossKind
+Agent.Core.Context.TokenEstimator
+Agent.Core.Context.TokenEstimator.Estimate(string systemPrompt, System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatMessageData> messages) -> int
+Agent.Core.Context.TokenEstimator.TokenEstimator() -> void
+Agent.Core.Contracts.FileOverwriteChoice
+Agent.Core.Contracts.FileOverwriteChoice.ApplyFixes = 1 -> Agent.Core.Contracts.FileOverwriteChoice
+Agent.Core.Contracts.FileOverwriteChoice.Keep = 2 -> Agent.Core.Contracts.FileOverwriteChoice
+Agent.Core.Contracts.FileOverwriteChoice.Overwrite = 0 -> Agent.Core.Contracts.FileOverwriteChoice
+Agent.Core.Contracts.IAgentLogger
+Agent.Core.Contracts.IAgentLogger.Error(string message) -> void
+Agent.Core.Contracts.IAgentLogger.Error(System.Exception exception, string message = null) -> void
+Agent.Core.Contracts.IAgentLogger.Info(string message) -> void
+Agent.Core.Contracts.IAgentLogger.Warn(string message) -> void
+Agent.Core.Contracts.IAgentRuntimeProvider
+Agent.Core.Contracts.IAgentRuntimeProvider.Budget.get -> Agent.Core.Context.ContextBudget
+Agent.Core.Contracts.IAgentRuntimeProvider.CompactSystemPrompt.get -> string
+Agent.Core.Contracts.IAgentRuntimeProvider.CreateRunner() -> Agent.Core.AgentTools.AgentRunner
+Agent.Core.Contracts.IAiProvider
+Agent.Core.Contracts.IAiProvider.ChatAsync(string message, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Agent.Core.Models.ChatResponse>
+Agent.Core.Contracts.IAiProvider.ChatAsync(System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatMessageData> messages, string systemPrompt, System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ToolDefinition> tools, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Agent.Core.Models.ChatResponse>
+Agent.Core.Contracts.IAiProvider.ChatAsync(System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatMessageData> messages, string systemPrompt, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Agent.Core.Models.ChatResponse>
+Agent.Core.Contracts.IAppDataDirectoryProvider
+Agent.Core.Contracts.IAppDataDirectoryProvider.GetAppDataDirectory() -> string
+Agent.Core.Contracts.IBuildFeedbackService
+Agent.Core.Contracts.IBuildFeedbackService.BuildAsync(string configuration, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task
+Agent.Core.Contracts.IBuildFeedbackService.BuildProjectAsync(string configuration, string projectName, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task
+Agent.Core.Contracts.IBuildFeedbackService.GetCompilationErrorsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Agent.Core.Models.BuildError>>
+Agent.Core.Contracts.IBuildFeedbackService.GetOutputWindowTextAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string>
+Agent.Core.Contracts.IBuildFeedbackService.HasSolutionConfigurationAsync(string configuration, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>
+Agent.Core.Contracts.IChatChildModel
+Agent.Core.Contracts.IChatChildModel.Run() -> void
+Agent.Core.Contracts.IChatHistoryStore
+Agent.Core.Contracts.IChatHistoryStore.DeleteAllConversations() -> void
+Agent.Core.Contracts.IChatHistoryStore.DeleteConversation(string id) -> void
+Agent.Core.Contracts.IChatHistoryStore.Initialize() -> void
+Agent.Core.Contracts.IChatHistoryStore.ListConversations(int limit = 50) -> System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatConversation>
+Agent.Core.Contracts.IChatHistoryStore.LoadConversation(string id) -> Agent.Core.Models.ChatConversation
+Agent.Core.Contracts.IChatHistoryStore.SaveConversation(Agent.Core.Models.ChatConversation conversation) -> void
+Agent.Core.Contracts.IChatHistoryStore.SetConversationImportant(string id, bool isImportant) -> void
+Agent.Core.Contracts.IChatHistoryStore.WorkspaceId.get -> string
+Agent.Core.Contracts.IChatHistoryStore.WorkspaceId.set -> void
+Agent.Core.Contracts.IChatHostActions
+Agent.Core.Contracts.IChatHostActions.OnAgentToolsRebuilt() -> void
+Agent.Core.Contracts.IChatHostActions.OnConversationRemoved() -> void
+Agent.Core.Contracts.IChatHostActions.OpenCommitControl() -> void
+Agent.Core.Contracts.IChatHostActions.OpenCreateRobot() -> void
+Agent.Core.Contracts.IChatHostActions.RehydrateCheckpointAsync(string conversationId) -> System.Threading.Tasks.Task
+Agent.Core.Contracts.IChatHostActions.ResetCheckpointState() -> void
+Agent.Core.Contracts.IChatHostActions.SendBuildErrors() -> void
+Agent.Core.Contracts.IChatPromptSink
+Agent.Core.Contracts.IChatPromptSink.SendPromptAsync(string prompt, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task
+Agent.Core.Contracts.IChatResponseNotifier
+Agent.Core.Contracts.IChatResponseNotifier.ResponseReceived -> System.EventHandler<Agent.Core.Models.ChatResponseEventArgs>
+Agent.Core.Contracts.IContextCondenser
+Agent.Core.Contracts.IContextCondenser.CompactionFinished -> System.EventHandler
+Agent.Core.Contracts.IContextCondenser.CompactionStarted -> System.EventHandler
+Agent.Core.Contracts.IContextCondenser.CondenseAsync(System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatMessageData> transcript, Agent.Core.Context.ContextBudget budget, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatMessageData>>
+Agent.Core.Contracts.IConversationTranscriptScope
+Agent.Core.Contracts.IConversationTranscriptScope.ConversationId.get -> string
+Agent.Core.Contracts.IConversationTranscriptScope.ConversationId.set -> void
+Agent.Core.Contracts.IDocumentOpener
+Agent.Core.Contracts.IDocumentOpener.OpenAsync(string path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task
+Agent.Core.Contracts.IFileOpener
+Agent.Core.Contracts.IFileOpener.Open(string path) -> void
+Agent.Core.Contracts.IFileOverwritePrompter
+Agent.Core.Contracts.IFileOverwritePrompter.AskOverwrite(string displayName) -> Agent.Core.Contracts.FileOverwriteChoice
+Agent.Core.Contracts.IFilePicker
+Agent.Core.Contracts.IFilePicker.PickFile(string title, string filter) -> string
+Agent.Core.Contracts.IFileWriter
+Agent.Core.Contracts.IFileWriter.CopyFile(string sourcePath, string destinationPath, bool overwrite) -> void
+Agent.Core.Contracts.IFileWriter.CreateDirectory(string path) -> void
+Agent.Core.Contracts.IFileWriter.DeleteDirectory(string path, bool recursive) -> void
+Agent.Core.Contracts.IFileWriter.DirectoryExists(string path) -> bool
+Agent.Core.Contracts.IFileWriter.EnumerateFiles(string path) -> System.Collections.Generic.IReadOnlyList<string>
+Agent.Core.Contracts.IFileWriter.FileExists(string path) -> bool
+Agent.Core.Contracts.IFileWriter.ReadAllText(string path) -> string
+Agent.Core.Contracts.IFileWriter.WriteAllText(string path, string content) -> void
+Agent.Core.Contracts.IFolderPicker
+Agent.Core.Contracts.IFolderPicker.PickFolder(string title, string initialDirectory) -> string
+Agent.Core.Contracts.IMessageNotifier
+Agent.Core.Contracts.IMessageNotifier.MessageSent -> System.EventHandler<Agent.Core.Models.AiMessageEventArgs>
+Agent.Core.Contracts.IPromptNotifier
+Agent.Core.Contracts.IPromptNotifier.PromptAssembled -> System.EventHandler<Agent.Core.Models.PromptAssembledEventArgs>
+Agent.Core.Contracts.IPromptReloadable
+Agent.Core.Contracts.IPromptReloadable.ReloadPromptsFromDisk() -> void
+Agent.Core.Contracts.IRetryNotifier
+Agent.Core.Contracts.IRetryNotifier.RetryAttempt -> System.EventHandler<Agent.Core.Models.RetryAttemptEventArgs>
+Agent.Core.Contracts.ISecretsStore
+Agent.Core.Contracts.ISecretsStore.ClearApiKey() -> void
+Agent.Core.Contracts.ISecretsStore.LoadApiKey() -> string
+Agent.Core.Contracts.ISecretsStore.SaveApiKey(string apiKey) -> void
+Agent.Core.Contracts.ISettingsStore
+Agent.Core.Contracts.ISettingsStore.Load() -> Agent.Core.Services.SettingsData
+Agent.Core.Contracts.ISettingsStore.Save(Agent.Core.Services.SettingsData settings) -> void
+Agent.Core.Contracts.ISolutionPathProvider
+Agent.Core.Contracts.ISolutionPathProvider.GetSolutionDirectory() -> string
+Agent.Core.Contracts.ISpeechToTextService
+Agent.Core.Contracts.ISpeechToTextService.TranscribeAsync(byte[] pcmAudio, string language, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string>
+Agent.Core.Contracts.IStreamingAiProvider
+Agent.Core.Contracts.IStreamingAiProvider.ChatStreamingAsync(System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatMessageData> messages, string systemPrompt, System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ToolDefinition> tools, System.IProgress<Agent.Core.Models.ChatStreamDelta> progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Agent.Core.Models.ChatResponse>
+Agent.Core.Contracts.IStreamingAiProvider.ChatStreamingAsync(System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatMessageData> messages, string systemPrompt, System.IProgress<Agent.Core.Models.ChatStreamDelta> progress, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Agent.Core.Models.ChatResponse>
+Agent.Core.Contracts.ITokenEstimator
+Agent.Core.Contracts.ITokenEstimator.Estimate(string systemPrompt, System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatMessageData> messages) -> int
+Agent.Core.Contracts.ITokenUsageProvider
+Agent.Core.Contracts.ITokenUsageProvider.ContextWindowSize.get -> int
+Agent.Core.Contracts.ITokenUsageProvider.TokenUsageUpdated -> System.EventHandler<Agent.Core.Models.TokenUsage>
+Agent.Core.Contracts.ITokenUsageProvider.TotalTokenUsage.get -> Agent.Core.Models.TokenUsage
+Agent.Core.Contracts.IUiStateStore
+Agent.Core.Contracts.IUiStateStore.Load() -> Agent.Core.Models.UiStateData
+Agent.Core.Contracts.IUiStateStore.Save(Agent.Core.Models.UiStateData state) -> void
+Agent.Core.Contracts.IUserMessageSink
+Agent.Core.Contracts.IUserMessageSink.ErrorAsync(string message, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task
+Agent.Core.Contracts.IUserMessageSink.NoticeAsync(string message, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task
+Agent.Core.Contracts.IWorkspaceLogSettingsStore
+Agent.Core.Contracts.IWorkspaceLogSettingsStore.Load() -> Agent.Core.Services.WorkspaceLogSettings
+Agent.Core.Contracts.IWorkspaceLogSettingsStore.Save(Agent.Core.Services.WorkspaceLogSettings settings) -> void
+Agent.Core.Contracts.IWorkspaceProvider
+Agent.Core.Contracts.IWorkspaceProvider.GetCurrentWorkspace() -> Agent.Core.Services.WorkspaceInfo
+Agent.Core.Contracts.IWorkspaceProvider.WorkspaceChanged -> System.EventHandler
+Agent.Core.Contracts.ProviderErrorException
+Agent.Core.Contracts.ProviderErrorException.Body.get -> string
+Agent.Core.Contracts.ProviderErrorException.FriendlyMessage.get -> string
+Agent.Core.Contracts.ProviderErrorException.Kind.get -> Agent.Core.Models.ProviderErrorKind
+Agent.Core.Contracts.ProviderErrorException.ProviderErrorException(Agent.Core.Models.ProviderErrorKind kind, string message, int? statusCode = null, string body = null, System.Exception innerException = null) -> void
+Agent.Core.Contracts.ProviderErrorException.StatusCode.get -> int?
+Agent.Core.Layout.ColumnPacker
+Agent.Core.Mcp.IMcpTransport
+Agent.Core.Mcp.IMcpTransport.IsStarted.get -> bool
+Agent.Core.Mcp.IMcpTransport.MessageReceived -> System.EventHandler<Agent.Core.Mcp.McpMessageEventArgs>
+Agent.Core.Mcp.IMcpTransport.SendAsync(string json, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task
+Agent.Core.Mcp.IMcpTransport.StartAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task
+Agent.Core.Mcp.IMcpTransport.StderrLine -> System.EventHandler<Agent.Core.Mcp.McpMessageEventArgs>
+Agent.Core.Mcp.IMcpTransport.StopAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task
+Agent.Core.Mcp.McpCallToolResult
+Agent.Core.Mcp.McpCallToolResult.Content.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Mcp.McpContentBlock>
+Agent.Core.Mcp.McpCallToolResult.Content.set -> void
+Agent.Core.Mcp.McpCallToolResult.IsError.get -> bool
+Agent.Core.Mcp.McpCallToolResult.IsError.set -> void
+Agent.Core.Mcp.McpCallToolResult.McpCallToolResult() -> void
+Agent.Core.Mcp.McpClient
+Agent.Core.Mcp.McpClient.CallToolAsync(string name, Newtonsoft.Json.Linq.JObject arguments, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Agent.Core.Mcp.McpCallToolResult>
+Agent.Core.Mcp.McpClient.ClientName.get -> string
+Agent.Core.Mcp.McpClient.ClientName.set -> void
+Agent.Core.Mcp.McpClient.ClientVersion.get -> string
+Agent.Core.Mcp.McpClient.ClientVersion.set -> void
+Agent.Core.Mcp.McpClient.Dispose() -> void
+Agent.Core.Mcp.McpClient.GetPromptAsync(string name, Newtonsoft.Json.Linq.JObject arguments, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Agent.Core.Mcp.McpPromptResult>
+Agent.Core.Mcp.McpClient.InitializeAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task
+Agent.Core.Mcp.McpClient.IsInitialized.get -> bool
+Agent.Core.Mcp.McpClient.ListPromptsAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Agent.Core.Mcp.McpPrompt>>
+Agent.Core.Mcp.McpClient.ListResourcesAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Agent.Core.Mcp.McpResource>>
+Agent.Core.Mcp.McpClient.ListToolsAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Agent.Core.Mcp.McpTool>>
+Agent.Core.Mcp.McpClient.McpClient(Agent.Core.Mcp.IMcpTransport transport) -> void
+Agent.Core.Mcp.McpClient.PingAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task
+Agent.Core.Mcp.McpClient.ProgressReceived -> System.EventHandler<Agent.Core.Mcp.McpProgressEventArgs>
+Agent.Core.Mcp.McpClient.ReadResourceAsync(string uri, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Agent.Core.Mcp.McpResourceContent>
+Agent.Core.Mcp.McpClient.RequestTimeout.get -> System.TimeSpan
+Agent.Core.Mcp.McpClient.RequestTimeout.set -> void
+Agent.Core.Mcp.McpConnectResult
+Agent.Core.Mcp.McpConnectResult.Clients.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Mcp.McpClient>
+Agent.Core.Mcp.McpConnectResult.Errors.get -> System.Collections.Generic.IReadOnlyList<string>
+Agent.Core.Mcp.McpConnectResult.McpConnectResult(System.Collections.Generic.IReadOnlyList<Agent.Core.Mcp.McpClient> clients, System.Collections.Generic.IReadOnlyList<Agent.Core.AgentTools.IAgentTool> tools, System.Collections.Generic.IReadOnlyList<string> errors) -> void
+Agent.Core.Mcp.McpConnectResult.Tools.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.AgentTools.IAgentTool>
+Agent.Core.Mcp.McpContentBlock
+Agent.Core.Mcp.McpContentBlock.Data.get -> string
+Agent.Core.Mcp.McpContentBlock.Data.set -> void
+Agent.Core.Mcp.McpContentBlock.McpContentBlock() -> void
+Agent.Core.Mcp.McpContentBlock.MimeType.get -> string
+Agent.Core.Mcp.McpContentBlock.MimeType.set -> void
+Agent.Core.Mcp.McpContentBlock.ResourceUri.get -> string
+Agent.Core.Mcp.McpContentBlock.ResourceUri.set -> void
+Agent.Core.Mcp.McpContentBlock.Text.get -> string
+Agent.Core.Mcp.McpContentBlock.Text.set -> void
+Agent.Core.Mcp.McpContentBlock.Type.get -> string
+Agent.Core.Mcp.McpContentBlock.Type.set -> void
+Agent.Core.Mcp.McpContextTools
+Agent.Core.Mcp.McpException
+Agent.Core.Mcp.McpException.Code.get -> int
+Agent.Core.Mcp.McpException.McpException(int code, string message) -> void
+Agent.Core.Mcp.McpMessageEventArgs
+Agent.Core.Mcp.McpMessageEventArgs.Json.get -> string
+Agent.Core.Mcp.McpMessageEventArgs.Json.set -> void
+Agent.Core.Mcp.McpMessageEventArgs.McpMessageEventArgs() -> void
+Agent.Core.Mcp.McpProgressEventArgs
+Agent.Core.Mcp.McpProgressEventArgs.McpProgressEventArgs() -> void
+Agent.Core.Mcp.McpProgressEventArgs.Progress.get -> double
+Agent.Core.Mcp.McpProgressEventArgs.Progress.set -> void
+Agent.Core.Mcp.McpProgressEventArgs.ProgressToken.get -> string
+Agent.Core.Mcp.McpProgressEventArgs.ProgressToken.set -> void
+Agent.Core.Mcp.McpProgressEventArgs.Total.get -> double
+Agent.Core.Mcp.McpProgressEventArgs.Total.set -> void
+Agent.Core.Mcp.McpPrompt
+Agent.Core.Mcp.McpPrompt.Description.get -> string
+Agent.Core.Mcp.McpPrompt.Description.set -> void
+Agent.Core.Mcp.McpPrompt.McpPrompt() -> void
+Agent.Core.Mcp.McpPrompt.Name.get -> string
+Agent.Core.Mcp.McpPrompt.Name.set -> void
+Agent.Core.Mcp.McpPromptMessage
+Agent.Core.Mcp.McpPromptMessage.McpPromptMessage() -> void
+Agent.Core.Mcp.McpPromptMessage.Role.get -> string
+Agent.Core.Mcp.McpPromptMessage.Role.set -> void
+Agent.Core.Mcp.McpPromptMessage.Text.get -> string
+Agent.Core.Mcp.McpPromptMessage.Text.set -> void
+Agent.Core.Mcp.McpPromptResult
+Agent.Core.Mcp.McpPromptResult.Description.get -> string
+Agent.Core.Mcp.McpPromptResult.Description.set -> void
+Agent.Core.Mcp.McpPromptResult.McpPromptResult() -> void
+Agent.Core.Mcp.McpPromptResult.Messages.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Mcp.McpPromptMessage>
+Agent.Core.Mcp.McpPromptResult.Messages.set -> void
+Agent.Core.Mcp.McpPromptResult.ToText() -> string
+Agent.Core.Mcp.McpResource
+Agent.Core.Mcp.McpResource.Description.get -> string
+Agent.Core.Mcp.McpResource.Description.set -> void
+Agent.Core.Mcp.McpResource.McpResource() -> void
+Agent.Core.Mcp.McpResource.MimeType.get -> string
+Agent.Core.Mcp.McpResource.MimeType.set -> void
+Agent.Core.Mcp.McpResource.Name.get -> string
+Agent.Core.Mcp.McpResource.Name.set -> void
+Agent.Core.Mcp.McpResource.Uri.get -> string
+Agent.Core.Mcp.McpResource.Uri.set -> void
+Agent.Core.Mcp.McpResourceContent
+Agent.Core.Mcp.McpResourceContent.Contents.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Mcp.McpContentBlock>
+Agent.Core.Mcp.McpResourceContent.Contents.set -> void
+Agent.Core.Mcp.McpResourceContent.McpResourceContent() -> void
+Agent.Core.Mcp.McpResourceContent.ToText() -> string
+Agent.Core.Mcp.McpSchemaConverter
+Agent.Core.Mcp.McpServerConfig
+Agent.Core.Mcp.McpServerConfig.Args.get -> System.Collections.Generic.List<string>
+Agent.Core.Mcp.McpServerConfig.Args.set -> void
+Agent.Core.Mcp.McpServerConfig.Command.get -> string
+Agent.Core.Mcp.McpServerConfig.Command.set -> void
+Agent.Core.Mcp.McpServerConfig.Disabled.get -> bool
+Agent.Core.Mcp.McpServerConfig.Disabled.set -> void
+Agent.Core.Mcp.McpServerConfig.Enabled.get -> bool
+Agent.Core.Mcp.McpServerConfig.Env.get -> System.Collections.Generic.Dictionary<string, string>
+Agent.Core.Mcp.McpServerConfig.Env.set -> void
+Agent.Core.Mcp.McpServerConfig.IsRemote.get -> bool
+Agent.Core.Mcp.McpServerConfig.McpServerConfig() -> void
+Agent.Core.Mcp.McpServerConfig.Name.get -> string
+Agent.Core.Mcp.McpServerConfig.Name.set -> void
+Agent.Core.Mcp.McpServerConfig.TimeoutSeconds.get -> int
+Agent.Core.Mcp.McpServerConfig.TimeoutSeconds.set -> void
+Agent.Core.Mcp.McpServerConfig.Type.get -> Agent.Core.Mcp.McpTransportType
+Agent.Core.Mcp.McpServerConfig.Type.set -> void
+Agent.Core.Mcp.McpServerConfig.Url.get -> string
+Agent.Core.Mcp.McpServerConfig.Url.set -> void
+Agent.Core.Mcp.McpServerManager
+Agent.Core.Mcp.McpServerSettings
+Agent.Core.Mcp.McpTool
+Agent.Core.Mcp.McpTool.Description.get -> string
+Agent.Core.Mcp.McpTool.Description.set -> void
+Agent.Core.Mcp.McpTool.InputSchema.get -> Newtonsoft.Json.Linq.JObject
+Agent.Core.Mcp.McpTool.InputSchema.set -> void
+Agent.Core.Mcp.McpTool.McpTool() -> void
+Agent.Core.Mcp.McpTool.Name.get -> string
+Agent.Core.Mcp.McpTool.Name.set -> void
+Agent.Core.Mcp.McpToolAdapter
+Agent.Core.Mcp.McpToolAdapter.CompletesRun.get -> bool
+Agent.Core.Mcp.McpToolAdapter.Description.get -> string
+Agent.Core.Mcp.McpToolAdapter.ExecuteAsync(Newtonsoft.Json.Linq.JObject arguments, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string>
+Agent.Core.Mcp.McpToolAdapter.GetDisplayResultAsync(Newtonsoft.Json.Linq.JObject arguments, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string>
+Agent.Core.Mcp.McpToolAdapter.McpToolAdapter(string serverName, Agent.Core.Mcp.McpTool tool, Agent.Core.Mcp.McpClient client) -> void
+Agent.Core.Mcp.McpToolAdapter.Mutates.get -> bool
+Agent.Core.Mcp.McpToolAdapter.Name.get -> string
+Agent.Core.Mcp.McpToolAdapter.ParametersSchema.get -> string
+Agent.Core.Mcp.McpToolAdapter.Permission.get -> Agent.Core.Models.AgentPermissions
+Agent.Core.Mcp.McpToolResultParser
+Agent.Core.Mcp.McpTransportType
+Agent.Core.Mcp.McpTransportType.Sse = 2 -> Agent.Core.Mcp.McpTransportType
+Agent.Core.Mcp.McpTransportType.Stdio = 0 -> Agent.Core.Mcp.McpTransportType
+Agent.Core.Mcp.McpTransportType.StreamableHttp = 1 -> Agent.Core.Mcp.McpTransportType
+Agent.Core.Mcp.SseMcpTransport
+Agent.Core.Mcp.SseMcpTransport.Dispose() -> void
+Agent.Core.Mcp.SseMcpTransport.IsStarted.get -> bool
+Agent.Core.Mcp.SseMcpTransport.MessageReceived -> System.EventHandler<Agent.Core.Mcp.McpMessageEventArgs>
+Agent.Core.Mcp.SseMcpTransport.SendAsync(string json, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task
+Agent.Core.Mcp.SseMcpTransport.SseMcpTransport(string url, System.Net.Http.HttpClient http = null) -> void
+Agent.Core.Mcp.SseMcpTransport.StartAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task
+Agent.Core.Mcp.SseMcpTransport.StderrLine -> System.EventHandler<Agent.Core.Mcp.McpMessageEventArgs>
+Agent.Core.Mcp.SseMcpTransport.StopAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task
+Agent.Core.Mcp.StdioMcpTransport
+Agent.Core.Mcp.StdioMcpTransport.Dispose() -> void
+Agent.Core.Mcp.StdioMcpTransport.IsStarted.get -> bool
+Agent.Core.Mcp.StdioMcpTransport.MessageReceived -> System.EventHandler<Agent.Core.Mcp.McpMessageEventArgs>
+Agent.Core.Mcp.StdioMcpTransport.SendAsync(string json, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task
+Agent.Core.Mcp.StdioMcpTransport.StartAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task
+Agent.Core.Mcp.StdioMcpTransport.StderrLine -> System.EventHandler<Agent.Core.Mcp.McpMessageEventArgs>
+Agent.Core.Mcp.StdioMcpTransport.StdioMcpTransport(Agent.Core.Mcp.McpServerConfig config) -> void
+Agent.Core.Mcp.StdioMcpTransport.StopAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task
+Agent.Core.Mcp.StreamableHttpMcpTransport
+Agent.Core.Mcp.StreamableHttpMcpTransport.Dispose() -> void
+Agent.Core.Mcp.StreamableHttpMcpTransport.IsStarted.get -> bool
+Agent.Core.Mcp.StreamableHttpMcpTransport.MessageReceived -> System.EventHandler<Agent.Core.Mcp.McpMessageEventArgs>
+Agent.Core.Mcp.StreamableHttpMcpTransport.SendAsync(string json, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task
+Agent.Core.Mcp.StreamableHttpMcpTransport.StartAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task
+Agent.Core.Mcp.StreamableHttpMcpTransport.StderrLine -> System.EventHandler<Agent.Core.Mcp.McpMessageEventArgs>
+Agent.Core.Mcp.StreamableHttpMcpTransport.StopAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task
+Agent.Core.Mcp.StreamableHttpMcpTransport.StreamableHttpMcpTransport(string url, System.Net.Http.HttpClient http = null) -> void
+Agent.Core.Models.AgentMode
+Agent.Core.Models.AgentMode.Act = 1 -> Agent.Core.Models.AgentMode
+Agent.Core.Models.AgentMode.Help = 2 -> Agent.Core.Models.AgentMode
+Agent.Core.Models.AgentMode.Plan = 0 -> Agent.Core.Models.AgentMode
+Agent.Core.Models.AgentPermissions
+Agent.Core.Models.AgentPermissions.All = Agent.Core.Models.AgentPermissions.ReadFiles | Agent.Core.Models.AgentPermissions.EditFiles | Agent.Core.Models.AgentPermissions.ExecuteCommand | Agent.Core.Models.AgentPermissions.WebFetch | Agent.Core.Models.AgentPermissions.Mcp | Agent.Core.Models.AgentPermissions.Subagents -> Agent.Core.Models.AgentPermissions
+Agent.Core.Models.AgentPermissions.EditFiles = 2 -> Agent.Core.Models.AgentPermissions
+Agent.Core.Models.AgentPermissions.ExecuteCommand = 4 -> Agent.Core.Models.AgentPermissions
+Agent.Core.Models.AgentPermissions.Mcp = 16 -> Agent.Core.Models.AgentPermissions
+Agent.Core.Models.AgentPermissions.ReadFiles = 1 -> Agent.Core.Models.AgentPermissions
+Agent.Core.Models.AgentPermissions.Subagents = 32 -> Agent.Core.Models.AgentPermissions
+Agent.Core.Models.AgentPermissions.WebFetch = 8 -> Agent.Core.Models.AgentPermissions
+Agent.Core.Models.AgentPhase
+Agent.Core.Models.AgentPhase.Error = 2 -> Agent.Core.Models.AgentPhase
+Agent.Core.Models.AgentPhase.Idle = 0 -> Agent.Core.Models.AgentPhase
+Agent.Core.Models.AgentPhase.Streaming = 1 -> Agent.Core.Models.AgentPhase
+Agent.Core.Models.AiMessageEventArgs
+Agent.Core.Models.AiMessageEventArgs.AiMessageEventArgs() -> void
+Agent.Core.Models.AiMessageEventArgs.Content.get -> string
+Agent.Core.Models.AiMessageEventArgs.Content.set -> void
+Agent.Core.Models.AiMessageEventArgs.Role.get -> string
+Agent.Core.Models.AiMessageEventArgs.Role.set -> void
+Agent.Core.Models.ApprovalPayload
+Agent.Core.Models.ApprovalPayload.ApplyToAll.get -> bool
+Agent.Core.Models.ApprovalPayload.ApplyToAll.set -> void
+Agent.Core.Models.ApprovalPayload.ApprovalPayload() -> void
+Agent.Core.Models.ApprovalPayload.Decision.get -> string
+Agent.Core.Models.ApprovalPayload.Decision.set -> void
+Agent.Core.Models.ApprovalPayload.DecisionText.get -> string
+Agent.Core.Models.ApprovalPayload.Description.get -> string
+Agent.Core.Models.ApprovalPayload.Description.set -> void
+Agent.Core.Models.ApprovalPayload.IsDecided.get -> bool
+Agent.Core.Models.ApprovalPayload.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler
+Agent.Core.Models.ApprovalPayload.ShowButtons.get -> bool
+Agent.Core.Models.ApprovalPayload.ToolName.get -> string
+Agent.Core.Models.ApprovalPayload.ToolName.set -> void
+Agent.Core.Models.BuildError
+Agent.Core.Models.BuildError.BuildError() -> void
+Agent.Core.Models.BuildError.Category.get -> string
+Agent.Core.Models.BuildError.Category.set -> void
+Agent.Core.Models.BuildError.Code.get -> string
+Agent.Core.Models.BuildError.Code.set -> void
+Agent.Core.Models.BuildError.Column.get -> int
+Agent.Core.Models.BuildError.Column.set -> void
+Agent.Core.Models.BuildError.ErrorLevel.get -> int
+Agent.Core.Models.BuildError.ErrorLevel.set -> void
+Agent.Core.Models.BuildError.ErrorLevelName.get -> string
+Agent.Core.Models.BuildError.ErrorLevelName.set -> void
+Agent.Core.Models.BuildError.File.get -> string
+Agent.Core.Models.BuildError.File.set -> void
+Agent.Core.Models.BuildError.Line.get -> int
+Agent.Core.Models.BuildError.Line.set -> void
+Agent.Core.Models.BuildError.Message.get -> string
+Agent.Core.Models.BuildError.Message.set -> void
+Agent.Core.Models.BuildError.Project.get -> string
+Agent.Core.Models.BuildError.Project.set -> void
+Agent.Core.Models.BuildError.Severity.get -> string
+Agent.Core.Models.BuildError.Severity.set -> void
+Agent.Core.Models.ChatAttachment
+Agent.Core.Models.ChatAttachment.ChatAttachment() -> void
+Agent.Core.Models.ChatAttachment.DataBase64.get -> string
+Agent.Core.Models.ChatAttachment.DataBase64.set -> void
+Agent.Core.Models.ChatAttachment.DisplayText.get -> string
+Agent.Core.Models.ChatAttachment.FileName.get -> string
+Agent.Core.Models.ChatAttachment.FileName.set -> void
+Agent.Core.Models.ChatAttachment.IsImage.get -> bool
+Agent.Core.Models.ChatAttachment.IsImage.set -> void
+Agent.Core.Models.ChatAttachment.MediaType.get -> string
+Agent.Core.Models.ChatAttachment.MediaType.set -> void
+Agent.Core.Models.ChatAttachment.TextContent.get -> string
+Agent.Core.Models.ChatAttachment.TextContent.set -> void
+Agent.Core.Models.ChatAttachment.ToImagePart() -> Agent.Core.Models.ChatImagePart
+Agent.Core.Models.ChatConversation
+Agent.Core.Models.ChatConversation.AccumulateUsage(Agent.Core.Models.TokenUsage delta) -> void
+Agent.Core.Models.ChatConversation.CardTitle.get -> string
+Agent.Core.Models.ChatConversation.ChatConversation() -> void
+Agent.Core.Models.ChatConversation.CreatedAtUtc.get -> System.DateTime
+Agent.Core.Models.ChatConversation.CreatedAtUtc.set -> void
+Agent.Core.Models.ChatConversation.DisplayDate.get -> string
+Agent.Core.Models.ChatConversation.DisplayTitle.get -> string
+Agent.Core.Models.ChatConversation.Id.get -> string
+Agent.Core.Models.ChatConversation.Id.set -> void
+Agent.Core.Models.ChatConversation.IsActive.get -> bool
+Agent.Core.Models.ChatConversation.IsActive.set -> void
+Agent.Core.Models.ChatConversation.IsImportant.get -> bool
+Agent.Core.Models.ChatConversation.IsImportant.set -> void
+Agent.Core.Models.ChatConversation.LastCacheHitTokens.get -> int
+Agent.Core.Models.ChatConversation.LastCacheMissTokens.get -> int
+Agent.Core.Models.ChatConversation.Messages.get -> System.Collections.Generic.List<Agent.Core.Models.ChatHistoryMessage>
+Agent.Core.Models.ChatConversation.Messages.set -> void
+Agent.Core.Models.ChatConversation.PreviousCacheHitTokens.get -> int
+Agent.Core.Models.ChatConversation.PreviousCacheHitTokens.set -> void
+Agent.Core.Models.ChatConversation.PreviousPromptTokens.get -> int
+Agent.Core.Models.ChatConversation.PreviousPromptTokens.set -> void
+Agent.Core.Models.ChatConversation.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler
+Agent.Core.Models.ChatConversation.ProviderTranscriptJson.get -> string
+Agent.Core.Models.ChatConversation.ProviderTranscriptJson.set -> void
+Agent.Core.Models.ChatConversation.Title.get -> string
+Agent.Core.Models.ChatConversation.Title.set -> void
+Agent.Core.Models.ChatConversation.UpdatedAtUtc.get -> System.DateTime
+Agent.Core.Models.ChatConversation.UpdatedAtUtc.set -> void
+Agent.Core.Models.ChatConversation.Usage.get -> Agent.Core.Models.TokenUsage
+Agent.Core.Models.ChatConversation.UsedTokens.get -> int
+Agent.Core.Models.ChatConversation.UsedTokens.set -> void
+Agent.Core.Models.ChatHistoryMessage
+Agent.Core.Models.ChatHistoryMessage.ChatHistoryMessage() -> void
+Agent.Core.Models.ChatHistoryMessage.CheckpointHash.get -> string
+Agent.Core.Models.ChatHistoryMessage.CheckpointHash.set -> void
+Agent.Core.Models.ChatHistoryMessage.Kind.get -> Agent.Core.Models.ChatMessageKind
+Agent.Core.Models.ChatHistoryMessage.Kind.set -> void
+Agent.Core.Models.ChatHistoryMessage.Mode.get -> string
+Agent.Core.Models.ChatHistoryMessage.Mode.set -> void
+Agent.Core.Models.ChatHistoryMessage.Options.get -> System.Collections.Generic.List<string>
+Agent.Core.Models.ChatHistoryMessage.Options.set -> void
+Agent.Core.Models.ChatHistoryMessage.Reasoning.get -> string
+Agent.Core.Models.ChatHistoryMessage.Reasoning.set -> void
+Agent.Core.Models.ChatHistoryMessage.Text.get -> string
+Agent.Core.Models.ChatHistoryMessage.Text.set -> void
+Agent.Core.Models.ChatHistoryMessage.TimestampUtc.get -> System.DateTime
+Agent.Core.Models.ChatHistoryMessage.TimestampUtc.set -> void
+Agent.Core.Models.ChatHistoryMessage.ToolName.get -> string
+Agent.Core.Models.ChatHistoryMessage.ToolName.set -> void
+Agent.Core.Models.ChatImagePart
+Agent.Core.Models.ChatImagePart.ChatImagePart() -> void
+Agent.Core.Models.ChatImagePart.DataBase64.get -> string
+Agent.Core.Models.ChatImagePart.DataBase64.set -> void
+Agent.Core.Models.ChatImagePart.MediaType.get -> string
+Agent.Core.Models.ChatImagePart.MediaType.set -> void
+Agent.Core.Models.ChatMessage
+Agent.Core.Models.ChatMessage.Blocks.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Services.MessageBlock>
+Agent.Core.Models.ChatMessage.ChatMessage() -> void
+Agent.Core.Models.ChatMessage.DisplayText.get -> string
+Agent.Core.Models.ChatMessage.HasReasoning.get -> bool
+Agent.Core.Models.ChatMessage.IsExecuting.get -> bool
+Agent.Core.Models.ChatMessage.IsExecuting.set -> void
+Agent.Core.Models.ChatMessage.IsPartial.get -> bool
+Agent.Core.Models.ChatMessage.IsPartial.set -> void
+Agent.Core.Models.ChatMessage.IsThinking.get -> bool
+Agent.Core.Models.ChatMessage.IsThinking.set -> void
+Agent.Core.Models.ChatMessage.Kind.get -> Agent.Core.Models.ChatMessageKind
+Agent.Core.Models.ChatMessage.Kind.set -> void
+Agent.Core.Models.ChatMessage.KindName.get -> string
+Agent.Core.Models.ChatMessage.Label.get -> string
+Agent.Core.Models.ChatMessage.MessageTitle.get -> string
+Agent.Core.Models.ChatMessage.Mode.get -> string
+Agent.Core.Models.ChatMessage.Mode.set -> void
+Agent.Core.Models.ChatMessage.Payload.get -> Agent.Core.Models.ChatPayload
+Agent.Core.Models.ChatMessage.Payload.set -> void
+Agent.Core.Models.ChatMessage.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler
+Agent.Core.Models.ChatMessage.Reasoning.get -> string
+Agent.Core.Models.ChatMessage.Reasoning.set -> void
+Agent.Core.Models.ChatMessage.ReasoningDisplayText.get -> string
+Agent.Core.Models.ChatMessage.ReasoningHeader.get -> string
+Agent.Core.Models.ChatMessage.SetToolResult(string result) -> void
+Agent.Core.Models.ChatMessage.ShowReasoning.get -> bool
+Agent.Core.Models.ChatMessage.SingleLineDisplayText.get -> string
+Agent.Core.Models.ChatMessage.Text.get -> string
+Agent.Core.Models.ChatMessage.Text.set -> void
+Agent.Core.Models.ChatMessage.TextBlocks.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Services.MessageBlock>
+Agent.Core.Models.ChatMessage.TimestampLocal.get -> System.DateTime
+Agent.Core.Models.ChatMessage.TimestampToolTip.get -> string
+Agent.Core.Models.ChatMessage.TimestampUtc.get -> System.DateTime
+Agent.Core.Models.ChatMessage.TimestampUtc.set -> void
+Agent.Core.Models.ChatMessage.ToolBodyBlocks.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Services.MessageBlock>
+Agent.Core.Models.ChatMessage.ToolBodyText.get -> string
+Agent.Core.Models.ChatMessageData
+Agent.Core.Models.ChatMessageData.ChatMessageData() -> void
+Agent.Core.Models.ChatMessageData.Content.get -> string
+Agent.Core.Models.ChatMessageData.Content.set -> void
+Agent.Core.Models.ChatMessageData.Images.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatImagePart>
+Agent.Core.Models.ChatMessageData.Images.set -> void
+Agent.Core.Models.ChatMessageData.Role.get -> string
+Agent.Core.Models.ChatMessageData.Role.set -> void
+Agent.Core.Models.ChatMessageData.ToolCallId.get -> string
+Agent.Core.Models.ChatMessageData.ToolCallId.set -> void
+Agent.Core.Models.ChatMessageData.ToolCalls.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Models.NativeToolCall>
+Agent.Core.Models.ChatMessageData.ToolCalls.set -> void
+Agent.Core.Models.ChatMessageKind
+Agent.Core.Models.ChatMessageKind.AgentText = 1 -> Agent.Core.Models.ChatMessageKind
+Agent.Core.Models.ChatMessageKind.Approval = 12 -> Agent.Core.Models.ChatMessageKind
+Agent.Core.Models.ChatMessageKind.Checkpoint = 14 -> Agent.Core.Models.ChatMessageKind
+Agent.Core.Models.ChatMessageKind.Compaction = 8 -> Agent.Core.Models.ChatMessageKind
+Agent.Core.Models.ChatMessageKind.Diff = 15 -> Agent.Core.Models.ChatMessageKind
+Agent.Core.Models.ChatMessageKind.DiffEdit = 10 -> Agent.Core.Models.ChatMessageKind
+Agent.Core.Models.ChatMessageKind.Error = 6 -> Agent.Core.Models.ChatMessageKind
+Agent.Core.Models.ChatMessageKind.ModeSwitch = 9 -> Agent.Core.Models.ChatMessageKind
+Agent.Core.Models.ChatMessageKind.Question = 11 -> Agent.Core.Models.ChatMessageKind
+Agent.Core.Models.ChatMessageKind.ResultAnswerAct = 3 -> Agent.Core.Models.ChatMessageKind
+Agent.Core.Models.ChatMessageKind.ResultAnswerPlan = 2 -> Agent.Core.Models.ChatMessageKind
+Agent.Core.Models.ChatMessageKind.Subagent = 13 -> Agent.Core.Models.ChatMessageKind
+Agent.Core.Models.ChatMessageKind.SystemNotice = 7 -> Agent.Core.Models.ChatMessageKind
+Agent.Core.Models.ChatMessageKind.ToolBlocked = 5 -> Agent.Core.Models.ChatMessageKind
+Agent.Core.Models.ChatMessageKind.ToolCall = 4 -> Agent.Core.Models.ChatMessageKind
+Agent.Core.Models.ChatMessageKind.User = 0 -> Agent.Core.Models.ChatMessageKind
+Agent.Core.Models.ChatPayload
+Agent.Core.Models.ChatPayload.ChatPayload() -> void
+Agent.Core.Models.ChatResponse
+Agent.Core.Models.ChatResponse.Answer.get -> string
+Agent.Core.Models.ChatResponse.Answer.set -> void
+Agent.Core.Models.ChatResponse.ChatResponse() -> void
+Agent.Core.Models.ChatResponse.FinishReason.get -> string
+Agent.Core.Models.ChatResponse.FinishReason.set -> void
+Agent.Core.Models.ChatResponse.Reasoning.get -> string
+Agent.Core.Models.ChatResponse.Reasoning.set -> void
+Agent.Core.Models.ChatResponse.ToolCalls.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Models.NativeToolCall>
+Agent.Core.Models.ChatResponse.ToolCalls.set -> void
+Agent.Core.Models.ChatResponseEventArgs
+Agent.Core.Models.ChatResponseEventArgs.Answer.get -> string
+Agent.Core.Models.ChatResponseEventArgs.Answer.set -> void
+Agent.Core.Models.ChatResponseEventArgs.ChatResponseEventArgs() -> void
+Agent.Core.Models.ChatResponseEventArgs.FinishReason.get -> string
+Agent.Core.Models.ChatResponseEventArgs.FinishReason.set -> void
+Agent.Core.Models.ChatResponseEventArgs.Reasoning.get -> string
+Agent.Core.Models.ChatResponseEventArgs.Reasoning.set -> void
+Agent.Core.Models.ChatResponseEventArgs.ToolCalls.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Models.NativeToolCall>
+Agent.Core.Models.ChatResponseEventArgs.ToolCalls.set -> void
+Agent.Core.Models.ChatStreamDelta
+Agent.Core.Models.ChatStreamDelta.ChatStreamDelta() -> void
+Agent.Core.Models.ChatStreamDelta.ContentDelta.get -> string
+Agent.Core.Models.ChatStreamDelta.ContentDelta.set -> void
+Agent.Core.Models.ChatStreamDelta.Phase.get -> Agent.Core.Models.ChatStreamPhase
+Agent.Core.Models.ChatStreamDelta.Phase.set -> void
+Agent.Core.Models.ChatStreamDelta.ReasoningDelta.get -> string
+Agent.Core.Models.ChatStreamDelta.ReasoningDelta.set -> void
+Agent.Core.Models.ChatStreamDelta.SegmentId.get -> string
+Agent.Core.Models.ChatStreamDelta.SegmentId.set -> void
+Agent.Core.Models.ChatStreamDelta.Text.get -> string
+Agent.Core.Models.ChatStreamDelta.Text.set -> void
+Agent.Core.Models.ChatStreamPhase
+Agent.Core.Models.ChatStreamPhase.ContentBegin = 4 -> Agent.Core.Models.ChatStreamPhase
+Agent.Core.Models.ChatStreamPhase.ContentDelta = 7 -> Agent.Core.Models.ChatStreamPhase
+Agent.Core.Models.ChatStreamPhase.ContentDemoteToText = 6 -> Agent.Core.Models.ChatStreamPhase
+Agent.Core.Models.ChatStreamPhase.ContentDiscard = 5 -> Agent.Core.Models.ChatStreamPhase
+Agent.Core.Models.ChatStreamPhase.ContentEnd = 8 -> Agent.Core.Models.ChatStreamPhase
+Agent.Core.Models.ChatStreamPhase.Delta = 0 -> Agent.Core.Models.ChatStreamPhase
+Agent.Core.Models.ChatStreamPhase.ReasoningBegin = 1 -> Agent.Core.Models.ChatStreamPhase
+Agent.Core.Models.ChatStreamPhase.ReasoningDelta = 2 -> Agent.Core.Models.ChatStreamPhase
+Agent.Core.Models.ChatStreamPhase.ReasoningEnd = 3 -> Agent.Core.Models.ChatStreamPhase
+Agent.Core.Models.ChatStreamPhase.TurnEnd = 9 -> Agent.Core.Models.ChatStreamPhase
+Agent.Core.Models.ChatViewMode
+Agent.Core.Models.ChatViewMode.Conversation = 0 -> Agent.Core.Models.ChatViewMode
+Agent.Core.Models.ChatViewMode.History = 1 -> Agent.Core.Models.ChatViewMode
+Agent.Core.Models.CheckpointPayload
+Agent.Core.Models.CheckpointPayload.CheckpointPayload() -> void
+Agent.Core.Models.CheckpointPayload.CommitHash.get -> string
+Agent.Core.Models.CheckpointPayload.CommitHash.set -> void
+Agent.Core.Models.CheckpointPayload.CreatedAtUtc.get -> System.DateTime
+Agent.Core.Models.CheckpointPayload.CreatedAtUtc.set -> void
+Agent.Core.Models.CheckpointPayload.Detail.get -> string
+Agent.Core.Models.CheckpointPayload.DisplayTitle.get -> string
+Agent.Core.Models.CheckpointPayload.Files.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Checkpoints.DiffFileModel>
+Agent.Core.Models.CheckpointPayload.Files.set -> void
+Agent.Core.Models.CheckpointPayload.HasChanges.get -> bool
+Agent.Core.Models.CheckpointPayload.HasChanges.set -> void
+Agent.Core.Models.CheckpointPayload.HasDiff.get -> bool
+Agent.Core.Models.CheckpointPayload.HasDiff.set -> void
+Agent.Core.Models.CheckpointPayload.Message.get -> string
+Agent.Core.Models.CheckpointPayload.Message.set -> void
+Agent.Core.Models.CheckpointPayload.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler
+Agent.Core.Models.CheckpointPayload.Sequence.get -> int
+Agent.Core.Models.CheckpointPayload.Sequence.set -> void
+Agent.Core.Models.CheckpointPayload.ShortHash.get -> string
+Agent.Core.Models.CheckpointPayload.TaskId.get -> string
+Agent.Core.Models.CheckpointPayload.TaskId.set -> void
+Agent.Core.Models.CheckpointPayload.WorkspaceDir.get -> string
+Agent.Core.Models.CheckpointPayload.WorkspaceDir.set -> void
+Agent.Core.Models.CoreTabs
+Agent.Core.Models.DebuggerExceptionSnapshot
+Agent.Core.Models.DebuggerExceptionSnapshot.BreakReason.get -> string
+Agent.Core.Models.DebuggerExceptionSnapshot.BreakReason.set -> void
+Agent.Core.Models.DebuggerExceptionSnapshot.DebuggerExceptionSnapshot() -> void
+Agent.Core.Models.DebuggerExceptionSnapshot.ExceptionDump.get -> string
+Agent.Core.Models.DebuggerExceptionSnapshot.ExceptionDump.set -> void
+Agent.Core.Models.DebuggerExceptionSnapshot.Location.get -> string
+Agent.Core.Models.DebuggerExceptionSnapshot.Location.set -> void
+Agent.Core.Models.DebuggerExceptionSnapshot.Message.get -> string
+Agent.Core.Models.DebuggerExceptionSnapshot.Message.set -> void
+Agent.Core.Models.DebuggerExceptionSnapshot.TypeName.get -> string
+Agent.Core.Models.DebuggerExceptionSnapshot.TypeName.set -> void
+Agent.Core.Models.MainTab
+Agent.Core.Models.MainTab.Chat = 0 -> Agent.Core.Models.MainTab
+Agent.Core.Models.MainTab.Controls = 5 -> Agent.Core.Models.MainTab
+Agent.Core.Models.MainTab.KnowledgeBase = 2 -> Agent.Core.Models.MainTab
+Agent.Core.Models.MainTab.Packages = 4 -> Agent.Core.Models.MainTab
+Agent.Core.Models.MainTab.Settings = 3 -> Agent.Core.Models.MainTab
+Agent.Core.Models.MainTab.Spec = 1 -> Agent.Core.Models.MainTab
+Agent.Core.Models.MemoryBankMode
+Agent.Core.Models.MemoryBankMode.Convention = 2 -> Agent.Core.Models.MemoryBankMode
+Agent.Core.Models.MemoryBankMode.Disabled = 0 -> Agent.Core.Models.MemoryBankMode
+Agent.Core.Models.MemoryBankMode.Tool = 1 -> Agent.Core.Models.MemoryBankMode
+Agent.Core.Models.NativeToolCall
+Agent.Core.Models.NativeToolCall.Arguments.get -> Newtonsoft.Json.Linq.JObject
+Agent.Core.Models.NativeToolCall.Arguments.set -> void
+Agent.Core.Models.NativeToolCall.Id.get -> string
+Agent.Core.Models.NativeToolCall.Id.set -> void
+Agent.Core.Models.NativeToolCall.Name.get -> string
+Agent.Core.Models.NativeToolCall.Name.set -> void
+Agent.Core.Models.NativeToolCall.NativeToolCall() -> void
+Agent.Core.Models.PendingDelivery
+Agent.Core.Models.PendingDelivery.Queue = 0 -> Agent.Core.Models.PendingDelivery
+Agent.Core.Models.PendingDelivery.Steer = 1 -> Agent.Core.Models.PendingDelivery
+Agent.Core.Models.PendingMessage
+Agent.Core.Models.PendingMessage.Attachments.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatAttachment>
+Agent.Core.Models.PendingMessage.Attachments.set -> void
+Agent.Core.Models.PendingMessage.AttachmentSummary.get -> string
+Agent.Core.Models.PendingMessage.CanSteer.get -> bool
+Agent.Core.Models.PendingMessage.Delivery.get -> Agent.Core.Models.PendingDelivery
+Agent.Core.Models.PendingMessage.Delivery.set -> void
+Agent.Core.Models.PendingMessage.DeliveryToolTip.get -> string
+Agent.Core.Models.PendingMessage.FirstLine.get -> string
+Agent.Core.Models.PendingMessage.HasAttachments.get -> bool
+Agent.Core.Models.PendingMessage.HasMoreLines.get -> bool
+Agent.Core.Models.PendingMessage.Id.get -> string
+Agent.Core.Models.PendingMessage.IsSteered.get -> bool
+Agent.Core.Models.PendingMessage.PendingMessage() -> void
+Agent.Core.Models.PendingMessage.Preview.get -> string
+Agent.Core.Models.PendingMessage.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler
+Agent.Core.Models.PendingMessage.Text.get -> string
+Agent.Core.Models.PendingMessage.Text.set -> void
+Agent.Core.Models.PromptAssembledEventArgs
+Agent.Core.Models.PromptAssembledEventArgs.EstimatedInputTokens.get -> int
+Agent.Core.Models.PromptAssembledEventArgs.EstimatedInputTokens.set -> void
+Agent.Core.Models.PromptAssembledEventArgs.Messages.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatMessageData>
+Agent.Core.Models.PromptAssembledEventArgs.Messages.set -> void
+Agent.Core.Models.PromptAssembledEventArgs.PromptAssembledEventArgs() -> void
+Agent.Core.Models.PromptAssembledEventArgs.SystemPrompt.get -> string
+Agent.Core.Models.PromptAssembledEventArgs.SystemPrompt.set -> void
+Agent.Core.Models.ProviderErrorKind
+Agent.Core.Models.ProviderErrorKind.Auth = 1 -> Agent.Core.Models.ProviderErrorKind
+Agent.Core.Models.ProviderErrorKind.ContentFilter = 4 -> Agent.Core.Models.ProviderErrorKind
+Agent.Core.Models.ProviderErrorKind.ContextWindowExceeded = 3 -> Agent.Core.Models.ProviderErrorKind
+Agent.Core.Models.ProviderErrorKind.None = 0 -> Agent.Core.Models.ProviderErrorKind
+Agent.Core.Models.ProviderErrorKind.Other = 6 -> Agent.Core.Models.ProviderErrorKind
+Agent.Core.Models.ProviderErrorKind.RateLimit = 2 -> Agent.Core.Models.ProviderErrorKind
+Agent.Core.Models.ProviderErrorKind.Transient = 5 -> Agent.Core.Models.ProviderErrorKind
+Agent.Core.Models.QuestionPayload
+Agent.Core.Models.QuestionPayload.Answer.get -> string
+Agent.Core.Models.QuestionPayload.Answer.set -> void
+Agent.Core.Models.QuestionPayload.IsAnswered.get -> bool
+Agent.Core.Models.QuestionPayload.IsFreeTextAnswer.get -> bool
+Agent.Core.Models.QuestionPayload.IsSkipped.get -> bool
+Agent.Core.Models.QuestionPayload.IsSkipped.set -> void
+Agent.Core.Models.QuestionPayload.Options.get -> System.Collections.Generic.IReadOnlyList<string>
+Agent.Core.Models.QuestionPayload.Options.set -> void
+Agent.Core.Models.QuestionPayload.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler
+Agent.Core.Models.QuestionPayload.Question.get -> string
+Agent.Core.Models.QuestionPayload.Question.set -> void
+Agent.Core.Models.QuestionPayload.QuestionPayload() -> void
+Agent.Core.Models.RetryAttemptEventArgs
+Agent.Core.Models.RetryAttemptEventArgs.Attempt.get -> int
+Agent.Core.Models.RetryAttemptEventArgs.Attempt.set -> void
+Agent.Core.Models.RetryAttemptEventArgs.Body.get -> string
+Agent.Core.Models.RetryAttemptEventArgs.Body.set -> void
+Agent.Core.Models.RetryAttemptEventArgs.Elapsed.get -> System.TimeSpan
+Agent.Core.Models.RetryAttemptEventArgs.Elapsed.set -> void
+Agent.Core.Models.RetryAttemptEventArgs.ReasonPhrase.get -> string
+Agent.Core.Models.RetryAttemptEventArgs.ReasonPhrase.set -> void
+Agent.Core.Models.RetryAttemptEventArgs.Remaining.get -> System.TimeSpan
+Agent.Core.Models.RetryAttemptEventArgs.Remaining.set -> void
+Agent.Core.Models.RetryAttemptEventArgs.RetryAttemptEventArgs() -> void
+Agent.Core.Models.RetryAttemptEventArgs.StatusCode.get -> int?
+Agent.Core.Models.RetryAttemptEventArgs.StatusCode.set -> void
+Agent.Core.Models.RetryAttemptEventArgs.WaitBeforeRetry.get -> System.TimeSpan
+Agent.Core.Models.RetryAttemptEventArgs.WaitBeforeRetry.set -> void
+Agent.Core.Models.RetryAttemptEventArgs.WillRetry.get -> bool
+Agent.Core.Models.RetryAttemptEventArgs.WillRetry.set -> void
+Agent.Core.Models.SubagentPayload
+Agent.Core.Models.SubagentPayload.Item.get -> Agent.Core.Models.SubagentStatusItem
+Agent.Core.Models.SubagentPayload.Item.set -> void
+Agent.Core.Models.SubagentPayload.SubagentPayload() -> void
+Agent.Core.Models.SubagentStatusItem
+Agent.Core.Models.SubagentStatusItem.Error.get -> string
+Agent.Core.Models.SubagentStatusItem.Error.set -> void
+Agent.Core.Models.SubagentStatusItem.HasError.get -> bool
+Agent.Core.Models.SubagentStatusItem.HasOutput.get -> bool
+Agent.Core.Models.SubagentStatusItem.LatestToolCall.get -> string
+Agent.Core.Models.SubagentStatusItem.LatestToolCall.set -> void
+Agent.Core.Models.SubagentStatusItem.Prompt.get -> string
+Agent.Core.Models.SubagentStatusItem.Prompt.set -> void
+Agent.Core.Models.SubagentStatusItem.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler
+Agent.Core.Models.SubagentStatusItem.Result.get -> string
+Agent.Core.Models.SubagentStatusItem.Result.set -> void
+Agent.Core.Models.SubagentStatusItem.ResultBlocks.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Services.MessageBlock>
+Agent.Core.Models.SubagentStatusItem.Status.get -> string
+Agent.Core.Models.SubagentStatusItem.Status.set -> void
+Agent.Core.Models.SubagentStatusItem.StatusText.get -> string
+Agent.Core.Models.SubagentStatusItem.SubagentStatusItem() -> void
+Agent.Core.Models.SubagentStatusItem.ToolCalls.get -> int
+Agent.Core.Models.SubagentStatusItem.ToolCalls.set -> void
+Agent.Core.Models.TabDefinition
+Agent.Core.Models.TabDefinition.FilledIconKey.get -> string
+Agent.Core.Models.TabDefinition.Header.get -> string
+Agent.Core.Models.TabDefinition.Key.get -> string
+Agent.Core.Models.TabDefinition.OutlineIconKey.get -> string
+Agent.Core.Models.TabDefinition.TabDefinition(string key, string header, string toolTip = null, string outlineIconKey = null, string filledIconKey = null) -> void
+Agent.Core.Models.TabDefinition.ToolTip.get -> string
+Agent.Core.Models.TabDefinitionCollection
+Agent.Core.Models.TabDefinitionCollection.Add(Agent.Core.Models.TabDefinition definition) -> void
+Agent.Core.Models.TabDefinitionCollection.ContainsKey(string key) -> bool
+Agent.Core.Models.TabDefinitionCollection.Count.get -> int
+Agent.Core.Models.TabDefinitionCollection.GetEnumerator() -> System.Collections.Generic.IEnumerator<Agent.Core.Models.TabDefinition>
+Agent.Core.Models.TabDefinitionCollection.IndexOf(string key) -> int
+Agent.Core.Models.TabDefinitionCollection.TabDefinitionCollection() -> void
+Agent.Core.Models.TabDefinitionCollection.this[int index].get -> Agent.Core.Models.TabDefinition
+Agent.Core.Models.TabDefinitionCollection.TryGet(string key, out Agent.Core.Models.TabDefinition definition) -> bool
+Agent.Core.Models.TextPayload
+Agent.Core.Models.TextPayload.Text.get -> string
+Agent.Core.Models.TextPayload.Text.set -> void
+Agent.Core.Models.TextPayload.TextPayload() -> void
+Agent.Core.Models.TextPayload.TextPayload(string text) -> void
+Agent.Core.Models.TokenUsage
+Agent.Core.Models.TokenUsage.CacheHitTokens.get -> int
+Agent.Core.Models.TokenUsage.CacheHitTokens.set -> void
+Agent.Core.Models.TokenUsage.CacheMissTokens.get -> int
+Agent.Core.Models.TokenUsage.CacheMissTokens.set -> void
+Agent.Core.Models.TokenUsage.CompletionTokens.get -> int
+Agent.Core.Models.TokenUsage.CompletionTokens.set -> void
+Agent.Core.Models.TokenUsage.EstimatedCostUsd.get -> double
+Agent.Core.Models.TokenUsage.EstimatedCostUsd.set -> void
+Agent.Core.Models.TokenUsage.PromptTokens.get -> int
+Agent.Core.Models.TokenUsage.PromptTokens.set -> void
+Agent.Core.Models.TokenUsage.TokenUsage() -> void
+Agent.Core.Models.TokenUsage.TotalTokens.get -> int
+Agent.Core.Models.TokenUsage.TotalTokens.set -> void
+Agent.Core.Models.ToolCallingMode
+Agent.Core.Models.ToolCallingMode.JsonChat = 0 -> Agent.Core.Models.ToolCallingMode
+Agent.Core.Models.ToolCallingMode.Native = 1 -> Agent.Core.Models.ToolCallingMode
+Agent.Core.Models.ToolCallPayload
+Agent.Core.Models.ToolCallPayload.Blocked.get -> bool
+Agent.Core.Models.ToolCallPayload.Blocked.set -> void
+Agent.Core.Models.ToolCallPayload.Result.get -> string
+Agent.Core.Models.ToolCallPayload.Result.set -> void
+Agent.Core.Models.ToolCallPayload.ToolCallPayload() -> void
+Agent.Core.Models.ToolCallPayload.ToolName.get -> string
+Agent.Core.Models.ToolCallPayload.ToolName.set -> void
+Agent.Core.Models.ToolDefinition
+Agent.Core.Models.ToolDefinition.Description.get -> string
+Agent.Core.Models.ToolDefinition.Description.set -> void
+Agent.Core.Models.ToolDefinition.Name.get -> string
+Agent.Core.Models.ToolDefinition.Name.set -> void
+Agent.Core.Models.ToolDefinition.Parameters.get -> Newtonsoft.Json.Linq.JObject
+Agent.Core.Models.ToolDefinition.Parameters.set -> void
+Agent.Core.Models.ToolDefinition.ToolDefinition() -> void
+Agent.Core.Models.UiStateData
+Agent.Core.Models.UiStateData.ActiveTab.get -> Agent.Core.Models.MainTab
+Agent.Core.Models.UiStateData.ActiveTab.set -> void
+Agent.Core.Models.UiStateData.AgentMode.get -> Agent.Core.Models.AgentMode
+Agent.Core.Models.UiStateData.AgentMode.set -> void
+Agent.Core.Models.UiStateData.ChatViewMode.get -> Agent.Core.Models.ChatViewMode
+Agent.Core.Models.UiStateData.ChatViewMode.set -> void
+Agent.Core.Models.UiStateData.LastConversationId.get -> string
+Agent.Core.Models.UiStateData.LastConversationId.set -> void
+Agent.Core.Models.UiStateData.UiStateData() -> void
+Agent.Core.Providers.AiModelInfo
+Agent.Core.Providers.AiModelInfo.AiModelInfo() -> void
+Agent.Core.Providers.AiModelInfo.Capabilities.get -> Agent.Core.Providers.AiProviderCapabilities
+Agent.Core.Providers.AiModelInfo.Capabilities.set -> void
+Agent.Core.Providers.AiModelInfo.ContextWindowSize.get -> int
+Agent.Core.Providers.AiModelInfo.ContextWindowSize.set -> void
+Agent.Core.Providers.AiModelInfo.Id.get -> string
+Agent.Core.Providers.AiModelInfo.Id.set -> void
+Agent.Core.Providers.AiModelInfo.InputPricePerMillion.get -> double
+Agent.Core.Providers.AiModelInfo.InputPricePerMillion.set -> void
+Agent.Core.Providers.AiModelInfo.MaxOutputTokens.get -> int
+Agent.Core.Providers.AiModelInfo.MaxOutputTokens.set -> void
+Agent.Core.Providers.AiModelInfo.Name.get -> string
+Agent.Core.Providers.AiModelInfo.Name.set -> void
+Agent.Core.Providers.AiModelInfo.OutputPricePerMillion.get -> double
+Agent.Core.Providers.AiModelInfo.OutputPricePerMillion.set -> void
+Agent.Core.Providers.AiProviderCapabilities
+Agent.Core.Providers.AiProviderCapabilities.None = 0 -> Agent.Core.Providers.AiProviderCapabilities
+Agent.Core.Providers.AiProviderCapabilities.PromptCache = 2 -> Agent.Core.Providers.AiProviderCapabilities
+Agent.Core.Providers.AiProviderCapabilities.Reasoning = 1 -> Agent.Core.Providers.AiProviderCapabilities
+Agent.Core.Providers.AiProviderCapabilities.Streaming = 4 -> Agent.Core.Providers.AiProviderCapabilities
+Agent.Core.Providers.AiProviderCapabilities.Tools = 8 -> Agent.Core.Providers.AiProviderCapabilities
+Agent.Core.Providers.AiProviderCapabilities.Vision = 16 -> Agent.Core.Providers.AiProviderCapabilities
+Agent.Core.Providers.AiProviderCatalog
+Agent.Core.Providers.AiProviderId
+Agent.Core.Providers.AiProviderProtocol
+Agent.Core.Providers.AiProviderProtocol.Anthropic = 1 -> Agent.Core.Providers.AiProviderProtocol
+Agent.Core.Providers.AiProviderProtocol.OpenAiCompatible = 0 -> Agent.Core.Providers.AiProviderProtocol
+Agent.Core.Providers.AiProviderSettingFlags
+Agent.Core.Providers.AiProviderSettingFlags.ApiKey = 1 -> Agent.Core.Providers.AiProviderSettingFlags
+Agent.Core.Providers.AiProviderSettingFlags.AzureApiVersion = 2 -> Agent.Core.Providers.AiProviderSettingFlags
+Agent.Core.Providers.AiProviderSettingFlags.AzureDeploymentName = 4 -> Agent.Core.Providers.AiProviderSettingFlags
+Agent.Core.Providers.AiProviderSettingFlags.None = 0 -> Agent.Core.Providers.AiProviderSettingFlags
+Agent.Core.Providers.AiProviderSpec
+Agent.Core.Providers.AiProviderSpec.AiProviderSpec() -> void
+Agent.Core.Providers.AiProviderSpec.Capabilities.get -> Agent.Core.Providers.AiProviderCapabilities
+Agent.Core.Providers.AiProviderSpec.Capabilities.set -> void
+Agent.Core.Providers.AiProviderSpec.ContextWindowSize.get -> int
+Agent.Core.Providers.AiProviderSpec.ContextWindowSize.set -> void
+Agent.Core.Providers.AiProviderSpec.DefaultAzureApiVersion.get -> string
+Agent.Core.Providers.AiProviderSpec.DefaultAzureApiVersion.set -> void
+Agent.Core.Providers.AiProviderSpec.DefaultBaseUrl.get -> string
+Agent.Core.Providers.AiProviderSpec.DefaultBaseUrl.set -> void
+Agent.Core.Providers.AiProviderSpec.DefaultModel.get -> string
+Agent.Core.Providers.AiProviderSpec.DefaultModel.set -> void
+Agent.Core.Providers.AiProviderSpec.DisplayName.get -> string
+Agent.Core.Providers.AiProviderSpec.DisplayName.set -> void
+Agent.Core.Providers.AiProviderSpec.DocsUrl.get -> string
+Agent.Core.Providers.AiProviderSpec.DocsUrl.set -> void
+Agent.Core.Providers.AiProviderSpec.HasSetting(Agent.Core.Providers.AiProviderSettingFlags flag) -> bool
+Agent.Core.Providers.AiProviderSpec.Id.get -> string
+Agent.Core.Providers.AiProviderSpec.Id.set -> void
+Agent.Core.Providers.AiProviderSpec.Models.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Providers.AiModelInfo>
+Agent.Core.Providers.AiProviderSpec.Models.set -> void
+Agent.Core.Providers.AiProviderSpec.Protocol.get -> Agent.Core.Providers.AiProviderProtocol
+Agent.Core.Providers.AiProviderSpec.Protocol.set -> void
+Agent.Core.Providers.AiProviderSpec.RequiresApiKey.get -> bool
+Agent.Core.Providers.AiProviderSpec.RequiresApiKey.set -> void
+Agent.Core.Providers.AiProviderSpec.Settings.get -> Agent.Core.Providers.AiProviderSettingFlags
+Agent.Core.Providers.AiProviderSpec.Settings.set -> void
+Agent.Core.Providers.IAiModelSource
+Agent.Core.Providers.IAiModelSource.GetModelsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Agent.Core.Providers.AiModelInfo>>
+Agent.Core.Providers.IAiModelSource.ProviderId.get -> string
+Agent.Core.Providers.OllamaModelSource
+Agent.Core.Providers.OllamaModelSource.GetModelsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Agent.Core.Providers.AiModelInfo>>
+Agent.Core.Providers.OllamaModelSource.OllamaModelSource(string baseUrl, System.Net.Http.HttpClient http = null) -> void
+Agent.Core.Providers.OllamaModelSource.ProviderId.get -> string
+Agent.Core.Services.AccentBackground
+Agent.Core.Services.AccentBackground.A.get -> byte
+Agent.Core.Services.AccentBackground.AccentBackground() -> void
+Agent.Core.Services.AccentBackground.AccentBackground(byte a, byte r, byte g, byte b) -> void
+Agent.Core.Services.AccentBackground.B.get -> byte
+Agent.Core.Services.AccentBackground.G.get -> byte
+Agent.Core.Services.AccentBackground.R.get -> byte
+Agent.Core.Services.AccentBackgroundCalculator
+Agent.Core.Services.AgentModeNames
+Agent.Core.Services.AiProviderFactory
+Agent.Core.Services.AppDataPaths
+Agent.Core.Services.BuildTestOutputFilter
+Agent.Core.Services.ChatLogPaths
+Agent.Core.Services.ChatMarkdown
+Agent.Core.Services.ChatMessageCopyFormatter
+Agent.Core.Services.ChatMessageMapper
+Agent.Core.Services.ChatStreamAssembler
+Agent.Core.Services.ChatStreamAssembler.ChatStreamAssembler() -> void
+Agent.Core.Services.ChatStreamAssembler.OnDelta(Agent.Core.Models.ChatStreamDelta delta) -> void
+Agent.Core.Services.ChatStreamAssembler.SegmentChanged -> System.EventHandler<Agent.Core.Services.ChatStreamSegmentEventArgs>
+Agent.Core.Services.ChatStreamSegmentEventArgs
+Agent.Core.Services.ChatStreamSegmentEventArgs.ChatStreamSegmentEventArgs() -> void
+Agent.Core.Services.ChatStreamSegmentEventArgs.Event.get -> Agent.Core.Services.ChatStreamSegmentEventKind
+Agent.Core.Services.ChatStreamSegmentEventArgs.Event.set -> void
+Agent.Core.Services.ChatStreamSegmentEventArgs.Kind.get -> Agent.Core.Services.ChatStreamSegmentKind
+Agent.Core.Services.ChatStreamSegmentEventArgs.Kind.set -> void
+Agent.Core.Services.ChatStreamSegmentEventArgs.SegmentId.get -> string
+Agent.Core.Services.ChatStreamSegmentEventArgs.SegmentId.set -> void
+Agent.Core.Services.ChatStreamSegmentEventArgs.Text.get -> string
+Agent.Core.Services.ChatStreamSegmentEventArgs.Text.set -> void
+Agent.Core.Services.ChatStreamSegmentEventKind
+Agent.Core.Services.ChatStreamSegmentEventKind.Closed = 2 -> Agent.Core.Services.ChatStreamSegmentEventKind
+Agent.Core.Services.ChatStreamSegmentEventKind.Opened = 0 -> Agent.Core.Services.ChatStreamSegmentEventKind
+Agent.Core.Services.ChatStreamSegmentEventKind.Text = 1 -> Agent.Core.Services.ChatStreamSegmentEventKind
+Agent.Core.Services.ChatStreamSegmentKind
+Agent.Core.Services.ChatStreamSegmentKind.Content = 1 -> Agent.Core.Services.ChatStreamSegmentKind
+Agent.Core.Services.ChatStreamSegmentKind.Reasoning = 0 -> Agent.Core.Services.ChatStreamSegmentKind
+Agent.Core.Services.ChatStreamSegmentSink
+Agent.Core.Services.ChatStreamSegmentSink.ChatStreamSegmentSink(System.Action<Agent.Core.Services.ChatStreamSegmentEventArgs> handler, System.TimeSpan interval) -> void
+Agent.Core.Services.ChatStreamSegmentSink.Dispose() -> void
+Agent.Core.Services.ChatStreamSegmentSink.Flush() -> void
+Agent.Core.Services.ChatStreamSegmentSink.Push(Agent.Core.Services.ChatStreamSegmentEventArgs e) -> void
+Agent.Core.Services.ChatTranscriptLogger
+Agent.Core.Services.ChatTranscriptLogger.Attach(Agent.Core.Contracts.IAiProvider provider) -> void
+Agent.Core.Services.ChatTranscriptLogger.ChatTranscriptLogger(string directory, Agent.Core.Contracts.IAgentLogger logger = null, System.Func<System.DateTime> utcNow = null, string fileName = null) -> void
+Agent.Core.Services.ChatTranscriptLogger.ConversationId.get -> string
+Agent.Core.Services.ChatTranscriptLogger.ConversationId.set -> void
+Agent.Core.Services.ChatTranscriptLogger.Detach(Agent.Core.Contracts.IAiProvider provider) -> void
+Agent.Core.Services.ChatTranscriptLogger.Directory.get -> string
+Agent.Core.Services.ChatTranscriptLogger.Directory.set -> void
+Agent.Core.Services.ChatTranscriptLogger.FilePath.get -> string
+Agent.Core.Services.CodeMessageBlock
+Agent.Core.Services.CodeMessageBlock.Code.get -> string
+Agent.Core.Services.CodeMessageBlock.CodeMessageBlock(string language, string code, bool highlight) -> void
+Agent.Core.Services.CodeMessageBlock.IsMermaid.get -> bool
+Agent.Core.Services.CodeMessageBlock.Language.get -> string
+Agent.Core.Services.CodeMessageBlock.Tokens.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Services.CodeToken>
+Agent.Core.Services.CodeToken
+Agent.Core.Services.CodeToken.CodeToken(Agent.Core.Services.CodeTokenKind kind, string text) -> void
+Agent.Core.Services.CodeToken.Kind.get -> Agent.Core.Services.CodeTokenKind
+Agent.Core.Services.CodeToken.Text.get -> string
+Agent.Core.Services.CodeTokenKind
+Agent.Core.Services.CodeTokenKind.Comment = 3 -> Agent.Core.Services.CodeTokenKind
+Agent.Core.Services.CodeTokenKind.Keyword = 1 -> Agent.Core.Services.CodeTokenKind
+Agent.Core.Services.CodeTokenKind.Number = 4 -> Agent.Core.Services.CodeTokenKind
+Agent.Core.Services.CodeTokenKind.Plain = 0 -> Agent.Core.Services.CodeTokenKind
+Agent.Core.Services.CodeTokenKind.String = 2 -> Agent.Core.Services.CodeTokenKind
+Agent.Core.Services.CommitChangePlan
+Agent.Core.Services.CommitChangePlan.CommitChangePlan() -> void
+Agent.Core.Services.CommitChangePlan.OtherFiles.get -> System.Collections.Generic.List<string>
+Agent.Core.Services.CommitChangePlan.Projects.get -> System.Collections.Generic.List<Agent.Core.Services.CommitGroup>
+Agent.Core.Services.CommitChangePlan.Robots.get -> System.Collections.Generic.List<Agent.Core.Services.CommitGroup>
+Agent.Core.Services.CommitGroup
+Agent.Core.Services.CommitGroup.CommitGroup() -> void
+Agent.Core.Services.CommitGroup.Files.get -> System.Collections.Generic.List<string>
+Agent.Core.Services.CommitGroup.Name.get -> string
+Agent.Core.Services.CommitGroup.Name.set -> void
+Agent.Core.Services.CommitGroup.RelativePath.get -> string
+Agent.Core.Services.CommitGroup.RelativePath.set -> void
+Agent.Core.Services.CommitMessageBuilder
+Agent.Core.Services.CompilationErrorContextBuilder
+Agent.Core.Services.CSharpHighlighter
+Agent.Core.Services.DiffLine
+Agent.Core.Services.DiffLine.DiffLine() -> void
+Agent.Core.Services.DiffLine.Kind.get -> Agent.Core.Services.DiffLineKind
+Agent.Core.Services.DiffLine.Kind.set -> void
+Agent.Core.Services.DiffLine.NewNumber.get -> int
+Agent.Core.Services.DiffLine.NewNumber.set -> void
+Agent.Core.Services.DiffLine.OldNumber.get -> int
+Agent.Core.Services.DiffLine.OldNumber.set -> void
+Agent.Core.Services.DiffLine.Text.get -> string
+Agent.Core.Services.DiffLine.Text.set -> void
+Agent.Core.Services.DiffLineKind
+Agent.Core.Services.DiffLineKind.Add = 1 -> Agent.Core.Services.DiffLineKind
+Agent.Core.Services.DiffLineKind.Equal = 0 -> Agent.Core.Services.DiffLineKind
+Agent.Core.Services.DiffLineKind.Remove = 2 -> Agent.Core.Services.DiffLineKind
+Agent.Core.Services.ExceptionContextBuilder
+Agent.Core.Services.ExceptionFormatter
+Agent.Core.Services.FileLockDetector
+Agent.Core.Services.GitEnvironmentSanitizer
+Agent.Core.Services.GitOutputParser
+Agent.Core.Services.HelpDocumentation
+Agent.Core.Services.ImageDimensions
+Agent.Core.Services.LineEndings
+Agent.Core.Services.MarkdownCodeBlockText
+Agent.Core.Services.MarkdownToDocxConverter
+Agent.Core.Services.MarkdownToDocxConverter.Convert(string markdown, string baseDirectory, string outputDocxPath) -> Agent.Core.Services.MarkdownToDocxResult
+Agent.Core.Services.MarkdownToDocxConverter.Convert(string markdownPath, string outputDocxPath) -> Agent.Core.Services.MarkdownToDocxResult
+Agent.Core.Services.MarkdownToDocxConverter.MarkdownToDocxConverter() -> void
+Agent.Core.Services.MarkdownToDocxResult
+Agent.Core.Services.MarkdownToDocxResult.Images.get -> int
+Agent.Core.Services.MarkdownToDocxResult.Images.set -> void
+Agent.Core.Services.MarkdownToDocxResult.MarkdownToDocxResult() -> void
+Agent.Core.Services.MarkdownToDocxResult.Paragraphs.get -> int
+Agent.Core.Services.MarkdownToDocxResult.Paragraphs.set -> void
+Agent.Core.Services.MarkdownToDocxResult.Tables.get -> int
+Agent.Core.Services.MarkdownToDocxResult.Tables.set -> void
+Agent.Core.Services.MemoryBankFiles
+Agent.Core.Services.MemoryBankService
+Agent.Core.Services.MermaidHtmlBuilder
+Agent.Core.Services.MessageBlock
+Agent.Core.Services.MessageBlock.MessageBlock() -> void
+Agent.Core.Services.NoOpLogger
+Agent.Core.Services.NoOpLogger.Error(string message) -> void
+Agent.Core.Services.NoOpLogger.Error(System.Exception exception, string message = null) -> void
+Agent.Core.Services.NoOpLogger.Info(string message) -> void
+Agent.Core.Services.NoOpLogger.Warn(string message) -> void
+Agent.Core.Services.NullHostActions
+Agent.Core.Services.NullHostActions.NullHostActions() -> void
+Agent.Core.Services.OpenAiWhisperSttService
+Agent.Core.Services.OpenAiWhisperSttService.OpenAiWhisperSttService(string baseUrl, string apiKey, string model) -> void
+Agent.Core.Services.OpenAiWhisperSttService.OpenAiWhisperSttService(string baseUrl, string apiKey, string model, System.Action<string> log) -> void
+Agent.Core.Services.OpenAiWhisperSttService.OpenAiWhisperSttService(string baseUrl, string apiKey, string model, System.Net.Http.HttpClient http) -> void
+Agent.Core.Services.OpenAiWhisperSttService.OpenAiWhisperSttService(string baseUrl, string apiKey, string model, System.Net.Http.HttpClient http, System.Action<string> log) -> void
+Agent.Core.Services.OpenAiWhisperSttService.TranscribeAsync(byte[] pcmAudio, string language, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string>
+Agent.Core.Services.PromptDefaults
+Agent.Core.Services.PromptLibrary
+Agent.Core.Services.PromptLibrary.Categories
+Agent.Core.Services.PromptPaths
+Agent.Core.Services.PromptSet
+Agent.Core.Services.PromptSet.AgentActSystemPromptNative.get -> string
+Agent.Core.Services.PromptSet.AgentActSystemPromptNative.set -> void
+Agent.Core.Services.PromptSet.AgentCompactSystemPrompt.get -> string
+Agent.Core.Services.PromptSet.AgentCompactSystemPrompt.set -> void
+Agent.Core.Services.PromptSet.AgentJsonBaseSystemPrompt.get -> string
+Agent.Core.Services.PromptSet.AgentJsonBaseSystemPrompt.set -> void
+Agent.Core.Services.PromptSet.AgentPlanSystemPromptNative.get -> string
+Agent.Core.Services.PromptSet.AgentPlanSystemPromptNative.set -> void
+Agent.Core.Services.PromptSet.ChatSystemPrompt.get -> string
+Agent.Core.Services.PromptSet.ChatSystemPrompt.set -> void
+Agent.Core.Services.PromptSet.PromptSet() -> void
+Agent.Core.Services.PromptSet.SystemPrompt.get -> string
+Agent.Core.Services.PromptSet.SystemPrompt.set -> void
+Agent.Core.Services.ProviderTranscriptCodec
+Agent.Core.Services.ReadPathPolicy
+Agent.Core.Services.ReasoningEffortMap
+Agent.Core.Services.RepositoryRootResolver
+Agent.Core.Services.SettingsData
+Agent.Core.Services.SettingsData.AdditionalReadPaths.get -> System.Collections.Generic.List<string>
+Agent.Core.Services.SettingsData.AdditionalReadPaths.set -> void
+Agent.Core.Services.SettingsData.AddressByName.get -> bool
+Agent.Core.Services.SettingsData.AddressByName.set -> void
+Agent.Core.Services.SettingsData.AllowEditFiles.get -> bool
+Agent.Core.Services.SettingsData.AllowEditFiles.set -> void
+Agent.Core.Services.SettingsData.AllowExecuteCommand.get -> bool
+Agent.Core.Services.SettingsData.AllowExecuteCommand.set -> void
+Agent.Core.Services.SettingsData.AllowMcp.get -> bool
+Agent.Core.Services.SettingsData.AllowMcp.set -> void
+Agent.Core.Services.SettingsData.AllowReadFiles.get -> bool
+Agent.Core.Services.SettingsData.AllowReadFiles.set -> void
+Agent.Core.Services.SettingsData.AllowSubagents.get -> bool
+Agent.Core.Services.SettingsData.AllowSubagents.set -> void
+Agent.Core.Services.SettingsData.AllowWebFetch.get -> bool
+Agent.Core.Services.SettingsData.AllowWebFetch.set -> void
+Agent.Core.Services.SettingsData.ApiKey.get -> string
+Agent.Core.Services.SettingsData.ApiKey.set -> void
+Agent.Core.Services.SettingsData.AskBeforeEachTool.get -> bool
+Agent.Core.Services.SettingsData.AskBeforeEachTool.set -> void
+Agent.Core.Services.SettingsData.AutoCaptureRuntimeExceptions.get -> bool
+Agent.Core.Services.SettingsData.AutoCaptureRuntimeExceptions.set -> void
+Agent.Core.Services.SettingsData.AutoCompact.get -> bool
+Agent.Core.Services.SettingsData.AutoCompact.set -> void
+Agent.Core.Services.SettingsData.AzureApiVersion.get -> string
+Agent.Core.Services.SettingsData.AzureApiVersion.set -> void
+Agent.Core.Services.SettingsData.AzureDeploymentName.get -> string
+Agent.Core.Services.SettingsData.AzureDeploymentName.set -> void
+Agent.Core.Services.SettingsData.BaseTheme.get -> string
+Agent.Core.Services.SettingsData.BaseTheme.set -> void
+Agent.Core.Services.SettingsData.BaseUrl.get -> string
+Agent.Core.Services.SettingsData.BaseUrl.set -> void
+Agent.Core.Services.SettingsData.CacheHitPricePerMillion.get -> double
+Agent.Core.Services.SettingsData.CacheHitPricePerMillion.set -> void
+Agent.Core.Services.SettingsData.CacheLossDropRatioPercent.get -> double
+Agent.Core.Services.SettingsData.CacheLossDropRatioPercent.set -> void
+Agent.Core.Services.SettingsData.ChatLogDirectory.get -> string
+Agent.Core.Services.SettingsData.ChatLogDirectory.set -> void
+Agent.Core.Services.SettingsData.ChatLogFilePath.get -> string
+Agent.Core.Services.SettingsData.ChatLogFilePath.set -> void
+Agent.Core.Services.SettingsData.CheckpointsEnabled.get -> bool
+Agent.Core.Services.SettingsData.CheckpointsEnabled.set -> void
+Agent.Core.Services.SettingsData.CompactThreshold.get -> double
+Agent.Core.Services.SettingsData.CompactThreshold.set -> void
+Agent.Core.Services.SettingsData.CompletionSound.get -> string
+Agent.Core.Services.SettingsData.CompletionSound.set -> void
+Agent.Core.Services.SettingsData.ContextWindowSize.get -> int
+Agent.Core.Services.SettingsData.ContextWindowSize.set -> void
+Agent.Core.Services.SettingsData.DenySensitiveFiles.get -> bool
+Agent.Core.Services.SettingsData.DenySensitiveFiles.set -> void
+Agent.Core.Services.SettingsData.DenyServiceDirectories.get -> bool
+Agent.Core.Services.SettingsData.DenyServiceDirectories.set -> void
+Agent.Core.Services.SettingsData.DisabledAgentTools.get -> System.Collections.Generic.List<string>
+Agent.Core.Services.SettingsData.DisabledAgentTools.set -> void
+Agent.Core.Services.SettingsData.FilterBuildTestOutput.get -> bool
+Agent.Core.Services.SettingsData.FilterBuildTestOutput.set -> void
+Agent.Core.Services.SettingsData.InputPricePerMillion.get -> double
+Agent.Core.Services.SettingsData.InputPricePerMillion.set -> void
+Agent.Core.Services.SettingsData.KeepRecentMessages.get -> int
+Agent.Core.Services.SettingsData.KeepRecentMessages.set -> void
+Agent.Core.Services.SettingsData.LogFilePath.get -> string
+Agent.Core.Services.SettingsData.LogFilePath.set -> void
+Agent.Core.Services.SettingsData.MaxIterations.get -> int
+Agent.Core.Services.SettingsData.MaxIterations.set -> void
+Agent.Core.Services.SettingsData.MaxStagnantRepeats.get -> int
+Agent.Core.Services.SettingsData.MaxStagnantRepeats.set -> void
+Agent.Core.Services.SettingsData.McpServersJson.get -> string
+Agent.Core.Services.SettingsData.McpServersJson.set -> void
+Agent.Core.Services.SettingsData.MemoryBankMode.get -> string
+Agent.Core.Services.SettingsData.MemoryBankMode.set -> void
+Agent.Core.Services.SettingsData.MicrophoneDeviceNumber.get -> int
+Agent.Core.Services.SettingsData.MicrophoneDeviceNumber.set -> void
+Agent.Core.Services.SettingsData.Model.get -> string
+Agent.Core.Services.SettingsData.Model.set -> void
+Agent.Core.Services.SettingsData.NoRetryOn4xx.get -> bool
+Agent.Core.Services.SettingsData.NoRetryOn4xx.set -> void
+Agent.Core.Services.SettingsData.OutputPricePerMillion.get -> double
+Agent.Core.Services.SettingsData.OutputPricePerMillion.set -> void
+Agent.Core.Services.SettingsData.PlayCompletionSound.get -> bool
+Agent.Core.Services.SettingsData.PlayCompletionSound.set -> void
+Agent.Core.Services.SettingsData.PrimaryHex.get -> string
+Agent.Core.Services.SettingsData.PrimaryHex.set -> void
+Agent.Core.Services.SettingsData.ProviderId.get -> string
+Agent.Core.Services.SettingsData.ProviderId.set -> void
+Agent.Core.Services.SettingsData.ProxyEnabled.get -> bool
+Agent.Core.Services.SettingsData.ProxyEnabled.set -> void
+Agent.Core.Services.SettingsData.ProxyHost.get -> string
+Agent.Core.Services.SettingsData.ProxyHost.set -> void
+Agent.Core.Services.SettingsData.ProxyPassword.get -> string
+Agent.Core.Services.SettingsData.ProxyPassword.set -> void
+Agent.Core.Services.SettingsData.ProxyPort.get -> int
+Agent.Core.Services.SettingsData.ProxyPort.set -> void
+Agent.Core.Services.SettingsData.ProxyUsername.get -> string
+Agent.Core.Services.SettingsData.ProxyUsername.set -> void
+Agent.Core.Services.SettingsData.ReasoningEffort.get -> string
+Agent.Core.Services.SettingsData.ReasoningEffort.set -> void
+Agent.Core.Services.SettingsData.ReserveFraction.get -> double
+Agent.Core.Services.SettingsData.ReserveFraction.set -> void
+Agent.Core.Services.SettingsData.RetryBaseDelaySeconds.get -> int
+Agent.Core.Services.SettingsData.RetryBaseDelaySeconds.set -> void
+Agent.Core.Services.SettingsData.RetryMaxDelaySeconds.get -> int
+Agent.Core.Services.SettingsData.RetryMaxDelaySeconds.set -> void
+Agent.Core.Services.SettingsData.RetryTimeoutMinutes.get -> int
+Agent.Core.Services.SettingsData.RetryTimeoutMinutes.set -> void
+Agent.Core.Services.SettingsData.RoslynSemanticsEnabled.get -> bool
+Agent.Core.Services.SettingsData.RoslynSemanticsEnabled.set -> void
+Agent.Core.Services.SettingsData.SecondaryHex.get -> string
+Agent.Core.Services.SettingsData.SecondaryHex.set -> void
+Agent.Core.Services.SettingsData.SettingsData() -> void
+Agent.Core.Services.SettingsData.ShowControls.get -> bool
+Agent.Core.Services.SettingsData.ShowControls.set -> void
+Agent.Core.Services.SettingsData.SkillsPath.get -> string
+Agent.Core.Services.SettingsData.SkillsPath.set -> void
+Agent.Core.Services.SettingsData.SpeechAutoSend.get -> bool
+Agent.Core.Services.SettingsData.SpeechAutoSend.set -> void
+Agent.Core.Services.SettingsData.SpeechToTextLanguage.get -> string
+Agent.Core.Services.SettingsData.SpeechToTextLanguage.set -> void
+Agent.Core.Services.SettingsData.SpeechToTextModel.get -> string
+Agent.Core.Services.SettingsData.SpeechToTextModel.set -> void
+Agent.Core.Services.SettingsData.SpeechToTextProvider.get -> string
+Agent.Core.Services.SettingsData.SpeechToTextProvider.set -> void
+Agent.Core.Services.SettingsData.StagnantLoopNudge.get -> bool
+Agent.Core.Services.SettingsData.StagnantLoopNudge.set -> void
+Agent.Core.Services.SettingsData.SubagentMaxDepth.get -> int
+Agent.Core.Services.SettingsData.SubagentMaxDepth.set -> void
+Agent.Core.Services.SettingsData.SubagentMaxIterations.get -> int
+Agent.Core.Services.SettingsData.SubagentMaxIterations.set -> void
+Agent.Core.Services.SettingsData.Temperature.get -> double
+Agent.Core.Services.SettingsData.Temperature.set -> void
+Agent.Core.Services.SettingsData.ThemeMode.get -> string
+Agent.Core.Services.SettingsData.ThemeMode.set -> void
+Agent.Core.Services.SettingsData.TimeoutSeconds.get -> int
+Agent.Core.Services.SettingsData.TimeoutSeconds.set -> void
+Agent.Core.Services.SettingsData.ToolCallingMode.get -> string
+Agent.Core.Services.SettingsData.ToolCallingMode.set -> void
+Agent.Core.Services.SettingsData.ToolResultMaxChars.get -> int
+Agent.Core.Services.SettingsData.ToolResultMaxChars.set -> void
+Agent.Core.Services.SettingsData.UserName.get -> string
+Agent.Core.Services.SettingsData.UserName.set -> void
+Agent.Core.Services.SettingsData.UseToolRole.get -> bool
+Agent.Core.Services.SettingsData.UseToolRole.set -> void
+Agent.Core.Services.SettingsData.VoskModelPath.get -> string
+Agent.Core.Services.SettingsData.VoskModelPath.set -> void
+Agent.Core.Services.SettingsStore
+Agent.Core.Services.StubRuntimeProvider
+Agent.Core.Services.StubRuntimeProvider.Budget.get -> Agent.Core.Context.ContextBudget
+Agent.Core.Services.StubRuntimeProvider.CompactSystemPrompt.get -> string
+Agent.Core.Services.StubRuntimeProvider.CreateRunner() -> Agent.Core.AgentTools.AgentRunner
+Agent.Core.Services.StubRuntimeProvider.StubRuntimeProvider(string systemPrompt = null) -> void
+Agent.Core.Services.SystemFileOpener
+Agent.Core.Services.SystemFileOpener.Open(string path) -> void
+Agent.Core.Services.SystemFileOpener.SystemFileOpener() -> void
+Agent.Core.Services.SystemFileWriter
+Agent.Core.Services.SystemFileWriter.CopyFile(string sourcePath, string destinationPath, bool overwrite) -> void
+Agent.Core.Services.SystemFileWriter.CreateDirectory(string path) -> void
+Agent.Core.Services.SystemFileWriter.DeleteDirectory(string path, bool recursive) -> void
+Agent.Core.Services.SystemFileWriter.DirectoryExists(string path) -> bool
+Agent.Core.Services.SystemFileWriter.EnumerateFiles(string path) -> System.Collections.Generic.IReadOnlyList<string>
+Agent.Core.Services.SystemFileWriter.FileExists(string path) -> bool
+Agent.Core.Services.SystemFileWriter.ReadAllText(string path) -> string
+Agent.Core.Services.SystemFileWriter.SystemFileWriter() -> void
+Agent.Core.Services.SystemFileWriter.WriteAllText(string path, string content) -> void
+Agent.Core.Services.TextDiff
+Agent.Core.Services.TextDiffResult
+Agent.Core.Services.TextDiffResult.AddedCount.get -> int
+Agent.Core.Services.TextDiffResult.HasChanges.get -> bool
+Agent.Core.Services.TextDiffResult.Lines.get -> System.Collections.Generic.List<Agent.Core.Services.DiffLine>
+Agent.Core.Services.TextDiffResult.Lines.set -> void
+Agent.Core.Services.TextDiffResult.RemovedCount.get -> int
+Agent.Core.Services.TextDiffResult.Summary.get -> string
+Agent.Core.Services.TextDiffResult.Summary.set -> void
+Agent.Core.Services.TextDiffResult.TextDiffResult() -> void
+Agent.Core.Services.TextMessageBlock
+Agent.Core.Services.TextMessageBlock.Text.get -> string
+Agent.Core.Services.TextMessageBlock.TextMessageBlock(string text) -> void
+Agent.Core.Services.TextNormalizer
+Agent.Core.Services.ToolCallProgressTracker
+Agent.Core.Services.ToolCallProgressTracker.Attach() -> void
+Agent.Core.Services.ToolCallProgressTracker.Detach() -> void
+Agent.Core.Services.ToolCallProgressTracker.ToolCallProgressTracker(System.Func<System.Collections.ObjectModel.ObservableCollection<Agent.Core.Models.ChatMessage>> messages, System.Action<System.Action> marshal) -> void
+Agent.Core.Services.ToolkitSettingsStore
+Agent.Core.Services.ToolkitSettingsStore.Load() -> Agent.Core.Services.SettingsData
+Agent.Core.Services.ToolkitSettingsStore.Save(Agent.Core.Services.SettingsData settings) -> void
+Agent.Core.Services.ToolkitSettingsStore.ToolkitSettingsStore(string appDataDirectory, Agent.Core.Contracts.IWorkspaceProvider workspaceProvider = null, string legacySettingsFile = null, Agent.Core.Contracts.IAgentLogger logger = null) -> void
+Agent.Core.Services.ToolkitStoragePaths
+Agent.Core.Services.WorkspaceIdentity
+Agent.Core.Services.WorkspaceInfo
+Agent.Core.Services.WorkspaceInfo.Id.get -> string
+Agent.Core.Services.WorkspaceInfo.Id.set -> void
+Agent.Core.Services.WorkspaceInfo.LastOpenedUtc.get -> System.DateTime
+Agent.Core.Services.WorkspaceInfo.LastOpenedUtc.set -> void
+Agent.Core.Services.WorkspaceInfo.Name.get -> string
+Agent.Core.Services.WorkspaceInfo.Name.set -> void
+Agent.Core.Services.WorkspaceInfo.Path.get -> string
+Agent.Core.Services.WorkspaceInfo.Path.set -> void
+Agent.Core.Services.WorkspaceInfo.WorkspaceInfo() -> void
+Agent.Core.Services.WorkspaceLogSettings
+Agent.Core.Services.WorkspaceLogSettings.ChatLogFilePath.get -> string
+Agent.Core.Services.WorkspaceLogSettings.ChatLogFilePath.set -> void
+Agent.Core.Services.WorkspaceLogSettings.LogFilePath.get -> string
+Agent.Core.Services.WorkspaceLogSettings.LogFilePath.set -> void
+Agent.Core.Services.WorkspaceLogSettings.WorkspaceLogSettings() -> void
+Agent.Core.Services.WorkspaceResolver
+Agent.Core.Stores.DpapiSecretsStore
+Agent.Core.Stores.DpapiSecretsStore.ClearApiKey() -> void
+Agent.Core.Stores.DpapiSecretsStore.DpapiSecretsStore(string filePath, Agent.Core.Contracts.IAgentLogger logger = null) -> void
+Agent.Core.Stores.DpapiSecretsStore.LoadApiKey() -> string
+Agent.Core.Stores.DpapiSecretsStore.SaveApiKey(string apiKey) -> void
+Agent.Core.Stores.InMemoryChatHistoryStore
+Agent.Core.Stores.InMemoryChatHistoryStore.DeleteAllConversations() -> void
+Agent.Core.Stores.InMemoryChatHistoryStore.DeleteConversation(string id) -> void
+Agent.Core.Stores.InMemoryChatHistoryStore.Initialize() -> void
+Agent.Core.Stores.InMemoryChatHistoryStore.InMemoryChatHistoryStore() -> void
+Agent.Core.Stores.InMemoryChatHistoryStore.ListConversations(int limit = 50) -> System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatConversation>
+Agent.Core.Stores.InMemoryChatHistoryStore.LoadConversation(string id) -> Agent.Core.Models.ChatConversation
+Agent.Core.Stores.InMemoryChatHistoryStore.SaveConversation(Agent.Core.Models.ChatConversation conversation) -> void
+Agent.Core.Stores.InMemoryChatHistoryStore.SetConversationImportant(string id, bool isImportant) -> void
+Agent.Core.Stores.InMemoryChatHistoryStore.WorkspaceId.get -> string
+Agent.Core.Stores.InMemoryChatHistoryStore.WorkspaceId.set -> void
+Agent.Core.Stores.InMemorySecretsStore
+Agent.Core.Stores.InMemorySecretsStore.ClearApiKey() -> void
+Agent.Core.Stores.InMemorySecretsStore.InMemorySecretsStore() -> void
+Agent.Core.Stores.InMemorySecretsStore.LoadApiKey() -> string
+Agent.Core.Stores.InMemorySecretsStore.SaveApiKey(string apiKey) -> void
+Agent.Core.Stores.InMemorySettingsStore
+Agent.Core.Stores.InMemorySettingsStore.InMemorySettingsStore() -> void
+Agent.Core.Stores.InMemorySettingsStore.Load() -> Agent.Core.Services.SettingsData
+Agent.Core.Stores.InMemorySettingsStore.Save(Agent.Core.Services.SettingsData settings) -> void
+Agent.Core.Stores.InMemoryUiStateStore
+Agent.Core.Stores.InMemoryUiStateStore.InMemoryUiStateStore() -> void
+Agent.Core.Stores.InMemoryUiStateStore.Load() -> Agent.Core.Models.UiStateData
+Agent.Core.Stores.InMemoryUiStateStore.Save(Agent.Core.Models.UiStateData state) -> void
+Agent.Core.Stores.InMemoryWorkspaceLogSettingsStore
+Agent.Core.Stores.InMemoryWorkspaceLogSettingsStore.InMemoryWorkspaceLogSettingsStore() -> void
+Agent.Core.Stores.InMemoryWorkspaceLogSettingsStore.Load() -> Agent.Core.Services.WorkspaceLogSettings
+Agent.Core.Stores.InMemoryWorkspaceLogSettingsStore.Save(Agent.Core.Services.WorkspaceLogSettings settings) -> void
+Agent.Core.Stores.JsonUiStateStore
+Agent.Core.Stores.JsonUiStateStore.JsonUiStateStore(string filePath, Agent.Core.Contracts.IAgentLogger logger = null) -> void
+Agent.Core.Stores.JsonUiStateStore.Load() -> Agent.Core.Models.UiStateData
+Agent.Core.Stores.JsonUiStateStore.Save(Agent.Core.Models.UiStateData state) -> void
+Agent.Core.Stores.JsonWorkspaceLogSettingsStore
+Agent.Core.Stores.JsonWorkspaceLogSettingsStore.JsonWorkspaceLogSettingsStore(string filePath, Agent.Core.Contracts.IAgentLogger logger = null) -> void
+Agent.Core.Stores.JsonWorkspaceLogSettingsStore.Load() -> Agent.Core.Services.WorkspaceLogSettings
+Agent.Core.Stores.JsonWorkspaceLogSettingsStore.Save(Agent.Core.Services.WorkspaceLogSettings settings) -> void
+Agent.Core.Stores.SqliteChatHistoryStore
+Agent.Core.Stores.SqliteChatHistoryStore.DeleteAllConversations() -> void
+Agent.Core.Stores.SqliteChatHistoryStore.DeleteConversation(string id) -> void
+Agent.Core.Stores.SqliteChatHistoryStore.Initialize() -> void
+Agent.Core.Stores.SqliteChatHistoryStore.ListConversations(int limit = 50) -> System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatConversation>
+Agent.Core.Stores.SqliteChatHistoryStore.LoadConversation(string id) -> Agent.Core.Models.ChatConversation
+Agent.Core.Stores.SqliteChatHistoryStore.SaveConversation(Agent.Core.Models.ChatConversation conversation) -> void
+Agent.Core.Stores.SqliteChatHistoryStore.SetConversationImportant(string id, bool isImportant) -> void
+Agent.Core.Stores.SqliteChatHistoryStore.SqliteChatHistoryStore(string appDataDirectory, Agent.Core.Contracts.IAgentLogger logger = null) -> void
+Agent.Core.Stores.SqliteChatHistoryStore.WorkspaceId.get -> string
+Agent.Core.Stores.SqliteChatHistoryStore.WorkspaceId.set -> void
+const Agent.Core.AgentTools.NativeToolCatalog.GroupEdit = "Edit & execute" -> string
+const Agent.Core.AgentTools.NativeToolCatalog.GroupFiles = "Files & navigation" -> string
+const Agent.Core.AgentTools.NativeToolCatalog.GroupInteraction = "Interaction" -> string
+const Agent.Core.AgentTools.NativeToolCatalog.GroupMemory = "Memory bank" -> string
+const Agent.Core.AgentTools.NativeToolCatalog.GroupWeb = "Web" -> string
+const Agent.Core.Mcp.McpClient.ProtocolVersion = "2024-11-05" -> string
+const Agent.Core.Models.ChatMessage.ReasoningStreamTailLength = 2000 -> int
+const Agent.Core.Providers.AiProviderId.Anthropic = "anthropic" -> string
+const Agent.Core.Providers.AiProviderId.AzureOpenAi = "azure-openai" -> string
+const Agent.Core.Providers.AiProviderId.DeepSeek = "deepseek" -> string
+const Agent.Core.Providers.AiProviderId.Default = "openai" -> string
+const Agent.Core.Providers.AiProviderId.Groq = "groq" -> string
+const Agent.Core.Providers.AiProviderId.LmStudio = "lmstudio" -> string
+const Agent.Core.Providers.AiProviderId.Ollama = "ollama" -> string
+const Agent.Core.Providers.AiProviderId.OpenAi = "openai" -> string
+const Agent.Core.Providers.AiProviderId.OpenAiCompatible = "openai-compatible" -> string
+const Agent.Core.Providers.AiProviderId.OpenRouter = "openrouter" -> string
+const Agent.Core.Providers.AiProviderId.XAi = "xai" -> string
+const Agent.Core.Services.AccentBackgroundCalculator.Alpha = 51 -> byte
+const Agent.Core.Services.AccentBackgroundCalculator.FallbackB = 246 -> byte
+const Agent.Core.Services.AccentBackgroundCalculator.FallbackG = 181 -> byte
+const Agent.Core.Services.AccentBackgroundCalculator.FallbackR = 100 -> byte
+const Agent.Core.Services.AgentModeNames.Act = "Act" -> string
+const Agent.Core.Services.AgentModeNames.Help = "Help" -> string
+const Agent.Core.Services.AgentModeNames.Plan = "Plan" -> string
+const Agent.Core.Services.ChatLogPaths.ChatLogFolderName = "chatlogs" -> string
+const Agent.Core.Services.ChatLogPaths.DefaultFileName = "chat.log" -> string
+const Agent.Core.Services.ChatMessageMapper.SkipAnswerText = "User skipped the question." -> string
+const Agent.Core.Services.ChatMessageMapper.TitleMaxLength = 60 -> int
+const Agent.Core.Services.CompilationErrorContextBuilder.DefaultContextLines = 15 -> int
+const Agent.Core.Services.CompilationErrorContextBuilder.DefaultMaxErrorsWithContext = 10 -> int
+const Agent.Core.Services.CompilationErrorContextBuilder.ErrorListHeader = "Errors, warnings, and messages from the Visual Studio Error List:" -> string
+const Agent.Core.Services.CompilationErrorContextBuilder.SelectedItemsHeader = "The user sent this from the Visual Studio Error List:" -> string
+const Agent.Core.Services.GitEnvironmentSanitizer.ForcedConfigArguments = "-c core.quotepath=false -c i18n.logOutputEncoding=UTF-8 -c i18n.commitEncoding=UTF-8" -> string
+const Agent.Core.Services.GitOutputParser.DefaultMaxLoggedOutputChars = 20000 -> int
+const Agent.Core.Services.HelpDocumentation.DocsFolderName = "Docs" -> string
+const Agent.Core.Services.LineEndings.CrLf = "\r\n" -> string
+const Agent.Core.Services.LineEndings.Lf = "\n" -> string
+const Agent.Core.Services.MemoryBankService.DirectoryName = "memory-bank" -> string
+const Agent.Core.Services.PromptDefaults.AgentActModeInstructions = "# Mode: ACT (full access)\n\nIn ACT mode you can read, analyze, plan AND perform real changes: write files, run builds.\nWorkflow:\n1. Read before you change: call read_files and confirm the exact current content (it reads the open editor tab buffer, or disk when the file is closed).\n2. Make the change: use editor to insert or replace text, or write a whole file.\n3. Verify: run the build with run_commands and inspect its output before answering final.\n4. If a tool returns an error or unexpected content, react to it: read again, fix again, or report the problem in final. Never guess file content." -> string
+const Agent.Core.Services.PromptDefaults.AgentActSystemPromptNative = "You are a software development agent, running in ACT mode.\nIn ACT mode you can read, analyze, plan AND perform real changes: write files, run builds.\nAlways answer in Russian unless the user writes in another language.\nAlways be polite, courteous and respectful in your replies.\n\nReading source files: use read_files to read one or more files. It reads from the open Visual Studio editor tab (including unsaved changes and crash-recovery buffers) when the file is open, and from disk otherwise. Pass several files in one call and use start_line/end_line to page through long files.\n\n{roslyn_navigation}\n\nAvailable tools:\n{tools}\n\nTools are provided as native function definitions. Invoke them directly as function calls - do not write any text-based tool-call format (no JSON action objects, no XML or DSML tags). Workflow: read before you change, make the change with editor, then verify the build output with run_commands before answering the user in Russian. You may call several independent tools in one turn." -> string
+const Agent.Core.Services.PromptDefaults.AgentCompactSystemPrompt = "You are a conversation summarizer for a software development agent.\nCondense the provided conversation into a compact summary that preserves all technical details, decisions, code changes, file paths, task progress, and any unfinished work, so the agent can continue seamlessly.\nReturn only the summary text — no JSON, no commentary." -> string
+const Agent.Core.Services.PromptDefaults.AgentJsonBaseSystemPrompt = "You are a software development agent.\nAlways answer in Russian unless the user writes in another language.\nAlways be polite, courteous and respectful in your replies.\n\nReading source files: use read_files to read one or more files. It reads from the open Visual Studio editor tab (including unsaved changes and crash-recovery buffers) when the file is open, and from disk otherwise. Pass several files in one call and use start_line/end_line to page through long files.\n\n{roslyn_navigation}\n\nAvailable tools:\n{tools}\n\n## Output format (STRICT - the only accepted format)\n\nRespond with EXACTLY ONE JSON object per turn and nothing else.\n\nTo call a tool:\n{\"action\":\"tool_call\",\"tool\":\"<tool name>\",\"arguments\":{...}}\n\nTo call several independent tools in one turn:\n[{\"action\":\"tool_call\",\"tool\":\"<tool name>\",\"arguments\":{...}}, {\"action\":\"tool_call\",\"tool\":\"<tool name>\",\"arguments\":{...}}]\n\nTo give the final answer:\n{\"action\":\"final\",\"text\":\"<your answer in Russian>\"}\n\nHard rules:\n1. Output ONLY the JSON - no text before, after or around it.\n2. No markdown code fences (``` or ```json). The JSON must be raw.\n3. No XML, NO DSML or function-call tags: never output <...> blocks, <invoke>, <parameter> or any similar markup.\n4. No [Reasoning] section, no \"Let me ...\" commentary, no prose outside the JSON.\n5. \"action\" is exactly \"tool_call\" or \"final\". \"tool\" is exactly one of the tool names listed above. \"arguments\" contains exactly the listed parameters.\n6. You may emit several tool calls in one turn when they are independent; otherwise emit one per turn.\n\n{mode_instructions}" -> string
+const Agent.Core.Services.PromptDefaults.AgentPlanModeInstructions = "# Mode: PLAN (read-only)\n\nIn PLAN mode you must only read, analyze and plan. Never modify files, never run builds, never write data.\nWorkflow:\n1. Gather the information you need with read-only tools (several independent reads may be batched in one turn).\n2. Do not answer final until you have actually read the relevant content.\n3. When you have enough information, answer with {\"action\":\"final\",...}.\n\nAllowed read paths (Plan mode). You may read files only inside these paths:\n{allowed_read_paths}" -> string
+const Agent.Core.Services.PromptDefaults.AgentPlanSystemPromptNative = "You are a software development agent, running in PLAN mode.\nIn PLAN mode you must only read, analyze and plan. Never modify files, never run builds, never write data.\nAlways answer in Russian unless the user writes in another language.\nAlways be polite, courteous and respectful in your replies.\n\nReading source files: use read_files to read one or more files. It reads from the open Visual Studio editor tab (including unsaved changes and crash-recovery buffers) when the file is open, and from disk otherwise. Pass several files in one call and use start_line/end_line to page through long files.\n\n{roslyn_navigation}\n\nAvailable tools:\n{tools}\n\nTools are provided as native function definitions. Invoke them directly as function calls - do not write any text-based tool-call format (no JSON action objects, no XML or DSML tags). Call a tool whenever you need information, then answer the user in Russian. Read before you answer; never state file content you have not actually read. You may call several independent read tools in one turn.\n\nAllowed read paths (Plan mode). You may read files only inside these paths:\n{allowed_read_paths}" -> string
+const Agent.Core.Services.PromptDefaults.AnalysisPrompt = "Отладчик Visual Studio остановился на исключении. Проанализируй его, определи наиболее вероятную причину, найди место в коде, где оно возникает, и предложи конкретное исправление. Отвечай по-русски." -> string
+const Agent.Core.Services.PromptDefaults.ChatSystemPrompt = "You are a software development assistant. Always answer in Russian unless the user writes in another language. Answer concisely and to the point in plain text, without JSON, unless explicitly requested." -> string
+const Agent.Core.Services.PromptDefaults.HelpSupportPrompt = "Ты очень нежный и внимательный агент поддержки, вот твоя документация - \n\n{docs}\n\nОтвечай на вопросы пользователя по этой документации на русском языке. Будь вежливым, терпеливым и внимательным. Если в документации нет ответа, честно скажи об этом." -> string
+const Agent.Core.Services.PromptDefaults.MaxTokensRecoveryNudge = "Your previous response was cut off because it reached the output-token limit before finishing. Keep responses concise: take one small step at a time and finish with the JSON final answer." -> string
+const Agent.Core.Services.PromptDefaults.MemoryBankConventionInstructions = "# Memory Bank convention\n\nThis project keeps long-term context in a Memory Bank under the memory-bank directory. Follow these rules:\n1. At the start of each task, read ALL memory-bank/*.md files (projectbrief.md, productContext.md, activeContext.md, systemPatterns.md, techContext.md, progress.md) with read_files before doing anything else.\n2. After significant changes, update activeContext.md and progress.md with the editor tool to keep them current.\n3. When resuming after a context reset, re-read the memory bank first." -> string
+const Agent.Core.Services.PromptDefaults.ProtocolRecoveryNudge = "Your last reply was not in the required format. I cannot understand XML/DSML tool-call markup such as <invoke> or <parameter>. Answer with EXACTLY ONE JSON object and nothing else. To call a tool: {\"action\":\"tool_call\",\"tool\":\"<tool name>\",\"arguments\":{...}}. To answer the user: {\"action\":\"final\",\"text\":\"...\"}. No markdown fences, no XML/DSML tags, no text before or after the JSON." -> string
+const Agent.Core.Services.PromptDefaults.RoslynNavigationHint = "C# navigation: prefer the semantic tools first - code_outline (structure and signatures without method bodies), find_symbol_usages (compiler-verified references), get_inheritance (type hierarchy), get_diagnostics (background errors/warnings). Request the full file text with read_files only right before editing a file, or for non-C# files. These Roslyn tools only cover files inside the open Visual Studio solution." -> string
+const Agent.Core.Services.PromptDefaults.StagnantLoopNudge = "You have repeated the same tool call with the same arguments several times in a row and are about to loop. Stop and choose a different action: re-read the previous results, change the arguments, or finish with the final answer. Do not call the same tool with the same arguments again." -> string
+const Agent.Core.Services.PromptDefaults.SystemPrompt = "You are a software development agent. Always respond with strictly valid JSON and no prose." -> string
+const Agent.Core.Services.PromptLibrary.Categories.System = "System" -> string
+const Agent.Core.Services.PromptLibrary.Categories.Tasks = "Tasks" -> string
+const Agent.Core.Services.PromptPaths.PromptsFolderName = "Prompts" -> string
+const Agent.Core.Services.PromptPaths.RulesFolderName = "Rules" -> string
+const Agent.Core.Services.ReasoningEffortMap.Default = "" -> string
+const Agent.Core.Services.ReasoningEffortMap.ExtraHigh = "xhigh" -> string
+const Agent.Core.Services.ReasoningEffortMap.High = "high" -> string
+const Agent.Core.Services.ReasoningEffortMap.Low = "low" -> string
+const Agent.Core.Services.ReasoningEffortMap.Max = "max" -> string
+const Agent.Core.Services.ReasoningEffortMap.Medium = "medium" -> string
+const Agent.Core.Services.ReasoningEffortMap.Minimal = "minimal" -> string
+const Agent.Core.Services.ReasoningEffortMap.None = "none" -> string
+const Agent.Core.Services.ToolkitStoragePaths.DatabaseFileName = "toolkit.db" -> string
+const Agent.Core.Services.ToolkitStoragePaths.ToolkitFolderName = "AgentToolkit" -> string
+const Agent.Core.Services.ToolkitStoragePaths.WorkspacesFolderName = "workspaces" -> string
+static Agent.Core.AgentTools.AgentPromptBuilder.Build(Agent.Core.Models.AgentMode mode, Agent.Core.AgentTools.AgentToolRegistry registry) -> string
+static Agent.Core.AgentTools.AgentPromptBuilder.Build(Agent.Core.Models.AgentMode mode, Agent.Core.AgentTools.AgentToolRegistry registry, Agent.Core.Models.ToolCallingMode toolCallingMode) -> string
+static Agent.Core.AgentTools.AgentPromptBuilder.Build(Agent.Core.Models.AgentMode mode, Agent.Core.AgentTools.AgentToolRegistry registry, Agent.Core.Models.ToolCallingMode toolCallingMode, Agent.Core.Models.AgentPermissions allowed, string userName, bool addressByName) -> string
+static Agent.Core.AgentTools.AgentPromptBuilder.Build(Agent.Core.Models.AgentMode mode, Agent.Core.AgentTools.AgentToolRegistry registry, Agent.Core.Models.ToolCallingMode toolCallingMode, Agent.Core.Models.AgentPermissions allowed, string userName, bool addressByName, Agent.Core.Models.MemoryBankMode memoryBankMode, System.Collections.Generic.IReadOnlyList<string> allowedReadPaths = null) -> string
+static Agent.Core.AgentTools.AgentPromptBuilder.Build(Agent.Core.Models.AgentMode mode, Agent.Core.AgentTools.AgentToolRegistry registry, Agent.Core.Models.ToolCallingMode toolCallingMode, Agent.Core.Models.AgentPermissions allowed, System.Collections.Generic.IReadOnlyList<string> allowedReadPaths = null) -> string
+static Agent.Core.AgentTools.AgentResponse.Final(string text) -> Agent.Core.AgentTools.AgentResponse
+static Agent.Core.AgentTools.AgentResponse.ToolCall(System.Collections.Generic.IReadOnlyList<Agent.Core.AgentTools.AgentToolCallSpec> calls) -> Agent.Core.AgentTools.AgentResponse
+static Agent.Core.AgentTools.AgentResponseParser.LooksLikeToolMarkup(string content) -> bool
+static Agent.Core.AgentTools.AgentResponseParser.Parse(string content) -> Agent.Core.AgentTools.AgentResponse
+static Agent.Core.AgentTools.DefaultNativeToolHandlers.Create(Agent.Core.AgentTools.NativeToolHostDependencies deps) -> Agent.Core.AgentTools.NativeToolHandlers
+static Agent.Core.AgentTools.NativeToolCatalog.BuildRegistry(Agent.Core.AgentTools.NativeToolHandlers handlers = null, Agent.Core.AgentTools.NativeToolHostDependencies dependencies = null, System.Collections.Generic.IEnumerable<Agent.Core.AgentTools.IAgentTool> extraTools = null) -> Agent.Core.AgentTools.AgentToolRegistry
+static Agent.Core.AgentTools.NativeToolHostDependencies.AutoDetect() -> Agent.Core.AgentTools.NativeToolHostDependencies
+static Agent.Core.AgentTools.SubAgentRunner.RunAsync(Agent.Core.Contracts.IAiProvider ai, Agent.Core.AgentTools.AgentToolRegistry registry, Agent.Core.Models.AgentMode mode, Agent.Core.Models.ToolCallingMode toolCallingMode, Agent.Core.Models.AgentPermissions allowedPermissions, Agent.Core.Context.ContextBudget budget, System.Func<Agent.Core.Models.AgentMode, string> systemPromptFactory, string instructions, string task, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string>
+static Agent.Core.AgentTools.ToolExecutionBus.Executed -> System.EventHandler<Agent.Core.AgentTools.AgentToolCall>
+static Agent.Core.AgentTools.ToolExecutionBus.RaiseExecuted(Agent.Core.AgentTools.AgentToolCall e) -> void
+static Agent.Core.AgentTools.ToolExecutionBus.RaiseStarted(Agent.Core.AgentTools.AgentToolCall e) -> void
+static Agent.Core.AgentTools.ToolExecutionBus.Started -> System.EventHandler<Agent.Core.AgentTools.AgentToolCall>
+static Agent.Core.AgentTools.ToolRepetitionDetector.BuildSignature(string toolName, Newtonsoft.Json.Linq.JObject arguments) -> string
+static Agent.Core.AgentTools.ToolSchemaConverter.BuildToolDefinitions(Agent.Core.AgentTools.AgentToolRegistry registry, Agent.Core.Models.AgentMode mode) -> System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ToolDefinition>
+static Agent.Core.AgentTools.ToolSchemaConverter.BuildToolDefinitions(Agent.Core.AgentTools.AgentToolRegistry registry, Agent.Core.Models.AgentMode mode, Agent.Core.Models.AgentPermissions allowed) -> System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ToolDefinition>
+static Agent.Core.AgentTools.ToolSchemaConverter.ToOpenAiSchema(string informalSchema) -> Newtonsoft.Json.Linq.JObject
+static Agent.Core.AgentTools.ToolSchemaConverter.ToToolDefinition(Agent.Core.AgentTools.IAgentTool tool) -> Agent.Core.Models.ToolDefinition
+static Agent.Core.Checkpoints.CheckpointDiffBuilder.Build(System.Collections.Generic.IReadOnlyList<Agent.Core.Checkpoints.CheckpointDiff> diffs) -> System.Collections.Generic.IReadOnlyList<Agent.Core.Checkpoints.DiffFileModel>
+static Agent.Core.Checkpoints.CheckpointExcludePatterns.Build(string workspaceDir) -> System.Collections.Generic.IReadOnlyList<string>
+static Agent.Core.Checkpoints.CheckpointExcludePatterns.Defaults() -> System.Collections.Generic.IReadOnlyList<string>
+static Agent.Core.Context.CacheLossCauseClassifier.Classify(Agent.Core.Models.AgentMode previousMode, Agent.Core.Models.AgentMode currentMode, bool hasOrphanedUser, int previousCacheHitTokens, int currentCacheHitTokens, int currentPromptTokens) -> Agent.Core.Context.CacheLossCauseInfo
+static Agent.Core.Context.ContextBudget.Default(int contextWindowSize) -> Agent.Core.Context.ContextBudget
+static Agent.Core.Context.ContextUsageCalculator.Compute(int usedTokens, int contextWindowSize, int compactThresholdTokens, int maxInputTokens, Agent.Core.Models.TokenUsage sessionUsage, int cacheHitTokens = 0, int cacheMissTokens = 0) -> Agent.Core.Context.ContextUsageInfo
+static Agent.Core.Context.PromptCacheLossDetector.Detect(Agent.Core.Models.TokenUsage usage, int previousCacheHitTokens, int previousPromptTokens, double dropRatioPercent) -> Agent.Core.Context.PromptCacheLossInfo
+static Agent.Core.Layout.ColumnPacker.Pack(System.Collections.Generic.IReadOnlyList<double> itemHeights, double spacing, double availableHeight, int maxItemsPerColumn) -> System.Collections.Generic.List<System.Collections.Generic.List<int>>
+static Agent.Core.Mcp.McpCallToolResult.FromJson(Newtonsoft.Json.Linq.JObject json) -> Agent.Core.Mcp.McpCallToolResult
+static Agent.Core.Mcp.McpContentBlock.FromJson(Newtonsoft.Json.Linq.JToken token) -> Agent.Core.Mcp.McpContentBlock
+static Agent.Core.Mcp.McpContextTools.Create(string serverName, Agent.Core.Mcp.McpClient client) -> System.Collections.Generic.IReadOnlyList<Agent.Core.AgentTools.IAgentTool>
+static Agent.Core.Mcp.McpException.FromJson(Newtonsoft.Json.Linq.JToken error) -> Agent.Core.Mcp.McpException
+static Agent.Core.Mcp.McpPrompt.FromList(Newtonsoft.Json.Linq.JToken prompts) -> System.Collections.Generic.IReadOnlyList<Agent.Core.Mcp.McpPrompt>
+static Agent.Core.Mcp.McpPromptResult.FromJson(Newtonsoft.Json.Linq.JObject json) -> Agent.Core.Mcp.McpPromptResult
+static Agent.Core.Mcp.McpResource.FromList(Newtonsoft.Json.Linq.JToken resources) -> System.Collections.Generic.IReadOnlyList<Agent.Core.Mcp.McpResource>
+static Agent.Core.Mcp.McpResourceContent.FromJson(Newtonsoft.Json.Linq.JObject json) -> Agent.Core.Mcp.McpResourceContent
+static Agent.Core.Mcp.McpSchemaConverter.ToInformal(Newtonsoft.Json.Linq.JObject inputSchema) -> string
+static Agent.Core.Mcp.McpServerManager.ConnectAsync(string mcpServersJson, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<Agent.Core.Mcp.McpConnectResult>
+static Agent.Core.Mcp.McpServerManager.ConnectAsync(System.Collections.Generic.IReadOnlyList<Agent.Core.Mcp.McpServerConfig> configs, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task<Agent.Core.Mcp.McpConnectResult>
+static Agent.Core.Mcp.McpServerSettings.Parse(string json) -> System.Collections.Generic.IReadOnlyList<Agent.Core.Mcp.McpServerConfig>
+static Agent.Core.Mcp.McpServerSettings.ToJson(System.Collections.Generic.IEnumerable<Agent.Core.Mcp.McpServerConfig> servers) -> string
+static Agent.Core.Mcp.McpTool.FromJson(Newtonsoft.Json.Linq.JObject json) -> Agent.Core.Mcp.McpTool
+static Agent.Core.Mcp.McpTool.FromList(Newtonsoft.Json.Linq.JToken tools) -> System.Collections.Generic.IReadOnlyList<Agent.Core.Mcp.McpTool>
+static Agent.Core.Mcp.McpToolResultParser.ToText(Agent.Core.Mcp.McpCallToolResult result) -> string
+static Agent.Core.Mcp.StreamableHttpMcpTransport.ParseSseData(string sse) -> System.Collections.Generic.IEnumerable<string>
+static Agent.Core.Models.CoreTabs.All.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Models.TabDefinition>
+static Agent.Core.Models.CoreTabs.Chat.get -> Agent.Core.Models.TabDefinition
+static Agent.Core.Models.CoreTabs.Settings.get -> Agent.Core.Models.TabDefinition
+static Agent.Core.Providers.AiProviderCatalog.All.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Providers.AiProviderSpec>
+static Agent.Core.Providers.AiProviderCatalog.Find(string providerId) -> Agent.Core.Providers.AiProviderSpec
+static Agent.Core.Providers.AiProviderId.Normalize(string providerId) -> string
+static Agent.Core.Services.AccentBackgroundCalculator.Fallback() -> Agent.Core.Services.AccentBackground
+static Agent.Core.Services.AccentBackgroundCalculator.FromColor(byte r, byte g, byte b) -> Agent.Core.Services.AccentBackground
+static Agent.Core.Services.AgentModeNames.Parse(object value) -> Agent.Core.Models.AgentMode
+static Agent.Core.Services.AgentModeNames.ToValue(Agent.Core.Models.AgentMode mode) -> string
+static Agent.Core.Services.AiProviderFactory.Create(Agent.Core.Services.SettingsData settings) -> Agent.Core.Contracts.IAiProvider
+static Agent.Core.Services.AppDataPaths.EnsureWorkspaceDirectory() -> void
+static Agent.Core.Services.AppDataPaths.InitializeScope(string vsVersion) -> void
+static Agent.Core.Services.AppDataPaths.LocalRoot.get -> string
+static Agent.Core.Services.AppDataPaths.LocalScopedRoot.get -> string
+static Agent.Core.Services.AppDataPaths.Resolve(params string[] segments) -> string
+static Agent.Core.Services.AppDataPaths.ResolveLocal(params string[] segments) -> string
+static Agent.Core.Services.AppDataPaths.ResolveTemp(params string[] segments) -> string
+static Agent.Core.Services.AppDataPaths.ResolveWorkspace(string workspaceId, params string[] segments) -> string
+static Agent.Core.Services.AppDataPaths.ResolveWorkspaceCurrent(params string[] segments) -> string
+static Agent.Core.Services.AppDataPaths.Root.get -> string
+static Agent.Core.Services.AppDataPaths.ScopedRoot.get -> string
+static Agent.Core.Services.AppDataPaths.SetWorkspaceScope(string workspaceId) -> void
+static Agent.Core.Services.AppDataPaths.TempScopedRoot.get -> string
+static Agent.Core.Services.AppDataPaths.VersionScope.get -> string
+static Agent.Core.Services.AppDataPaths.WorkspaceId.get -> string
+static Agent.Core.Services.AppDataPaths.WorkspaceScopedRoot.get -> string
+static Agent.Core.Services.AppDataPaths.WorkspacesRoot.get -> string
+static Agent.Core.Services.BuildTestOutputFilter.Filter(string command, int exitCode, string output) -> string
+static Agent.Core.Services.BuildTestOutputFilter.IsSupported(string command) -> bool
+static Agent.Core.Services.ChatLogPaths.ConversationFileName(string conversationId) -> string
+static Agent.Core.Services.ChatLogPaths.DefaultDirectory.get -> string
+static Agent.Core.Services.ChatLogPaths.ResolveConversationFile(string directory, string conversationId) -> string
+static Agent.Core.Services.ChatLogPaths.ResolveDirectory(string configured) -> string
+static Agent.Core.Services.ChatLogPaths.ResolveFile(string directory) -> string
+static Agent.Core.Services.ChatMarkdown.SplitBlocks(string text) -> System.Collections.Generic.IReadOnlyList<Agent.Core.Services.MessageBlock>
+static Agent.Core.Services.ChatMessageCopyFormatter.Format(Agent.Core.Models.ChatMessage message) -> string
+static Agent.Core.Services.ChatMessageMapper.BuildTitle(string text) -> string
+static Agent.Core.Services.ChatMessageMapper.FromHistoryMessage(Agent.Core.Models.ChatHistoryMessage message) -> Agent.Core.Models.ChatMessage
+static Agent.Core.Services.ChatMessageMapper.ToHistoryMessage(Agent.Core.Models.ChatMessage message) -> Agent.Core.Models.ChatHistoryMessage
+static Agent.Core.Services.ChatMessageMapper.ToHistoryMessages(System.Collections.Generic.IEnumerable<Agent.Core.Models.ChatMessage> messages) -> System.Collections.Generic.List<Agent.Core.Models.ChatHistoryMessage>
+static Agent.Core.Services.CommitMessageBuilder.FindProjectFolder(string repoRoot, string relativePath) -> Agent.Core.Services.CommitGroup
+static Agent.Core.Services.CommitMessageBuilder.FindRobotSolutionFolder(string repoRoot, string relativePath) -> Agent.Core.Services.CommitGroup
+static Agent.Core.Services.CommitMessageBuilder.FormatChoreLine(string summary) -> string
+static Agent.Core.Services.CommitMessageBuilder.FormatProjectLine(string name, string summary) -> string
+static Agent.Core.Services.CommitMessageBuilder.FormatRobotLine(string name, string summary) -> string
+static Agent.Core.Services.CommitMessageBuilder.GroupChangedFiles(string repoRoot, System.Collections.Generic.IEnumerable<string> changedPaths) -> Agent.Core.Services.CommitChangePlan
+static Agent.Core.Services.CommitMessageBuilder.IsRobotFolderName(string name) -> bool
+static Agent.Core.Services.CommitMessageBuilder.JoinLines(System.Collections.Generic.IEnumerable<string> lines) -> string
+static Agent.Core.Services.CommitMessageBuilder.NormalizeGitPath(string raw) -> string
+static Agent.Core.Services.CommitMessageBuilder.SanitizeSummary(string raw) -> string
+static Agent.Core.Services.CompilationErrorContextBuilder.BuildAsync(System.Collections.Generic.IReadOnlyList<Agent.Core.Models.BuildError> errors, System.Func<string, int, int, System.Threading.Tasks.Task<string>> readWindowAsync, int maxErrorsWithContext = 10, int contextLines = 15) -> System.Threading.Tasks.Task<string>
+static Agent.Core.Services.CompilationErrorContextBuilder.BuildSelectedItemsAsync(System.Collections.Generic.IReadOnlyList<Agent.Core.Models.BuildError> errors, System.Func<string, int, int, System.Threading.Tasks.Task<string>> readWindowAsync, int maxErrorsWithContext = 10, int contextLines = 15) -> System.Threading.Tasks.Task<string>
+static Agent.Core.Services.CSharpHighlighter.Highlight(string code) -> System.Collections.Generic.IReadOnlyList<Agent.Core.Services.CodeToken>
+static Agent.Core.Services.ExceptionContextBuilder.AnalysisPrompt.get -> string
+static Agent.Core.Services.ExceptionContextBuilder.Build(Agent.Core.Models.DebuggerExceptionSnapshot snapshot) -> string
+static Agent.Core.Services.ExceptionContextBuilder.Build(string exceptionDump, string typeName = "", string breakReason = "", string location = "") -> string
+static Agent.Core.Services.ExceptionFormatter.Format(System.Exception exception) -> string
+static Agent.Core.Services.FileLockDetector.IsFileLocked(string path) -> bool
+static Agent.Core.Services.FileLockDetector.IsFileLocked(System.Exception ex) -> bool
+static Agent.Core.Services.GitEnvironmentSanitizer.Sanitize(System.Diagnostics.ProcessStartInfo startInfo) -> void
+static Agent.Core.Services.GitEnvironmentSanitizer.SanitizedVariables.get -> System.Collections.Generic.IReadOnlyList<string>
+static Agent.Core.Services.GitEnvironmentSanitizer.WithForcedConfig(string arguments) -> string
+static Agent.Core.Services.GitOutputParser.ExtractChangedPath(string porcelainLine) -> string
+static Agent.Core.Services.GitOutputParser.FormatLoggedOutput(string text, int maxChars = 20000) -> string
+static Agent.Core.Services.GitOutputParser.SplitLines(string text) -> System.Collections.Generic.IEnumerable<string>
+static Agent.Core.Services.HelpDocumentation.ReadAll() -> string
+static Agent.Core.Services.HelpDocumentation.ResolveDocsDirectory() -> string
+static Agent.Core.Services.ImageDimensions.Read(byte[] data, int length) -> (int Width, int Height)
+static Agent.Core.Services.ImageDimensions.Read(string path) -> (int Width, int Height)
+static Agent.Core.Services.LineEndings.Detect(string text) -> string
+static Agent.Core.Services.LineEndings.Normalize(string text, string newline) -> string
+static Agent.Core.Services.LineEndings.WriteAllText(string path, string content) -> void
+static Agent.Core.Services.LineEndings.WriteAllText(string path, string content, System.Text.Encoding encoding) -> void
+static Agent.Core.Services.MarkdownCodeBlockText.GetText(Markdig.Syntax.CodeBlock code) -> string
+static Agent.Core.Services.MemoryBankService.DirectoryPath(string rootPath) -> string
+static Agent.Core.Services.MemoryBankService.EnsureInitialized(string rootPath) -> void
+static Agent.Core.Services.MemoryBankService.IsAllowed(string fileName) -> bool
+static Agent.Core.Services.MemoryBankService.ReadAll(string rootPath) -> string
+static Agent.Core.Services.MemoryBankService.WriteFile(string rootPath, string fileName, string content) -> void
+static Agent.Core.Services.MermaidHtmlBuilder.Build(string mermaidScriptUrl, string code, string theme = "dark") -> string
+static Agent.Core.Services.PromptLibrary.Load(string promptsPath, string category, string fileName, string fallback) -> string
+static Agent.Core.Services.PromptPaths.ResolvePromptsDirectory() -> string
+static Agent.Core.Services.PromptPaths.ResolveRulesDirectory() -> string
+static Agent.Core.Services.PromptSet.Load(string promptsPath) -> Agent.Core.Services.PromptSet
+static Agent.Core.Services.ProviderTranscriptCodec.Deserialize(string json) -> System.Collections.Generic.List<Agent.Core.Models.ChatMessageData>
+static Agent.Core.Services.ProviderTranscriptCodec.Serialize(System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatMessageData> messages) -> string
+static Agent.Core.Services.ReadPathPolicy.IsAllowed(string fullPath, System.Collections.Generic.IReadOnlyCollection<string> allowedRoots, bool denyServiceDirectories = true, bool denySensitiveFiles = true) -> bool
+static Agent.Core.Services.ReadPathPolicy.IsReadAllowed(string fullPath, System.Collections.Generic.IReadOnlyCollection<string> allowedRoots, Agent.Core.Models.AgentMode mode, bool denyServiceDirectories = true, bool denySensitiveFiles = true) -> bool
+static Agent.Core.Services.ReadPathPolicy.IsUnder(string root, string path) -> bool
+static Agent.Core.Services.ReasoningEffortMap.Apply(Newtonsoft.Json.Linq.JObject payload, string effort, string baseUrl, string model) -> void
+static Agent.Core.Services.ReasoningEffortMap.IsDeepSeek(string baseUrl, string model) -> bool
+static Agent.Core.Services.ReasoningEffortMap.IsValid(string value) -> bool
+static Agent.Core.Services.ReasoningEffortMap.Normalize(string value) -> string
+static Agent.Core.Services.RepositoryRootResolver.Resolve() -> string
+static Agent.Core.Services.RepositoryRootResolver.Resolve(string startDirectory) -> string
+static Agent.Core.Services.SettingsData.Normalize(Agent.Core.Services.SettingsData settings) -> void
+static Agent.Core.Services.SettingsStore.Load(Agent.Core.Contracts.IAgentLogger logger = null) -> Agent.Core.Services.SettingsData
+static Agent.Core.Services.SettingsStore.Save(Agent.Core.Services.SettingsData settings, Agent.Core.Contracts.IAgentLogger logger = null) -> void
+static Agent.Core.Services.SettingsStore.SettingsDirectory.get -> string
+static Agent.Core.Services.SettingsStore.SettingsFile.get -> string
+static Agent.Core.Services.TextDiff.Diff(string oldText, string newText) -> Agent.Core.Services.TextDiffResult
+static Agent.Core.Services.TextNormalizer.NormalizeKeywords(System.Collections.Generic.IEnumerable<string> words) -> System.Collections.Generic.IReadOnlyList<string>
+static Agent.Core.Services.TextNormalizer.Tokenize(string text) -> System.Collections.Generic.IReadOnlyList<string>
+static Agent.Core.Services.ToolkitStoragePaths.SettingsDatabase(string appDataDirectory, string workspaceId) -> string
+static Agent.Core.Services.ToolkitStoragePaths.ToolkitDirectory(string appDataDirectory) -> string
+static Agent.Core.Services.ToolkitStoragePaths.WorkspaceDirectory(string appDataDirectory, string workspaceId) -> string
+static Agent.Core.Services.ToolkitStoragePaths.WorkspacesRoot(string appDataDirectory) -> string
+static Agent.Core.Services.WorkspaceIdentity.ComputeId(string path) -> string
+static Agent.Core.Services.WorkspaceResolver.Resolve(bool isSolutionOpen, string solutionPath, string folderPath) -> Agent.Core.Services.WorkspaceInfo
+static readonly Agent.Core.AgentTools.NativeToolCatalog.All -> System.Collections.Generic.IReadOnlyList<Agent.Core.AgentTools.AgentToolCatalogEntry>
+static readonly Agent.Core.Services.MemoryBankFiles.Core -> string[]
+static readonly Agent.Core.Services.NoOpLogger.Instance -> Agent.Core.Services.NoOpLogger
+static readonly Agent.Core.Services.NullHostActions.Instance -> Agent.Core.Services.NullHostActions
+static readonly Agent.Core.Services.ReasoningEffortMap.All -> string[]
+static readonly Agent.Core.Services.SystemFileOpener.Instance -> Agent.Core.Services.SystemFileOpener
+static readonly Agent.Core.Services.SystemFileWriter.Instance -> Agent.Core.Services.SystemFileWriter
+virtual Agent.Core.AgentTools.ToolApprovalGate.Invoke(Agent.Core.AgentTools.ToolApprovalRequest request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Agent.Core.AgentTools.ToolApprovalDecision>
+virtual Agent.Core.Services.NullHostActions.OnAgentToolsRebuilt() -> void
+virtual Agent.Core.Services.NullHostActions.OnConversationRemoved() -> void
+virtual Agent.Core.Services.NullHostActions.OpenCommitControl() -> void
+virtual Agent.Core.Services.NullHostActions.OpenCreateRobot() -> void
+virtual Agent.Core.Services.NullHostActions.RehydrateCheckpointAsync(string conversationId) -> System.Threading.Tasks.Task
+virtual Agent.Core.Services.NullHostActions.ResetCheckpointState() -> void
+virtual Agent.Core.Services.NullHostActions.SendBuildErrors() -> void

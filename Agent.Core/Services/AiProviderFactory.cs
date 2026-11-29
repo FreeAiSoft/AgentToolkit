@@ -6,9 +6,21 @@ using Agent.Core.Services;
 
 namespace Agent.Core.Services
 {
-    /// <summary>Creates an AI provider from settings, routing by provider id (Cline-style registry).</summary>
+    /// <summary>
+    /// The single supported entry point for creating an <see cref="IAiProvider"/> from
+    /// <see cref="SettingsData"/>. Hosts pass only settings and receive a ready provider. The
+    /// concrete providers (<c>OpenAiCompatibleProvider</c>, <c>AnthropicProvider</c>,
+    /// <c>StubAiProvider</c>) and their option types are internal implementation details and are
+    /// not part of the public surface. This API is stable: hosts must not write their own provider
+    /// factories, subclass the concrete providers, or construct provider options manually.
+    /// </summary>
     public static class AiProviderFactory
     {
+        /// <summary>
+        /// Creates the configured provider (OpenAI-compatible, Anthropic or the offline stub) by
+        /// routing on <see cref="AiProviderId"/>. When a required API key is missing an offline
+        /// <see cref="IAiProvider"/> stub is returned, so callers always obtain a usable instance.
+        /// </summary>
         public static IAiProvider Create(SettingsData settings)
         {
             var providerId = AiProviderId.Normalize(settings?.ProviderId);

@@ -1,0 +1,415 @@
+﻿#nullable enable
+Agent.Models.AgentThemeMode
+Agent.Models.AgentThemeMode.Auto = 1 -> Agent.Models.AgentThemeMode
+Agent.Models.AgentThemeMode.Manual = 0 -> Agent.Models.AgentThemeMode
+Agent.Models.AgentToolToggleGroup
+Agent.Models.AgentToolToggleGroup.AgentToolToggleGroup(string! name) -> void
+Agent.Models.AgentToolToggleGroup.Items.get -> System.Collections.ObjectModel.ObservableCollection<Agent.Models.AgentToolToggleItem!>!
+Agent.Models.AgentToolToggleGroup.Name.get -> string!
+Agent.Models.AgentToolToggleItem
+Agent.Models.AgentToolToggleItem.AgentToolToggleItem(string! name, string! group, string! description, bool mutates, bool isEnabled) -> void
+Agent.Models.AgentToolToggleItem.Description.get -> string!
+Agent.Models.AgentToolToggleItem.Group.get -> string!
+Agent.Models.AgentToolToggleItem.IsEnabled.get -> bool
+Agent.Models.AgentToolToggleItem.IsEnabled.set -> void
+Agent.Models.AgentToolToggleItem.Mutates.get -> bool
+Agent.Models.AgentToolToggleItem.Name.get -> string!
+Agent.Models.ChatAgentSession
+Agent.Models.ChatAgentSession.Cancel() -> void
+Agent.Models.ChatAgentSession.ChatAgentSession(Agent.Models.ChatModel! model, Agent.Core.Contracts.IAgentRuntimeProvider! runtimeProvider, Agent.Core.Contracts.IChatHostActions! hostActions, Agent.Core.Contracts.IAgentLogger! logger = null) -> void
+Agent.Models.ChatAgentSession.CompactNowAsync() -> System.Threading.Tasks.Task!
+Agent.Models.ChatAgentSession.IsRunning.get -> bool
+Agent.Models.ChatAgentSession.OnConversationRemoved() -> void
+Agent.Models.ChatAgentSession.OpenConversation(string! id) -> bool
+Agent.Models.ChatAgentSession.RebuildRuntime() -> void
+Agent.Models.ChatAgentSession.ResumeAsync() -> System.Threading.Tasks.Task!
+Agent.Models.ChatAgentSession.SendAsync(string! text, System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatAttachment!>! attachments) -> System.Threading.Tasks.Task!
+Agent.Models.ChatAgentSession.StartNewChat() -> void
+Agent.Models.ChatModel
+Agent.Models.ChatModel.ActiveChatConversation.get -> Agent.Core.Models.ChatConversation!
+Agent.Models.ChatModel.ActiveChatConversation.set -> void
+Agent.Models.ChatModel.ActiveConversationId.get -> string!
+Agent.Models.ChatModel.AppendMessage(Agent.Core.Models.ChatMessage! message) -> Agent.Core.Models.ChatMessage!
+Agent.Models.ChatModel.ApplyCompactedTranscript(System.Collections.Generic.IEnumerable<Agent.Core.Models.ChatMessage!>! compacted) -> void
+Agent.Models.ChatModel.Attachments.get -> System.Collections.ObjectModel.ObservableCollection<Agent.Core.Models.ChatAttachment!>!
+Agent.Models.ChatModel.CacheLossDropRatioPercent.get -> double
+Agent.Models.ChatModel.CacheLossDropRatioPercent.set -> void
+Agent.Models.ChatModel.CanResume.get -> bool
+Agent.Models.ChatModel.ChatModel(Agent.Core.Contracts.IChatHistoryStore! historyStore, Agent.Core.Contracts.IUiStateStore! uiStateStore = null, Agent.Core.Contracts.IChatChildModel! childModel = null, Agent.Core.Contracts.IChatPromptSink! chatSink = null, Agent.Core.Contracts.IWorkspaceProvider! workspaceProvider = null, System.Func<System.DateTime>! utcNow = null, Agent.Core.Contracts.IAgentLogger! logger = null) -> void
+Agent.Models.ChatModel.ChildModel.get -> Agent.Core.Contracts.IChatChildModel!
+Agent.Models.ChatModel.ChildModel.set -> void
+Agent.Models.ChatModel.ClearHistory() -> bool
+Agent.Models.ChatModel.ClearHistoryCommand() -> void
+Agent.Models.ChatModel.CloseActiveChat() -> void
+Agent.Models.ChatModel.CompactThresholdTokens.get -> int
+Agent.Models.ChatModel.ContextUsage.get -> Agent.Core.Context.ContextUsageInfo!
+Agent.Models.ChatModel.ContextWindowSize.get -> int
+Agent.Models.ChatModel.DeleteConversation(string! id) -> bool
+Agent.Models.ChatModel.DeleteConversationCommand(object! target) -> void
+Agent.Models.ChatModel.DequeueNext() -> Agent.Core.Models.PendingMessage!
+Agent.Models.ChatModel.DoItCommand(string! inputText) -> System.Threading.Tasks.Task!
+Agent.Models.ChatModel.Enqueue(string! text, System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatAttachment!>! attachments = null) -> Agent.Core.Models.PendingMessage!
+Agent.Models.ChatModel.EnsureActiveConversation() -> Agent.Core.Models.ChatConversation!
+Agent.Models.ChatModel.HasActiveConversation.get -> bool
+Agent.Models.ChatModel.HasOrphanedUserInTranscript.get -> bool
+Agent.Models.ChatModel.HasOrphanedUserInTranscript.set -> void
+Agent.Models.ChatModel.HasPinnedMessage.get -> bool
+Agent.Models.ChatModel.HasResumableRun.get -> bool
+Agent.Models.ChatModel.HasResumableRun.set -> void
+Agent.Models.ChatModel.History.get -> System.Collections.ObjectModel.ObservableCollection<Agent.Core.Models.ChatConversation!>!
+Agent.Models.ChatModel.IsConversationView.get -> bool
+Agent.Models.ChatModel.IsDirty.get -> bool
+Agent.Models.ChatModel.IsHistoryView.get -> bool
+Agent.Models.ChatModel.LastError.get -> string!
+Agent.Models.ChatModel.LoadUiState() -> Agent.Core.Models.UiStateData!
+Agent.Models.ChatModel.MaxInputTokens.get -> int
+Agent.Models.ChatModel.Messages.get -> System.Collections.ObjectModel.ObservableCollection<Agent.Core.Models.ChatMessage!>!
+Agent.Models.ChatModel.Mode.get -> Agent.Core.Models.AgentMode
+Agent.Models.ChatModel.Mode.set -> void
+Agent.Models.ChatModel.NewChatCommand() -> void
+Agent.Models.ChatModel.NotifyTurnCompleted() -> void
+Agent.Models.ChatModel.OpenConversation(string! id, bool markDirty = true) -> bool
+Agent.Models.ChatModel.OpenConversationCommand(object! id) -> void
+Agent.Models.ChatModel.PauseStatus() -> void
+Agent.Models.ChatModel.Pending.get -> System.Collections.ObjectModel.ObservableCollection<Agent.Core.Models.PendingMessage!>!
+Agent.Models.ChatModel.PersistUiState(Agent.Core.Models.MainTab activeTab) -> void
+Agent.Models.ChatModel.Phase.get -> Agent.Core.Models.AgentPhase
+Agent.Models.ChatModel.Phase.set -> void
+Agent.Models.ChatModel.PinnedMessage.get -> Agent.Core.Models.ChatMessage!
+Agent.Models.ChatModel.PromptCacheLost -> System.EventHandler<Agent.Core.Context.PromptCacheLossInfo!>!
+Agent.Models.ChatModel.RecordTokenUsage(Agent.Core.Models.TokenUsage! usage) -> void
+Agent.Models.ChatModel.RefreshHistory() -> void
+Agent.Models.ChatModel.RefreshHistoryCommand() -> void
+Agent.Models.ChatModel.RefreshPinnedMessage() -> void
+Agent.Models.ChatModel.RefreshStatus() -> void
+Agent.Models.ChatModel.RemoveMessage(Agent.Core.Models.ChatMessage! message) -> void
+Agent.Models.ChatModel.ResetConversation() -> void
+Agent.Models.ChatModel.ResolveConversationToOpen(string! id) -> Agent.Core.Models.ChatConversation!
+Agent.Models.ChatModel.RestoreMode(Agent.Core.Models.AgentMode mode) -> void
+Agent.Models.ChatModel.ResumeStatus() -> void
+Agent.Models.ChatModel.SaveHistoryNow() -> void
+Agent.Models.ChatModel.SetChatPromptSink(Agent.Core.Contracts.IChatPromptSink! chatSink) -> void
+Agent.Models.ChatModel.SetContextWindow(int contextWindowSize, int compactThresholdTokens, int maxInputTokens) -> void
+Agent.Models.ChatModel.SetWorkspaceScope(string! workspaceId) -> void
+Agent.Models.ChatModel.ShowConversationView() -> void
+Agent.Models.ChatModel.ShowHistoryView() -> void
+Agent.Models.ChatModel.ShowStatusError(string! message) -> void
+Agent.Models.ChatModel.StartNewChat(bool markDirty = true) -> void
+Agent.Models.ChatModel.StartStatus() -> void
+Agent.Models.ChatModel.StatusElapsedSeconds.get -> int
+Agent.Models.ChatModel.StatusErrorText.get -> string!
+Agent.Models.ChatModel.StatusText.get -> string!
+Agent.Models.ChatModel.StopStatus() -> void
+Agent.Models.ChatModel.SwitchMode(Agent.Core.Models.AgentMode mode) -> void
+Agent.Models.ChatModel.ToggleImportant(string! id) -> bool
+Agent.Models.ChatModel.ToggleImportantCommand(object! target) -> void
+Agent.Models.ChatModel.TurnCompleted -> System.EventHandler!
+Agent.Models.ChatModel.ViewMode.get -> Agent.Core.Models.ChatViewMode
+Agent.Models.ChatModel.ViewMode.set -> void
+Agent.Models.ContextUsageBinder
+Agent.Models.ContextUsageBinder.Attach(Agent.Core.Contracts.ITokenUsageProvider! provider, Agent.Core.Context.ContextBudget! budget) -> void
+Agent.Models.ContextUsageBinder.ContextUsageBinder(Agent.Models.ChatModel! model, System.Threading.SynchronizationContext! uiContext = null) -> void
+Agent.Models.ContextUsageBinder.Detach() -> void
+Agent.Models.CoreHostActions
+Agent.Models.HostActionDefinition
+Agent.Models.HostActionDefinition.Header.get -> string!
+Agent.Models.HostActionDefinition.HostActionDefinition(string! key, string! header, string! toolTip = null, string! materialIconKey = null) -> void
+Agent.Models.HostActionDefinition.Key.get -> string!
+Agent.Models.HostActionDefinition.MaterialIconKey.get -> string!
+Agent.Models.HostActionDefinition.ToolTip.get -> string!
+Agent.Models.IAgentThemeService
+Agent.Models.IAgentThemeService.Apply(bool light) -> void
+Agent.Models.IAgentThemeService.Apply(string! baseTheme) -> void
+Agent.Models.IAgentThemeService.Current.get -> string!
+Agent.Models.IAgentThemeService.Mode.get -> Agent.Models.AgentThemeMode
+Agent.Models.IAgentThemeService.SetMode(Agent.Models.AgentThemeMode mode) -> void
+Agent.Models.IAgentThemeService.ThemeChanged -> System.EventHandler!
+Agent.Models.ModelsAssemblyMarker
+Agent.Models.SettingsModel
+Agent.Models.SettingsModel.AdditionalReadPaths.get -> System.Collections.ObjectModel.ObservableCollection<string!>!
+Agent.Models.SettingsModel.AddReadPathCommand() -> void
+Agent.Models.SettingsModel.AddressByName.get -> bool
+Agent.Models.SettingsModel.AddressByName.set -> void
+Agent.Models.SettingsModel.AllowEditFiles.get -> bool
+Agent.Models.SettingsModel.AllowEditFiles.set -> void
+Agent.Models.SettingsModel.AllowExecuteCommand.get -> bool
+Agent.Models.SettingsModel.AllowExecuteCommand.set -> void
+Agent.Models.SettingsModel.AllowMcp.get -> bool
+Agent.Models.SettingsModel.AllowMcp.set -> void
+Agent.Models.SettingsModel.AllowReadFiles.get -> bool
+Agent.Models.SettingsModel.AllowReadFiles.set -> void
+Agent.Models.SettingsModel.AllowSubagents.get -> bool
+Agent.Models.SettingsModel.AllowSubagents.set -> void
+Agent.Models.SettingsModel.AllowWebFetch.get -> bool
+Agent.Models.SettingsModel.AllowWebFetch.set -> void
+Agent.Models.SettingsModel.ApiKey.get -> string!
+Agent.Models.SettingsModel.ApiKey.set -> void
+Agent.Models.SettingsModel.ApplyProviderDefaults() -> void
+Agent.Models.SettingsModel.AskBeforeEachTool.get -> bool
+Agent.Models.SettingsModel.AskBeforeEachTool.set -> void
+Agent.Models.SettingsModel.AutoCaptureRuntimeExceptions.get -> bool
+Agent.Models.SettingsModel.AutoCaptureRuntimeExceptions.set -> void
+Agent.Models.SettingsModel.AutoCompact.get -> bool
+Agent.Models.SettingsModel.AutoCompact.set -> void
+Agent.Models.SettingsModel.AvailableModels.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Providers.AiModelInfo!>!
+Agent.Models.SettingsModel.AzureApiVersion.get -> string!
+Agent.Models.SettingsModel.AzureApiVersion.set -> void
+Agent.Models.SettingsModel.AzureDeploymentName.get -> string!
+Agent.Models.SettingsModel.AzureDeploymentName.set -> void
+Agent.Models.SettingsModel.BaseTheme.get -> string!
+Agent.Models.SettingsModel.BaseTheme.set -> void
+Agent.Models.SettingsModel.BaseUrl.get -> string!
+Agent.Models.SettingsModel.BaseUrl.set -> void
+Agent.Models.SettingsModel.BrowseChatLogFolderCommand() -> void
+Agent.Models.SettingsModel.CacheHitPricePerMillion.get -> double
+Agent.Models.SettingsModel.CacheHitPricePerMillion.set -> void
+Agent.Models.SettingsModel.CacheLossDropRatioPercent.get -> double
+Agent.Models.SettingsModel.CacheLossDropRatioPercent.set -> void
+Agent.Models.SettingsModel.ChatLogDirectory.get -> string!
+Agent.Models.SettingsModel.ChatLogDirectory.set -> void
+Agent.Models.SettingsModel.ChatLogFilePath.get -> string!
+Agent.Models.SettingsModel.ChatLogFilePath.set -> void
+Agent.Models.SettingsModel.CheckpointsEnabled.get -> bool
+Agent.Models.SettingsModel.CheckpointsEnabled.set -> void
+Agent.Models.SettingsModel.CompactThreshold.get -> double
+Agent.Models.SettingsModel.CompactThreshold.set -> void
+Agent.Models.SettingsModel.CompletionSound.get -> string!
+Agent.Models.SettingsModel.CompletionSound.set -> void
+Agent.Models.SettingsModel.CompletionSoundIndex.get -> int
+Agent.Models.SettingsModel.CompletionSoundIndex.set -> void
+Agent.Models.SettingsModel.ContextWindowSize.get -> int
+Agent.Models.SettingsModel.ContextWindowSize.set -> void
+Agent.Models.SettingsModel.DenySensitiveFiles.get -> bool
+Agent.Models.SettingsModel.DenySensitiveFiles.set -> void
+Agent.Models.SettingsModel.DenyServiceDirectories.get -> bool
+Agent.Models.SettingsModel.DenyServiceDirectories.set -> void
+Agent.Models.SettingsModel.ExportDocumentationCommand() -> void
+Agent.Models.SettingsModel.ExportPromptsCommand() -> void
+Agent.Models.SettingsModel.FilterBuildTestOutput.get -> bool
+Agent.Models.SettingsModel.FilterBuildTestOutput.set -> void
+Agent.Models.SettingsModel.InputPricePerMillion.get -> double
+Agent.Models.SettingsModel.InputPricePerMillion.set -> void
+Agent.Models.SettingsModel.IsApiKeyVisible.get -> bool
+Agent.Models.SettingsModel.IsAzureVisible.get -> bool
+Agent.Models.SettingsModel.IsModelPickerVisible.get -> bool
+Agent.Models.SettingsModel.KeepRecentMessages.get -> int
+Agent.Models.SettingsModel.KeepRecentMessages.set -> void
+Agent.Models.SettingsModel.Load() -> void
+Agent.Models.SettingsModel.LogFilePath.get -> string!
+Agent.Models.SettingsModel.LogFilePath.set -> void
+Agent.Models.SettingsModel.MaxIterations.get -> int
+Agent.Models.SettingsModel.MaxIterations.set -> void
+Agent.Models.SettingsModel.MaxStagnantRepeats.get -> int
+Agent.Models.SettingsModel.MaxStagnantRepeats.set -> void
+Agent.Models.SettingsModel.McpServersJson.get -> string!
+Agent.Models.SettingsModel.McpServersJson.set -> void
+Agent.Models.SettingsModel.MemoryBankMode.get -> string!
+Agent.Models.SettingsModel.MemoryBankMode.set -> void
+Agent.Models.SettingsModel.MemoryBankModeIndex.get -> int
+Agent.Models.SettingsModel.MemoryBankModeIndex.set -> void
+Agent.Models.SettingsModel.MicrophoneDeviceNumber.get -> int
+Agent.Models.SettingsModel.MicrophoneDeviceNumber.set -> void
+Agent.Models.SettingsModel.Model.get -> string!
+Agent.Models.SettingsModel.Model.set -> void
+Agent.Models.SettingsModel.NativeToolGroups.get -> System.Collections.Generic.IReadOnlyList<Agent.Models.AgentToolToggleGroup!>!
+Agent.Models.SettingsModel.NoRetryOn4xx.get -> bool
+Agent.Models.SettingsModel.NoRetryOn4xx.set -> void
+Agent.Models.SettingsModel.OpenChatLogCommand() -> void
+Agent.Models.SettingsModel.OpenChatLogFolderCommand() -> void
+Agent.Models.SettingsModel.OpenLogCommand() -> void
+Agent.Models.SettingsModel.OutputPricePerMillion.get -> double
+Agent.Models.SettingsModel.OutputPricePerMillion.set -> void
+Agent.Models.SettingsModel.PlayCompletionSound.get -> bool
+Agent.Models.SettingsModel.PlayCompletionSound.set -> void
+Agent.Models.SettingsModel.PrimaryHex.get -> string!
+Agent.Models.SettingsModel.PrimaryHex.set -> void
+Agent.Models.SettingsModel.ProviderDisplayName.get -> string!
+Agent.Models.SettingsModel.ProviderId.get -> string!
+Agent.Models.SettingsModel.ProviderId.set -> void
+Agent.Models.SettingsModel.ProviderIndex.get -> int
+Agent.Models.SettingsModel.ProviderIndex.set -> void
+Agent.Models.SettingsModel.ProxyEnabled.get -> bool
+Agent.Models.SettingsModel.ProxyEnabled.set -> void
+Agent.Models.SettingsModel.ProxyHost.get -> string!
+Agent.Models.SettingsModel.ProxyHost.set -> void
+Agent.Models.SettingsModel.ProxyPassword.get -> string!
+Agent.Models.SettingsModel.ProxyPassword.set -> void
+Agent.Models.SettingsModel.ProxyPort.get -> int
+Agent.Models.SettingsModel.ProxyPort.set -> void
+Agent.Models.SettingsModel.ProxyUsername.get -> string!
+Agent.Models.SettingsModel.ProxyUsername.set -> void
+Agent.Models.SettingsModel.ReasoningEffort.get -> string!
+Agent.Models.SettingsModel.ReasoningEffort.set -> void
+Agent.Models.SettingsModel.ReasoningEffortIndex.get -> int
+Agent.Models.SettingsModel.ReasoningEffortIndex.set -> void
+Agent.Models.SettingsModel.RefreshPromptsFromDiskCommand() -> void
+Agent.Models.SettingsModel.ReloadWorkspaceScope() -> void
+Agent.Models.SettingsModel.RemoveReadPathCommand() -> void
+Agent.Models.SettingsModel.ReserveFraction.get -> double
+Agent.Models.SettingsModel.ReserveFraction.set -> void
+Agent.Models.SettingsModel.RetryBaseDelaySeconds.get -> int
+Agent.Models.SettingsModel.RetryBaseDelaySeconds.set -> void
+Agent.Models.SettingsModel.RetryMaxDelaySeconds.get -> int
+Agent.Models.SettingsModel.RetryMaxDelaySeconds.set -> void
+Agent.Models.SettingsModel.RetryTimeoutMinutes.get -> int
+Agent.Models.SettingsModel.RetryTimeoutMinutes.set -> void
+Agent.Models.SettingsModel.RoslynSemanticsEnabled.get -> bool
+Agent.Models.SettingsModel.RoslynSemanticsEnabled.set -> void
+Agent.Models.SettingsModel.SaveSettingsCommand() -> void
+Agent.Models.SettingsModel.SecondaryHex.get -> string!
+Agent.Models.SettingsModel.SecondaryHex.set -> void
+Agent.Models.SettingsModel.SelectedReadPath.get -> string!
+Agent.Models.SettingsModel.SelectedReadPath.set -> void
+Agent.Models.SettingsModel.SettingsModel(Agent.Core.Contracts.ISettingsStore! settingsStore, Agent.Core.Contracts.IWorkspaceLogSettingsStore! workspaceLogStore = null, Agent.Core.Contracts.IWorkspaceProvider! workspaceProvider = null, Agent.Core.Contracts.ISecretsStore! secretsStore = null, System.Func<Agent.Core.Contracts.IAiProvider!>! aiProvider = null, Agent.Core.Contracts.IFolderPicker! folderPicker = null, Agent.Core.Contracts.ISolutionPathProvider! solutionPathProvider = null, Agent.Core.Contracts.IFileWriter! fileWriter = null, Agent.Core.Contracts.IFileOpener! fileOpener = null, System.Func<string!>! logFilePathResolver = null, System.Func<string!>! chatLogFilePathResolver = null, System.Func<string!>! conversationChatLogFilePathResolver = null, Agent.Core.Contracts.IAgentLogger! logger = null) -> void
+Agent.Models.SettingsModel.SettingsSaved -> System.EventHandler!
+Agent.Models.SettingsModel.ShowControls.get -> bool
+Agent.Models.SettingsModel.ShowControls.set -> void
+Agent.Models.SettingsModel.SkillsPath.get -> string!
+Agent.Models.SettingsModel.SkillsPath.set -> void
+Agent.Models.SettingsModel.SpeechAutoSend.get -> bool
+Agent.Models.SettingsModel.SpeechAutoSend.set -> void
+Agent.Models.SettingsModel.SpeechToTextLanguage.get -> string!
+Agent.Models.SettingsModel.SpeechToTextLanguage.set -> void
+Agent.Models.SettingsModel.SpeechToTextModel.get -> string!
+Agent.Models.SettingsModel.SpeechToTextModel.set -> void
+Agent.Models.SettingsModel.SpeechToTextProvider.get -> string!
+Agent.Models.SettingsModel.SpeechToTextProvider.set -> void
+Agent.Models.SettingsModel.SpeechToTextProviderIndex.get -> int
+Agent.Models.SettingsModel.SpeechToTextProviderIndex.set -> void
+Agent.Models.SettingsModel.StagnantLoopNudge.get -> bool
+Agent.Models.SettingsModel.StagnantLoopNudge.set -> void
+Agent.Models.SettingsModel.SubagentMaxDepth.get -> int
+Agent.Models.SettingsModel.SubagentMaxDepth.set -> void
+Agent.Models.SettingsModel.SubagentMaxIterations.get -> int
+Agent.Models.SettingsModel.SubagentMaxIterations.set -> void
+Agent.Models.SettingsModel.Temperature.get -> double
+Agent.Models.SettingsModel.Temperature.set -> void
+Agent.Models.SettingsModel.TemperatureText.get -> string!
+Agent.Models.SettingsModel.ThemeIndex.get -> int
+Agent.Models.SettingsModel.ThemeIndex.set -> void
+Agent.Models.SettingsModel.ThemeMode.get -> string!
+Agent.Models.SettingsModel.ThemeMode.set -> void
+Agent.Models.SettingsModel.ThemeModeIndex.get -> int
+Agent.Models.SettingsModel.ThemeModeIndex.set -> void
+Agent.Models.SettingsModel.TimeoutSeconds.get -> int
+Agent.Models.SettingsModel.TimeoutSeconds.set -> void
+Agent.Models.SettingsModel.ToolCallingMode.get -> string!
+Agent.Models.SettingsModel.ToolCallingMode.set -> void
+Agent.Models.SettingsModel.ToolCallingModeIndex.get -> int
+Agent.Models.SettingsModel.ToolCallingModeIndex.set -> void
+Agent.Models.SettingsModel.ToolResultMaxChars.get -> int
+Agent.Models.SettingsModel.ToolResultMaxChars.set -> void
+Agent.Models.SettingsModel.ToSettingsData() -> Agent.Core.Services.SettingsData!
+Agent.Models.SettingsModel.UserName.get -> string!
+Agent.Models.SettingsModel.UserName.set -> void
+Agent.Models.SettingsModel.UseToolRole.get -> bool
+Agent.Models.SettingsModel.UseToolRole.set -> void
+Agent.Models.SettingsModel.VoskModelPath.get -> string!
+Agent.Models.SettingsModel.VoskModelPath.set -> void
+Agent.Models.SettingsRuntimeProvider
+Agent.Models.SettingsRuntimeProvider.Budget.get -> Agent.Core.Context.ContextBudget!
+Agent.Models.SettingsRuntimeProvider.CompactSystemPrompt.get -> string!
+Agent.Models.SettingsRuntimeProvider.ConversationId.get -> string!
+Agent.Models.SettingsRuntimeProvider.ConversationId.set -> void
+Agent.Models.SettingsRuntimeProvider.CreateRunner() -> Agent.Core.AgentTools.AgentRunner!
+Agent.Models.SettingsRuntimeProvider.SettingsRuntimeProvider(Agent.Models.SettingsModel! settings, Agent.Core.AgentTools.AgentToolRegistry! registry = null, System.Func<Agent.Core.Models.AgentMode, string!>! systemPromptFactory = null, string! compactSystemPrompt = null, System.Func<Agent.Core.Services.SettingsData!, Agent.Core.Contracts.IAiProvider!>! aiProviderFactory = null, Agent.Core.AgentTools.NativeToolHostDependencies! dependencies = null, System.Action<Agent.Core.AgentTools.AgentToolRegistry!>! configureRegistry = null, Agent.Core.Contracts.ISolutionPathProvider! solutionPathProvider = null, System.Func<Newtonsoft.Json.Linq.JObject!, System.Threading.CancellationToken, System.Threading.Tasks.Task<string!>!>! askQuestion = null, Agent.Core.Contracts.IAgentLogger! logger = null) -> void
+Agent.Models.ThemeModeState
+Agent.Models.ThemeModeState.AcceptsHostApply.get -> bool
+Agent.Models.ThemeModeState.AcceptsToolkitApply.get -> bool
+Agent.Models.ThemeModeState.Current.get -> string!
+Agent.Models.ThemeModeState.Mode.get -> Agent.Models.AgentThemeMode
+Agent.Models.ThemeModeState.Record(string! name) -> void
+Agent.Models.ThemeModeState.SetMode(Agent.Models.AgentThemeMode mode) -> void
+Agent.Models.ThemeModeState.ThemeModeState() -> void
+Agent.Models.ThemeModeState.TryChange(string! name) -> bool
+Agent.Models.ToolkitChatConfiguration
+Agent.Models.ToolkitChatConfiguration.AppDataDirectory.get -> string!
+Agent.Models.ToolkitChatConfiguration.AppDataDirectory.set -> void
+Agent.Models.ToolkitChatConfiguration.ChatLogFilePathResolver.get -> System.Func<string!>!
+Agent.Models.ToolkitChatConfiguration.ChatLogFilePathResolver.set -> void
+Agent.Models.ToolkitChatConfiguration.CheckpointIntegration.get -> Agent.Core.Checkpoints.ICheckpointHostIntegration!
+Agent.Models.ToolkitChatConfiguration.CheckpointIntegration.set -> void
+Agent.Models.ToolkitChatConfiguration.ConversationChatLogFilePathResolver.get -> System.Func<string!>!
+Agent.Models.ToolkitChatConfiguration.ConversationChatLogFilePathResolver.set -> void
+Agent.Models.ToolkitChatConfiguration.FileOpener.get -> Agent.Core.Contracts.IFileOpener!
+Agent.Models.ToolkitChatConfiguration.FileOpener.set -> void
+Agent.Models.ToolkitChatConfiguration.FileWriter.get -> Agent.Core.Contracts.IFileWriter!
+Agent.Models.ToolkitChatConfiguration.FileWriter.set -> void
+Agent.Models.ToolkitChatConfiguration.FolderPicker.get -> Agent.Core.Contracts.IFolderPicker!
+Agent.Models.ToolkitChatConfiguration.FolderPicker.set -> void
+Agent.Models.ToolkitChatConfiguration.HistoryStore.get -> Agent.Core.Contracts.IChatHistoryStore!
+Agent.Models.ToolkitChatConfiguration.HistoryStore.set -> void
+Agent.Models.ToolkitChatConfiguration.HostActionDefinitions.get -> System.Collections.Generic.IReadOnlyList<Agent.Models.HostActionDefinition!>!
+Agent.Models.ToolkitChatConfiguration.HostActionDefinitions.set -> void
+Agent.Models.ToolkitChatConfiguration.HostActions.get -> Agent.Core.Contracts.IChatHostActions!
+Agent.Models.ToolkitChatConfiguration.HostActions.set -> void
+Agent.Models.ToolkitChatConfiguration.LogFilePathResolver.get -> System.Func<string!>!
+Agent.Models.ToolkitChatConfiguration.LogFilePathResolver.set -> void
+Agent.Models.ToolkitChatConfiguration.Logger.get -> Agent.Core.Contracts.IAgentLogger!
+Agent.Models.ToolkitChatConfiguration.Logger.set -> void
+Agent.Models.ToolkitChatConfiguration.McpServers.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Mcp.McpServerConfig!>!
+Agent.Models.ToolkitChatConfiguration.McpServers.set -> void
+Agent.Models.ToolkitChatConfiguration.McpServersJson.get -> string!
+Agent.Models.ToolkitChatConfiguration.McpServersJson.set -> void
+Agent.Models.ToolkitChatConfiguration.NativeToolDependencies.get -> Agent.Core.AgentTools.NativeToolHostDependencies!
+Agent.Models.ToolkitChatConfiguration.NativeToolDependencies.set -> void
+Agent.Models.ToolkitChatConfiguration.RegisterTools.get -> System.Action<Agent.Core.AgentTools.AgentToolRegistry!>!
+Agent.Models.ToolkitChatConfiguration.RegisterTools.set -> void
+Agent.Models.ToolkitChatConfiguration.RuntimeProvider.get -> Agent.Core.Contracts.IAgentRuntimeProvider!
+Agent.Models.ToolkitChatConfiguration.RuntimeProvider.set -> void
+Agent.Models.ToolkitChatConfiguration.SettingsStore.get -> Agent.Core.Contracts.ISettingsStore!
+Agent.Models.ToolkitChatConfiguration.SettingsStore.set -> void
+Agent.Models.ToolkitChatConfiguration.ThemeService.get -> Agent.Models.IAgentThemeService!
+Agent.Models.ToolkitChatConfiguration.ThemeService.set -> void
+Agent.Models.ToolkitChatConfiguration.ToolkitChatConfiguration() -> void
+Agent.Models.ToolkitChatConfiguration.UiStateStore.get -> Agent.Core.Contracts.IUiStateStore!
+Agent.Models.ToolkitChatConfiguration.UiStateStore.set -> void
+Agent.Models.ToolkitChatConfiguration.WorkspaceProvider.get -> Agent.Core.Contracts.IWorkspaceProvider!
+Agent.Models.ToolkitChatConfiguration.WorkspaceProvider.set -> void
+Agent.Models.ToolkitChatContext
+Agent.Models.ToolkitChatContext.AppDataDirectory.get -> string!
+Agent.Models.ToolkitChatContext.AppDataDirectory.set -> void
+Agent.Models.ToolkitChatContext.Chat.get -> Agent.Models.ChatModel!
+Agent.Models.ToolkitChatContext.Chat.set -> void
+Agent.Models.ToolkitChatContext.CheckpointIntegration.get -> Agent.Core.Checkpoints.ICheckpointHostIntegration!
+Agent.Models.ToolkitChatContext.CheckpointIntegration.set -> void
+Agent.Models.ToolkitChatContext.HistoryStore.get -> Agent.Core.Contracts.IChatHistoryStore!
+Agent.Models.ToolkitChatContext.HistoryStore.set -> void
+Agent.Models.ToolkitChatContext.HostActionDefinitions.get -> System.Collections.Generic.IReadOnlyList<Agent.Models.HostActionDefinition!>!
+Agent.Models.ToolkitChatContext.HostActionDefinitions.set -> void
+Agent.Models.ToolkitChatContext.HostActions.get -> Agent.Core.Contracts.IChatHostActions!
+Agent.Models.ToolkitChatContext.HostActions.set -> void
+Agent.Models.ToolkitChatContext.McpServers.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.Mcp.McpServerConfig!>!
+Agent.Models.ToolkitChatContext.McpServers.set -> void
+Agent.Models.ToolkitChatContext.McpServersJson.get -> string!
+Agent.Models.ToolkitChatContext.McpServersJson.set -> void
+Agent.Models.ToolkitChatContext.NativeToolDependencies.get -> Agent.Core.AgentTools.NativeToolHostDependencies!
+Agent.Models.ToolkitChatContext.NativeToolDependencies.set -> void
+Agent.Models.ToolkitChatContext.RegisterTools.get -> System.Action<Agent.Core.AgentTools.AgentToolRegistry!>!
+Agent.Models.ToolkitChatContext.RegisterTools.set -> void
+Agent.Models.ToolkitChatContext.RuntimeProvider.get -> Agent.Core.Contracts.IAgentRuntimeProvider!
+Agent.Models.ToolkitChatContext.RuntimeProvider.set -> void
+Agent.Models.ToolkitChatContext.Settings.get -> Agent.Models.SettingsModel!
+Agent.Models.ToolkitChatContext.Settings.set -> void
+Agent.Models.ToolkitChatContext.SettingsStore.get -> Agent.Core.Contracts.ISettingsStore!
+Agent.Models.ToolkitChatContext.SettingsStore.set -> void
+Agent.Models.ToolkitChatContext.ThemeService.get -> Agent.Models.IAgentThemeService!
+Agent.Models.ToolkitChatContext.ThemeService.set -> void
+Agent.Models.ToolkitChatContext.ToolkitChatContext() -> void
+Agent.Models.ToolkitChatContext.UiStateStore.get -> Agent.Core.Contracts.IUiStateStore!
+Agent.Models.ToolkitChatContext.UiStateStore.set -> void
+Agent.Models.ToolkitHostFactory
+const Agent.Models.CoreHostActions.BuildErrorsKey = "BuildErrors" -> string!
+const Agent.Models.CoreHostActions.CommitKey = "Commit" -> string!
+const Agent.Models.CoreHostActions.CreateRobotKey = "CreateRobot" -> string!
+override Agent.Models.ChatModel.Closing() -> void
+override Agent.Models.ChatModel.Run() -> void
+override Agent.Models.SettingsModel.Run() -> void
+static Agent.Models.CoreHostActions.All.get -> System.Collections.Generic.IReadOnlyList<Agent.Models.HostActionDefinition!>!
+static Agent.Models.CoreHostActions.BuildErrors.get -> Agent.Models.HostActionDefinition!
+static Agent.Models.CoreHostActions.Commit.get -> Agent.Models.HostActionDefinition!
+static Agent.Models.CoreHostActions.CreateRobot.get -> Agent.Models.HostActionDefinition!
+static Agent.Models.ModelsAssemblyMarker.ModelBaseType.get -> System.Type!
+static Agent.Models.ToolkitHostFactory.Build(Agent.Models.ToolkitChatConfiguration! config) -> Agent.Models.ToolkitChatContext!
+static Agent.Models.ToolkitHostFactory.DefaultAppDataDirectory.get -> string!
+static readonly Agent.Models.SettingsModel.CompletionSoundOptions -> System.Collections.Generic.IReadOnlyList<string!>!

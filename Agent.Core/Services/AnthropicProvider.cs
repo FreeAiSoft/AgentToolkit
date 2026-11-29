@@ -19,7 +19,7 @@ namespace Agent.Core.Services
     /// Anthropic (Claude) provider: POST {BaseUrl}/v1/messages with the Messages API.
     /// Supports native tool calling, prompt caching (system block) and extended thinking.
     /// </summary>
-    public class AnthropicProvider : IAiProvider, IStreamingAiProvider, ITokenUsageProvider, IMessageNotifier, IPromptNotifier, IRetryNotifier, IPromptReloadable, IChatResponseNotifier
+    internal sealed class AnthropicProvider : IAiProvider, IStreamingAiProvider, ITokenUsageProvider, IMessageNotifier, IPromptNotifier, IRetryNotifier, IPromptReloadable, IChatResponseNotifier
     {
         private const string AnthropicVersion = "2023-06-01";
 

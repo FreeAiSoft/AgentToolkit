@@ -64,6 +64,11 @@ namespace Agent.Models
                 UiStateStore = config.UiStateStore,
                 RuntimeProvider = config.RuntimeProvider,
                 HostActions = config.HostActions,
+                ThemeService = config.ThemeService,
+                McpServersJson = config.McpServersJson,
+                McpServers = config.McpServers,
+                CheckpointIntegration = config.CheckpointIntegration,
+                HostActionDefinitions = config.HostActionDefinitions,
                 NativeToolDependencies = config.NativeToolDependencies,
                 RegisterTools = config.RegisterTools,
                 AppDataDirectory = appDataDirectory

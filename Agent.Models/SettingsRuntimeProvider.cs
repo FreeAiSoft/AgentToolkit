@@ -16,7 +16,7 @@ namespace Agent.Models
     /// real <see cref="AgentRunner"/> from the current <see cref="SettingsModel"/> — provider,
     /// tool-calling protocol, permissions and context budget — so a host that does not inject a
     /// custom runtime uses the configured OpenAI-compatible/Anthropic provider instead of the
-    /// deterministic <see cref="StubAiProvider"/>. By default the registry is the full native tool catalog.
+    /// deterministic offline stub provider. By default the registry is the full native tool catalog.
     /// Hosts can pass their own registry, override the native-tool dependencies or register extra tools.
     /// </summary>
     public sealed class SettingsRuntimeProvider : IAgentRuntimeProvider, IConversationTranscriptScope

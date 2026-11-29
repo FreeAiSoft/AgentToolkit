@@ -12,7 +12,7 @@ namespace Agent.Core.Services
     /// Deterministic AI provider stub (offline/demo mode). Provides generic chat
     /// responses only; RPA capabilities live in <c>StubRpaAiProvider</c> (Agent.Rpa).
     /// </summary>
-    public class StubAiProvider : IAiProvider, IChatResponseNotifier
+    internal sealed class StubAiProvider : IAiProvider, IChatResponseNotifier
     {
         /// <summary>Raised after each completed response is returned to the caller.</summary>
         public event EventHandler<ChatResponseEventArgs> ResponseReceived;

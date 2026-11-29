@@ -1,7 +1,7 @@
 namespace Agent.Core.Services
 {
     /// <summary>Options for the Anthropic (Claude) Messages API handler.</summary>
-    public class AnthropicOptions : AiProviderOptions
+    internal sealed class AnthropicOptions : AiProviderOptions
     {
         public AnthropicOptions()
         {

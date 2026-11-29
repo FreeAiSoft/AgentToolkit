@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -18,7 +18,7 @@ using Agent.Core.Models;
 
 namespace Agent.Core.Services
 {
-    public class OpenAiOptions : AiProviderOptions
+    internal sealed class OpenAiOptions : AiProviderOptions
     {
         public OpenAiOptions()
         {
@@ -46,11 +46,11 @@ namespace Agent.Core.Services
     /// OpenAI-compatible provider: POST {BaseUrl}/chat/completions.
     /// Interoperable with OpenAI, Azure OpenAI (compatible endpoint), Ollama, LM Studio, and vLLM.
     /// </summary>
-    public class OpenAiCompatibleProvider : IAiProvider, ITokenUsageProvider, IMessageNotifier, IRetryNotifier, IPromptReloadable, IStreamingAiProvider, IPromptNotifier, IChatResponseNotifier
+    internal sealed class OpenAiCompatibleProvider : IAiProvider, ITokenUsageProvider, IMessageNotifier, IRetryNotifier, IPromptReloadable, IStreamingAiProvider, IPromptNotifier, IChatResponseNotifier
     {
         private readonly HttpClient _http;
-        protected readonly OpenAiOptions _options;
-        protected PromptSet _prompts;
+        private readonly OpenAiOptions _options;
+        private PromptSet _prompts;
         private readonly TokenUsage _totalUsage = new TokenUsage();
         private readonly object _usageLock = new object();
 
@@ -88,7 +88,7 @@ namespace Agent.Core.Services
         }
 
         /// <summary>Re-reads all prompt templates from the prompts directory on disk.</summary>
-        public virtual void ReloadPromptsFromDisk()
+        public void ReloadPromptsFromDisk()
         {
             _prompts = PromptSet.Load(_options.PromptsPath);
         }
@@ -480,12 +480,12 @@ namespace Agent.Core.Services
             FinalizeToolCalls(toolCalls, toolAcc);
         }
 
-        protected async Task<string> CompleteAsync(string userMessage, CancellationToken cancellationToken, bool notifyMessageSent = true)
+        private async Task<string> CompleteAsync(string userMessage, CancellationToken cancellationToken, bool notifyMessageSent = true)
         {
             return await CompleteAsync(userMessage, _prompts.SystemPrompt, cancellationToken, notifyMessageSent).ConfigureAwait(false);
         }
 
-        protected async Task<string> CompleteAsync(string userMessage, string systemPrompt, CancellationToken cancellationToken, bool notifyMessageSent = true)
+        private async Task<string> CompleteAsync(string userMessage, string systemPrompt, CancellationToken cancellationToken, bool notifyMessageSent = true)
         {
             if (notifyMessageSent)
                 RaiseMessageSent("user", userMessage);
@@ -1014,12 +1014,12 @@ namespace Agent.Core.Services
             return (_options.BaseUrl ?? "https://api.openai.com/v1").TrimEnd('/') + "/chat/completions";
         }
 
-        protected static JObject ParseJson(string content)
+        private static JObject ParseJson(string content)
         {
             return JObject.Parse(CleanContent(content));
         }
 
-        protected static JArray ParseArray(string content)
+        private static JArray ParseArray(string content)
         {
             return JArray.Parse(CleanContent(content));
         }

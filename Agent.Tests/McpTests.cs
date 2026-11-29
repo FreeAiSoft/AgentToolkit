@@ -571,6 +571,55 @@ namespace Agent.Tests
         }
     }
 
+    [TestFixture]
+    public class McpServerManagerTests
+    {
+        [Test]
+        public async Task ConnectAsync_EmptyJson_ReturnsEmpty()
+        {
+            var result = await McpServerManager.ConnectAsync("", CancellationToken.None);
+
+            Assert.That(result.Clients, Is.Empty);
+            Assert.That(result.Tools, Is.Empty);
+            Assert.That(result.Errors, Is.Empty);
+        }
+
+        [Test]
+        public async Task ConnectAsync_NullConfigs_ReturnsEmpty()
+        {
+            var result = await McpServerManager.ConnectAsync((IReadOnlyList<McpServerConfig>)null, CancellationToken.None);
+
+            Assert.That(result.Clients, Is.Empty);
+            Assert.That(result.Tools, Is.Empty);
+            Assert.That(result.Errors, Is.Empty);
+        }
+
+        [Test]
+        public async Task ConnectAsync_SkipsDisabledServers()
+        {
+            var result = await McpServerManager.ConnectAsync(
+                new[] { new McpServerConfig { Name = "off", Command = "x", Disabled = true } },
+                CancellationToken.None);
+
+            Assert.That(result.Clients, Is.Empty);
+            Assert.That(result.Tools, Is.Empty);
+            Assert.That(result.Errors, Is.Empty);
+        }
+
+        [Test]
+        public async Task ConnectAsync_FailedServer_CollectsErrorAndDoesNotThrow()
+        {
+            var result = await McpServerManager.ConnectAsync(
+                new[] { new McpServerConfig { Name = "broken", Command = "" } },
+                CancellationToken.None);
+
+            Assert.That(result.Clients, Is.Empty);
+            Assert.That(result.Tools, Is.Empty);
+            Assert.That(result.Errors, Has.Count.EqualTo(1));
+            Assert.That(result.Errors[0], Does.Contain("broken"));
+        }
+    }
+
     internal static class McpTestHelpers
     {
         public static McpClient NewInitializedClient(FakeMcpTransport transport)

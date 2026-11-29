@@ -1,0 +1,61 @@
+Agent.Mvvm.BaseEntity
+Agent.Mvvm.BaseEntity.BaseEntity() -> void
+Agent.Mvvm.BaseEntity.IsPropertyChangedNull.get -> bool
+Agent.Mvvm.BaseEntity.OnPropertyChanged(string prop = "") -> void
+Agent.Mvvm.BaseEntity.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler
+Agent.Mvvm.BaseEntity.SetProperty<T>(ref T storage, T value, string propertyName = null) -> bool
+Agent.Mvvm.BaseModel
+Agent.Mvvm.BaseModel.BaseModel() -> void
+Agent.Mvvm.BaseModel.IsPropertyChangedNull.get -> bool
+Agent.Mvvm.BaseModel.Notify -> System.EventHandler<Agent.Mvvm.Notify>
+Agent.Mvvm.BaseModel.NotifyMessage(Agent.Mvvm.Notify notify) -> void
+Agent.Mvvm.BaseModel.OnPropertyChanged(string prop = "") -> void
+Agent.Mvvm.BaseModel.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler
+Agent.Mvvm.BaseModel.SendCommand(object parameters) -> void
+Agent.Mvvm.BaseModel.SetProperty<T>(ref T storage, T value, string propertyName = null) -> bool
+Agent.Mvvm.BaseModel.ShowDialog -> System.EventHandler<string>
+Agent.Mvvm.BaseModel.ShowDialogMessage(string message) -> void
+Agent.Mvvm.BaseModel.ViewModel.get -> Agent.Mvvm.BaseViewModel
+Agent.Mvvm.BaseModel.ViewModel.set -> void
+Agent.Mvvm.BaseViewModel
+Agent.Mvvm.BaseViewModel.BaseViewModel() -> void
+Agent.Mvvm.BaseViewModel.Cmd.get -> Agent.Mvvm.RelayCommand
+Agent.Mvvm.BaseViewModel.CommandHandler
+Agent.Mvvm.BaseViewModel.Model.get -> Agent.Mvvm.BaseModel
+Agent.Mvvm.BaseViewModel.Model.set -> void
+Agent.Mvvm.BaseViewModel.SendCommand -> Agent.Mvvm.BaseViewModel.CommandHandler
+Agent.Mvvm.BaseViewModel.SetModel(Agent.Mvvm.BaseModel model, Agent.Mvvm.IView view) -> void
+Agent.Mvvm.BaseViewModel.View.get -> Agent.Mvvm.IView
+Agent.Mvvm.BaseViewModel.View.set -> void
+Agent.Mvvm.IView
+Agent.Mvvm.IView.NotifyMessage(Agent.Mvvm.Notify notify) -> void
+Agent.Mvvm.IView.Show() -> void
+Agent.Mvvm.IView.ShowDialog() -> bool?
+Agent.Mvvm.IView.ShowDialogMessage(string message) -> bool?
+Agent.Mvvm.Notify
+Agent.Mvvm.Notify.Message.get -> string
+Agent.Mvvm.Notify.Message.set -> void
+Agent.Mvvm.Notify.Notify() -> void
+Agent.Mvvm.Notify.NotifyLevel.get -> Agent.Mvvm.NotifyLevel
+Agent.Mvvm.Notify.NotifyLevel.set -> void
+Agent.Mvvm.NotifyLevel
+Agent.Mvvm.NotifyLevel.Error = 4 -> Agent.Mvvm.NotifyLevel
+Agent.Mvvm.NotifyLevel.Info = 1 -> Agent.Mvvm.NotifyLevel
+Agent.Mvvm.NotifyLevel.Success = 2 -> Agent.Mvvm.NotifyLevel
+Agent.Mvvm.NotifyLevel.Trace = 0 -> Agent.Mvvm.NotifyLevel
+Agent.Mvvm.NotifyLevel.Warning = 3 -> Agent.Mvvm.NotifyLevel
+Agent.Mvvm.RelayCommand
+Agent.Mvvm.RelayCommand.CanExecute(object parameter) -> bool
+Agent.Mvvm.RelayCommand.CanExecuteChanged -> System.EventHandler
+Agent.Mvvm.RelayCommand.Execute(object parameter) -> void
+Agent.Mvvm.RelayCommand.RaiseCanExecuteChanged() -> void
+Agent.Mvvm.RelayCommand.RelayCommand(System.Action<object> execute, System.Func<object, bool> canExecute = null) -> void
+Agent.Mvvm.ViewMode
+Agent.Mvvm.ViewMode.Show = 0 -> Agent.Mvvm.ViewMode
+Agent.Mvvm.ViewMode.ShowDialog = 1 -> Agent.Mvvm.ViewMode
+virtual Agent.Mvvm.BaseModel.AfterLoaded() -> void
+virtual Agent.Mvvm.BaseModel.Closing() -> void
+virtual Agent.Mvvm.BaseModel.Loaded() -> void
+virtual Agent.Mvvm.BaseModel.Run() -> void
+virtual Agent.Mvvm.BaseViewModel.CommandHandler.Invoke(object parameters) -> void
+virtual Agent.Mvvm.BaseViewModel.InitializeViewModel() -> void

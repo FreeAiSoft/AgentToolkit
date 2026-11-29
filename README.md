@@ -59,6 +59,25 @@ host. Every seam is overridable (`AppDataDirectory`, `SettingsStore`, `HistorySt
 `WorkspaceProvider`, `RuntimeProvider`, `HostActions`, `Host`, `Logger`), and host content is
 added through `AddHostTab(...)` and `InsertSettingsSection(...)`.
 
+## Stable public API & breaking changes
+
+The public surface is versioned and locked by `Microsoft.CodeAnalysis.PublicApiAnalyzers`
+(`PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt` in each toolkit project).
+
+- **Additive only in minor/patch.** New types/members are allowed; existing members keep their
+  signature and behavior.
+- **Deprecate → keep → remove only in major.** Obsolete APIs are marked `[Obsolete]`, kept
+  functional through the current major, and deleted only in the next major release.
+
+The stable surface includes the core contracts (`IAiProvider`, `IAgentRuntimeProvider`,
+`IChatHostActions`, `IAgentTool`, `AgentToolRegistry`, `McpServerManager`, `ICheckpointService`),
+the `Agent.Models` host factory/seams (`ToolkitHostFactory`, `ToolkitChatConfiguration`,
+`ToolkitChatContext`, `IAgentThemeService`) and the shared WPF controls (`ChatControl`,
+`SettingsControl`, `AgentTabControl`, `AgentChatControl`, `HostActionBar`,
+`MaterialIconGalleryControl`). The legacy `IChatHost` contract is `[Obsolete]`.
+
+Full policy and the complete list: [`docs/versioning-and-public-api.md`](docs/versioning-and-public-api.md).
+
 ## Publishing
 
 ```

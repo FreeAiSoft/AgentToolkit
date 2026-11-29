@@ -60,6 +60,9 @@ namespace Agent.Toolkit.Wpf.Controls
         /// <summary>Host-specific actions override; null selects the no-op actions.</summary>
         public IChatHostActions HostActions { get; set; }
 
+        /// <summary>Theme service override; null selects the shared <see cref="AgentThemeManager"/> facade.</summary>
+        public IAgentThemeService ThemeService { get; set; }
+
         /// <summary>Full <see cref="IChatHostSession"/> override; null builds a standalone host.</summary>
         public IChatHostSession Host { get; set; }
 
@@ -108,6 +111,7 @@ namespace Agent.Toolkit.Wpf.Controls
 
         public bool TrySelectTab(string key) => Tabs.TrySelectTab(key);
 
+#pragma warning disable CS0618
         public event EventHandler<string> VoiceError
         {
             add { ChatPanel.VoiceError += value; }
@@ -119,6 +123,7 @@ namespace Agent.Toolkit.Wpf.Controls
             add { ChatPanel.PromptCacheLost += value; }
             remove { ChatPanel.PromptCacheLost -= value; }
         }
+#pragma warning restore CS0618
 
         /// <summary>Builds the chat/settings graph. Idempotent; also runs automatically on Loaded.</summary>
         public void Run() => EnsureInitialized();
@@ -223,6 +228,7 @@ namespace Agent.Toolkit.Wpf.Controls
                 NativeToolDependencies = NativeToolDependencies,
                 RegisterTools = RegisterTools,
                 HostActions = HostActions,
+                ThemeService = ThemeService ?? AgentThemeManager.Service,
                 Logger = Logger,
                 FileOpener = FileOpener,
                 FileWriter = FileWriter,

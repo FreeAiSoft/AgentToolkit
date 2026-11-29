@@ -29,8 +29,9 @@ namespace Agent.Toolkit.Wpf.Controls
     /// <summary>
     /// Generic agent chat view: toolbar, history, message list, input box, Permissions/Docs
     /// overlays and Cancel/Resume status. The agent cycle is delegated to
-    /// <see cref="IChatHostSession"/> and host-specific actions to <see cref="Agent.Core.Contracts.IChatHostActions"/>; the host injects its toasts, commit editor and create-robot
-    /// panel into the named <see cref="ContentControl"/> slots.
+    /// <see cref="IChatHostSession"/> and host-specific actions to <see cref="Agent.Core.Contracts.IChatHostActions"/>. Toasts are owned by the toolkit (see the <c>Show*Toast</c>
+    /// methods); the host injects only the commit editor and create-robot panel into the named
+    /// <see cref="ContentControl"/> slots.
     /// </summary>
     public partial class ChatControl : UserControl
     {
@@ -50,10 +51,13 @@ namespace Agent.Toolkit.Wpf.Controls
         private ToolCallProgressTracker _toolTracker;
         private ToolkitSettingsStore _defaultSettingsStore;
         private IChatHostSession _host;
+        private IChatHostActions _hostActions;
 
         public ChatControl()
         {
             InitializeComponent();
+            HostActionBar.Actions = CoreHostActions.All;
+            ConfigureToasts();
             AgentThemeManager.EnsureInitialized();
             DataContextChanged += OnDataContextChanged;
             ChatMessages.CopyMessageRequested += OnCopyMessageRequested;
@@ -72,7 +76,24 @@ namespace Agent.Toolkit.Wpf.Controls
         }
 
         /// <summary>Host-specific actions (commit, build errors, create robot); used by the toolbar.</summary>
-        public IChatHostActions HostActions { get; set; }
+        public IChatHostActions HostActions
+        {
+            get => _hostActions;
+            set
+            {
+                _hostActions = value;
+                if (HostActionBar != null)
+                    HostActionBar.HostActions = value;
+            }
+        }
+
+
+        /// <summary>Ordered host actions rendered by the shared <see cref="HostActionBar"/>.</summary>
+        public IEnumerable<HostActionDefinition> HostActionDefinitions
+        {
+            get => HostActionBar.Actions;
+            set => HostActionBar.Actions = value;
+        }
 
         /// <summary>Settings used by the permissions overlay and voice input.</summary>
         public SettingsData Settings { get; set; }
@@ -117,28 +138,145 @@ namespace Agent.Toolkit.Wpf.Controls
         /// <summary>The docs overlay title text block (host sets the rendered doc title).</summary>
         public TextBlock DocsTitleTextControl => DocsTitleText;
 
-        // Host slot accessors (the host injects its toasts, commit editor and create-robot panel
+        // Host slot accessors (the host injects its commit editor and create-robot panel
         // into these ContentControl slots; they are exposed with clear "Host" names because the
-        // x:Name-generated fields keep the "Slot" suffix).
+        // x:Name-generated fields keep the "Slot" suffix). Toasts are owned by the toolkit now:
+        // call ShowVoiceErrorToast / ShowOptionsWarningToast / ShowCommitResultToast /
+        // ShowCheckpointRestoreErrorToast / ShowPromptCacheLossToast instead of injecting banners.
 
-        /// <summary>Slot for the host's voice-error toast.</summary>
-        public ContentControl VoiceErrorToastHost => VoiceErrorToastSlot;
+        /// <summary>[Obsolete] The toolkit owns this toast now; call <see cref="ShowVoiceErrorToast"/> instead.</summary>
+        [Obsolete("Use ShowVoiceErrorToast instead.")]
+        public ContentControl VoiceErrorToastHost => VoiceErrorToast;
 
-        /// <summary>Slot for the host's options-warning toast.</summary>
-        public ContentControl OptionsWarningToastHost => OptionsWarningToastSlot;
+        /// <summary>[Obsolete] The toolkit owns this toast now; call <see cref="ShowOptionsWarningToast"/> instead.</summary>
+        [Obsolete("Use ShowOptionsWarningToast instead.")]
+        public ContentControl OptionsWarningToastHost => OptionsWarningToast;
 
-        /// <summary>Slot for the host's commit-result bar.</summary>
-        public ContentControl CommitResultBarHost => CommitResultBarSlot;
+        /// <summary>[Obsolete] The toolkit owns this toast now; call <see cref="ShowCommitResultToast"/> instead.</summary>
+        [Obsolete("Use ShowCommitResultToast instead.")]
+        public ContentControl CommitResultBarHost => CommitResultToast;
 
-        /// <summary>Slot for the host's checkpoint-restore error toast.</summary>
-        public ContentControl CheckpointRestoreErrorToastHost => CheckpointRestoreErrorToastSlot;
-        public ContentControl PromptCacheLossToastHost => PromptCacheLossToastSlot;
+        /// <summary>[Obsolete] The toolkit owns this toast now; call <see cref="ShowCheckpointRestoreErrorToast"/> instead.</summary>
+        [Obsolete("Use ShowCheckpointRestoreErrorToast instead.")]
+        public ContentControl CheckpointRestoreErrorToastHost => CheckpointRestoreErrorToast;
+        /// <summary>[Obsolete] The toolkit owns this toast now; call <see cref="ShowPromptCacheLossToast"/> instead.</summary>
+        [Obsolete("Use ShowPromptCacheLossToast instead.")]
+        public ContentControl PromptCacheLossToastHost => PromptCacheLossToast;
 
         /// <summary>Slot for the host's commit editor control.</summary>
         public ContentControl CommitEditorHost => CommitEditorSlot;
 
         /// <summary>Slot for the host's create-robot panel.</summary>
         public ContentControl CreateRobotHost => CreateRobotPanelSlot;
+
+        // ------------------------------------------------------------------
+        // Toasts (toolkit-owned)
+        // ------------------------------------------------------------------
+
+        /// <summary>Shows the voice-input failure toast in the chat toolbar.</summary>
+        public void ShowVoiceErrorToast(string message)
+            => ShowToast(ChatToastSlot.VoiceError, NotificationKind.Error, message, 0);
+
+        /// <summary>Shows the options warning toast in the chat toolbar.</summary>
+        public void ShowOptionsWarningToast(string message)
+            => ShowToast(ChatToastSlot.OptionsWarning, NotificationKind.Warning, message, 0);
+
+        /// <summary>Shows the commit result toast; auto-hides after <paramref name="autoHideSeconds"/>.</summary>
+        public void ShowCommitResultToast(string message, bool success, int autoHideSeconds = 5)
+            => ShowToast(ChatToastSlot.CommitResult, success ? NotificationKind.Success : NotificationKind.Error, message, autoHideSeconds);
+
+        /// <summary>Shows the checkpoint-restore error toast.</summary>
+        public void ShowCheckpointRestoreErrorToast(string message)
+            => ShowToast(ChatToastSlot.CheckpointRestoreError, NotificationKind.Error, message, 0);
+
+        /// <summary>Shows the prompt-cache-loss warning toast; auto-hides after <paramref name="autoHideSeconds"/>.</summary>
+        public void ShowPromptCacheLossToast(string message, int autoHideSeconds = 10)
+            => ShowToast(ChatToastSlot.PromptCacheLoss, NotificationKind.Warning, message, autoHideSeconds);
+
+        /// <summary>Hides the toast associated with <paramref name="slot"/>.</summary>
+        public void HideToast(ChatToastSlot slot)
+        {
+            var banner = GetToast(slot);
+            if (banner != null)
+                banner.Visibility = Visibility.Collapsed;
+        }
+
+        private void ConfigureToasts()
+        {
+            ConfigureToast(VoiceErrorToast);
+            ConfigureToast(OptionsWarningToast);
+            ConfigureToast(CommitResultToast);
+            ConfigureToast(CheckpointRestoreErrorToast);
+            ConfigureToast(PromptCacheLossToast);
+        }
+
+        private void ConfigureToast(NotificationBanner banner)
+        {
+            if (banner == null)
+                return;
+
+            banner.CloseRequested += OnToastClose;
+            banner.SendToChatRequested += OnToastSendToChat;
+        }
+
+        private void OnToastClose(object sender, RoutedEventArgs e)
+        {
+            if (sender is NotificationBanner banner)
+                banner.Visibility = Visibility.Collapsed;
+        }
+
+        private async void OnToastSendToChat(object sender, RoutedEventArgs e)
+        {
+            if (!(sender is NotificationBanner banner))
+                return;
+
+            var text = banner.Message;
+            if (string.IsNullOrWhiteSpace(text) || Host == null)
+                return;
+
+            try
+            {
+                await Host.SendChatAsync(text, null);
+            }
+            catch
+            {
+                // Keep the toast visible so the user can retry; the agent loop reports send errors.
+                return;
+            }
+
+            banner.Visibility = Visibility.Collapsed;
+        }
+
+        private void ShowToast(ChatToastSlot slot, NotificationKind kind, string message, int autoHideSeconds)
+        {
+            if (!Dispatcher.CheckAccess())
+            {
+                Dispatcher.BeginInvoke(new Action(() => ShowToast(slot, kind, message, autoHideSeconds)));
+                return;
+            }
+
+            var banner = GetToast(slot);
+            if (banner == null)
+                return;
+
+            banner.Kind = kind;
+            banner.Message = message ?? "";
+            banner.AutoHideSeconds = autoHideSeconds;
+            banner.Visibility = Visibility.Visible;
+        }
+
+        private NotificationBanner GetToast(ChatToastSlot slot)
+        {
+            switch (slot)
+            {
+                case ChatToastSlot.VoiceError: return VoiceErrorToast;
+                case ChatToastSlot.OptionsWarning: return OptionsWarningToast;
+                case ChatToastSlot.CommitResult: return CommitResultToast;
+                case ChatToastSlot.CheckpointRestoreError: return CheckpointRestoreErrorToast;
+                case ChatToastSlot.PromptCacheLoss: return PromptCacheLossToast;
+                default: return null;
+            }
+        }
 
         /// <summary>Suppresses mode-change persistence while the host restores the saved UI state.</summary>
         public bool RestoringUiState
@@ -147,11 +285,15 @@ namespace Agent.Toolkit.Wpf.Controls
             set => _restoringUiState = value;
         }
 
-        /// <summary>Raised when voice input fails; the host shows its error toast in the slot.</summary>
+#pragma warning disable CS0067 // legacy events kept for source compatibility, no longer raised
+        /// <summary>[Obsolete] The toolkit shows the voice-error toast itself; use <see cref="ShowVoiceErrorToast"/>.</summary>
+        [Obsolete("Use ShowVoiceErrorToast instead.")]
         public event EventHandler<string> VoiceError;
 
-        /// <summary>Re-raises <see cref="ChatModel.PromptCacheLost"/> so the host can show a toast.</summary>
+        /// <summary>[Obsolete] The toolkit shows the prompt-cache-loss toast itself; use <see cref="ShowPromptCacheLossToast"/>.</summary>
+        [Obsolete("Use ShowPromptCacheLossToast instead.")]
         public event EventHandler<PromptCacheLossInfo> PromptCacheLost;
+#pragma warning restore CS0067
 
         /// <summary>Injects the host-provided voice services (recorder + speech-to-text).</summary>
         public void AttachServices(IMicrophoneRecorder mic, ISpeechToTextService stt)
@@ -220,10 +362,7 @@ namespace Agent.Toolkit.Wpf.Controls
                 RefreshPinnedMessage();
         }
 
-        private void OnPromptCacheLost(object sender, PromptCacheLossInfo info)
-        {
-            PromptCacheLost?.Invoke(this, info);
-        }
+        private void OnPromptCacheLost(object sender, PromptCacheLossInfo info) => ShowPromptCacheLossToast(info?.Message ?? "Prompt cache lost.");
 
         private void OnTurnCompleted(object sender, EventArgs e)
         {
@@ -623,25 +762,7 @@ namespace Agent.Toolkit.Wpf.Controls
             ShowConversationView();
         }
 
-        private void OnCommit(object sender, RoutedEventArgs e)
-        {
-#pragma warning disable CS0618
-            if (HostActions != null)
-                HostActions.OpenCommitControl();
-            else
-                (Host as IChatHost)?.OpenCommitControl();
-#pragma warning restore CS0618
-        }
 
-        private void OnSendErrors(object sender, RoutedEventArgs e)
-        {
-#pragma warning disable CS0618
-            if (HostActions != null)
-                HostActions.SendBuildErrors();
-            else
-                (Host as IChatHost)?.SendBuildErrors();
-#pragma warning restore CS0618
-        }
 
         private void RebuildAgentToolsAfterPermissionChange()
         {
@@ -1037,15 +1158,7 @@ namespace Agent.Toolkit.Wpf.Controls
                     : (Brush)FindResource("Theme.Text");
         }
 
-        private void ShowVoiceError(string text)
-        {
-            if (!Dispatcher.CheckAccess())
-            {
-                Dispatcher.BeginInvoke(new Action(() => ShowVoiceError(text)));
-                return;
-            }
-            VoiceError?.Invoke(this, text ?? "");
-        }
+        private void ShowVoiceError(string text) => ShowVoiceErrorToast(text);
 
         private sealed class HostPromptSink : IChatPromptSink
         {

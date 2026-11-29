@@ -5,6 +5,10 @@
     <Authors>Maxxx</Authors>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
+    <!-- RS0037 (enable '#nullable enable' in PublicAPI files) is suppressed for the
+         nullable-disabled assemblies; Agent.Models enables nullability tracking through
+         its own '#nullable enable' header and is unaffected by this global NoWarn. -->
+    <NoWarn>$(NoWarn);RS0037</NoWarn>
     <Deterministic>true</Deterministic>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

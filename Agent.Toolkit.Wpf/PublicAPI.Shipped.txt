@@ -1,0 +1,525 @@
+﻿abstract Agent.Toolkit.Wpf.Controls.ChatHostBase.HostActions.get -> Agent.Core.Contracts.IChatHostActions
+Agent.Toolkit.Wpf.Controls.AgentChatControl
+Agent.Toolkit.Wpf.Controls.AgentChatControl.AddHostTab(Agent.Core.Models.TabDefinition definition, object content) -> System.Windows.Controls.TabItem
+Agent.Toolkit.Wpf.Controls.AgentChatControl.AgentChatControl() -> void
+Agent.Toolkit.Wpf.Controls.AgentChatControl.AppDataDirectory.get -> string
+Agent.Toolkit.Wpf.Controls.AgentChatControl.AppDataDirectory.set -> void
+Agent.Toolkit.Wpf.Controls.AgentChatControl.ChatLogFilePathResolver.get -> System.Func<string>
+Agent.Toolkit.Wpf.Controls.AgentChatControl.ChatLogFilePathResolver.set -> void
+Agent.Toolkit.Wpf.Controls.AgentChatControl.ChatPanel.get -> Agent.Toolkit.Wpf.Controls.ChatControl
+Agent.Toolkit.Wpf.Controls.AgentChatControl.ConversationChatLogFilePathResolver.get -> System.Func<string>
+Agent.Toolkit.Wpf.Controls.AgentChatControl.ConversationChatLogFilePathResolver.set -> void
+Agent.Toolkit.Wpf.Controls.AgentChatControl.FileOpener.get -> Agent.Core.Contracts.IFileOpener
+Agent.Toolkit.Wpf.Controls.AgentChatControl.FileOpener.set -> void
+Agent.Toolkit.Wpf.Controls.AgentChatControl.FileWriter.get -> Agent.Core.Contracts.IFileWriter
+Agent.Toolkit.Wpf.Controls.AgentChatControl.FileWriter.set -> void
+Agent.Toolkit.Wpf.Controls.AgentChatControl.FolderPicker.get -> Agent.Core.Contracts.IFolderPicker
+Agent.Toolkit.Wpf.Controls.AgentChatControl.FolderPicker.set -> void
+Agent.Toolkit.Wpf.Controls.AgentChatControl.HistoryStore.get -> Agent.Core.Contracts.IChatHistoryStore
+Agent.Toolkit.Wpf.Controls.AgentChatControl.HistoryStore.set -> void
+Agent.Toolkit.Wpf.Controls.AgentChatControl.Host.get -> Agent.Toolkit.Wpf.Controls.IChatHostSession
+Agent.Toolkit.Wpf.Controls.AgentChatControl.Host.set -> void
+Agent.Toolkit.Wpf.Controls.AgentChatControl.HostActions.get -> Agent.Core.Contracts.IChatHostActions
+Agent.Toolkit.Wpf.Controls.AgentChatControl.HostActions.set -> void
+Agent.Toolkit.Wpf.Controls.AgentChatControl.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.AgentChatControl.InsertMicrophoneSection(int index) -> void
+Agent.Toolkit.Wpf.Controls.AgentChatControl.InsertSettingsSection(int index, Agent.Toolkit.Wpf.Controls.SettingsControl.SettingsSection section) -> void
+Agent.Toolkit.Wpf.Controls.AgentChatControl.LogFilePathResolver.get -> System.Func<string>
+Agent.Toolkit.Wpf.Controls.AgentChatControl.LogFilePathResolver.set -> void
+Agent.Toolkit.Wpf.Controls.AgentChatControl.Logger.get -> Agent.Core.Contracts.IAgentLogger
+Agent.Toolkit.Wpf.Controls.AgentChatControl.Logger.set -> void
+Agent.Toolkit.Wpf.Controls.AgentChatControl.Model.get -> Agent.Models.ChatModel
+Agent.Toolkit.Wpf.Controls.AgentChatControl.NativeToolDependencies.get -> Agent.Core.AgentTools.NativeToolHostDependencies
+Agent.Toolkit.Wpf.Controls.AgentChatControl.NativeToolDependencies.set -> void
+Agent.Toolkit.Wpf.Controls.AgentChatControl.PromptCacheLost -> System.EventHandler<Agent.Core.Context.PromptCacheLossInfo>
+Agent.Toolkit.Wpf.Controls.AgentChatControl.RegisterTools.get -> System.Action<Agent.Core.AgentTools.AgentToolRegistry>
+Agent.Toolkit.Wpf.Controls.AgentChatControl.RegisterTools.set -> void
+Agent.Toolkit.Wpf.Controls.AgentChatControl.Run() -> void
+Agent.Toolkit.Wpf.Controls.AgentChatControl.RuntimeProvider.get -> Agent.Core.Contracts.IAgentRuntimeProvider
+Agent.Toolkit.Wpf.Controls.AgentChatControl.RuntimeProvider.set -> void
+Agent.Toolkit.Wpf.Controls.AgentChatControl.SettingsModel.get -> Agent.Models.SettingsModel
+Agent.Toolkit.Wpf.Controls.AgentChatControl.SettingsPanel.get -> Agent.Toolkit.Wpf.Controls.SettingsControl
+Agent.Toolkit.Wpf.Controls.AgentChatControl.SettingsStore.get -> Agent.Core.Contracts.ISettingsStore
+Agent.Toolkit.Wpf.Controls.AgentChatControl.SettingsStore.set -> void
+Agent.Toolkit.Wpf.Controls.AgentChatControl.Shutdown() -> void
+Agent.Toolkit.Wpf.Controls.AgentChatControl.TabControl.get -> Agent.Toolkit.Wpf.Controls.AgentTabControl
+Agent.Toolkit.Wpf.Controls.AgentChatControl.ThemeService.get -> Agent.Models.IAgentThemeService
+Agent.Toolkit.Wpf.Controls.AgentChatControl.ThemeService.set -> void
+Agent.Toolkit.Wpf.Controls.AgentChatControl.TrySelectTab(string key) -> bool
+Agent.Toolkit.Wpf.Controls.AgentChatControl.UiStateStore.get -> Agent.Core.Contracts.IUiStateStore
+Agent.Toolkit.Wpf.Controls.AgentChatControl.UiStateStore.set -> void
+Agent.Toolkit.Wpf.Controls.AgentChatControl.VoiceError -> System.EventHandler<string>
+Agent.Toolkit.Wpf.Controls.AgentChatControl.WorkspaceProvider.get -> Agent.Core.Contracts.IWorkspaceProvider
+Agent.Toolkit.Wpf.Controls.AgentChatControl.WorkspaceProvider.set -> void
+Agent.Toolkit.Wpf.Controls.AgentTabControl
+Agent.Toolkit.Wpf.Controls.AgentTabControl.AddHostTab(Agent.Core.Models.TabDefinition definition, object content) -> System.Windows.Controls.TabItem
+Agent.Toolkit.Wpf.Controls.AgentTabControl.AgentTabControl() -> void
+Agent.Toolkit.Wpf.Controls.AgentTabControl.ChatPanel.get -> Agent.Toolkit.Wpf.Controls.ChatControl
+Agent.Toolkit.Wpf.Controls.AgentTabControl.FindTab(string key) -> System.Windows.Controls.TabItem
+Agent.Toolkit.Wpf.Controls.AgentTabControl.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.AgentTabControl.SelectedTabKey.get -> string
+Agent.Toolkit.Wpf.Controls.AgentTabControl.SettingsPanel.get -> Agent.Toolkit.Wpf.Controls.SettingsControl
+Agent.Toolkit.Wpf.Controls.AgentTabControl.TrySelectTab(string key) -> bool
+Agent.Toolkit.Wpf.Controls.Chat.AgentTextMessageControl
+Agent.Toolkit.Wpf.Controls.Chat.AgentTextMessageControl.AgentTextMessageControl() -> void
+Agent.Toolkit.Wpf.Controls.Chat.AgentTextMessageControl.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.Chat.ApprovalMessageControl
+Agent.Toolkit.Wpf.Controls.Chat.ApprovalMessageControl.ApprovalMessageControl() -> void
+Agent.Toolkit.Wpf.Controls.Chat.ApprovalMessageControl.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.Chat.ChatMessageCard
+Agent.Toolkit.Wpf.Controls.Chat.ChatMessageCard.ChatMessageCard() -> void
+Agent.Toolkit.Wpf.Controls.Chat.ChatMessageCard.IsExpanded.get -> bool
+Agent.Toolkit.Wpf.Controls.Chat.ChatMessageCard.IsExpanded.set -> void
+Agent.Toolkit.Wpf.Controls.Chat.ChatMessageRoutedEventArgs
+Agent.Toolkit.Wpf.Controls.Chat.ChatMessageRoutedEventArgs.ChatMessageRoutedEventArgs(System.Windows.RoutedEvent routedEvent, Agent.Core.Models.ChatMessage message) -> void
+Agent.Toolkit.Wpf.Controls.Chat.ChatMessageRoutedEventArgs.Message.get -> Agent.Core.Models.ChatMessage
+Agent.Toolkit.Wpf.Controls.Chat.ChatMessageTemplateSelector
+Agent.Toolkit.Wpf.Controls.Chat.ChatMessageTemplateSelector.ChatMessageTemplateSelector() -> void
+Agent.Toolkit.Wpf.Controls.Chat.CheckpointMessageControl
+Agent.Toolkit.Wpf.Controls.Chat.CheckpointMessageControl.CheckpointMessageControl() -> void
+Agent.Toolkit.Wpf.Controls.Chat.CheckpointMessageControl.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.Chat.CompactionMessageControl
+Agent.Toolkit.Wpf.Controls.Chat.CompactionMessageControl.CompactionMessageControl() -> void
+Agent.Toolkit.Wpf.Controls.Chat.CompactionMessageControl.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.Chat.DiffEditMessageControl
+Agent.Toolkit.Wpf.Controls.Chat.DiffEditMessageControl.DiffEditMessageControl() -> void
+Agent.Toolkit.Wpf.Controls.Chat.DiffEditMessageControl.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.Chat.ErrorMessageControl
+Agent.Toolkit.Wpf.Controls.Chat.ErrorMessageControl.ErrorMessageControl() -> void
+Agent.Toolkit.Wpf.Controls.Chat.ErrorMessageControl.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.Chat.ModeSwitchMessageControl
+Agent.Toolkit.Wpf.Controls.Chat.ModeSwitchMessageControl.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.Chat.ModeSwitchMessageControl.ModeSwitchMessageControl() -> void
+Agent.Toolkit.Wpf.Controls.Chat.QuestionMessageControl
+Agent.Toolkit.Wpf.Controls.Chat.QuestionMessageControl.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.Chat.QuestionMessageControl.QuestionMessageControl() -> void
+Agent.Toolkit.Wpf.Controls.Chat.ResultAnswerActControl
+Agent.Toolkit.Wpf.Controls.Chat.ResultAnswerActControl.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.Chat.ResultAnswerActControl.ResultAnswerActControl() -> void
+Agent.Toolkit.Wpf.Controls.Chat.ResultAnswerPlanControl
+Agent.Toolkit.Wpf.Controls.Chat.ResultAnswerPlanControl.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.Chat.ResultAnswerPlanControl.ResultAnswerPlanControl() -> void
+Agent.Toolkit.Wpf.Controls.Chat.SubagentMessageControl
+Agent.Toolkit.Wpf.Controls.Chat.SubagentMessageControl.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.Chat.SubagentMessageControl.SubagentMessageControl() -> void
+Agent.Toolkit.Wpf.Controls.Chat.SystemNoticeMessageControl
+Agent.Toolkit.Wpf.Controls.Chat.SystemNoticeMessageControl.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.Chat.SystemNoticeMessageControl.SystemNoticeMessageControl() -> void
+Agent.Toolkit.Wpf.Controls.Chat.ToolBlockedMessageControl
+Agent.Toolkit.Wpf.Controls.Chat.ToolBlockedMessageControl.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.Chat.ToolBlockedMessageControl.ToolBlockedMessageControl() -> void
+Agent.Toolkit.Wpf.Controls.Chat.ToolCallMessageControl
+Agent.Toolkit.Wpf.Controls.Chat.ToolCallMessageControl.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.Chat.ToolCallMessageControl.ToolCallMessageControl() -> void
+Agent.Toolkit.Wpf.Controls.Chat.UserMessageControl
+Agent.Toolkit.Wpf.Controls.Chat.UserMessageControl.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.Chat.UserMessageControl.UserMessageControl() -> void
+Agent.Toolkit.Wpf.Controls.ChatControl
+Agent.Toolkit.Wpf.Controls.ChatControl.AppDataDirectory.get -> string
+Agent.Toolkit.Wpf.Controls.ChatControl.AppDataDirectory.set -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.AppendChat(string text) -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.AppendChatMessage(Agent.Core.Models.ChatMessage message) -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.AppendCompaction(string text) -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.AppendExtensionError(string text) -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.AppendInputText(string text) -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.AppendSystemMessage(string text) -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.AppendToolCall(string toolName, string result, bool blocked) -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.ApplyChatViewMode() -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.AttachServices(Agent.Toolkit.Wpf.Controls.IMicrophoneRecorder mic, Agent.Core.Contracts.ISpeechToTextService stt) -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.ChatControl() -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.CheckpointRestoreErrorToastHost.get -> System.Windows.Controls.ContentControl
+Agent.Toolkit.Wpf.Controls.ChatControl.CommitEditorHost.get -> System.Windows.Controls.ContentControl
+Agent.Toolkit.Wpf.Controls.ChatControl.CommitResultBarHost.get -> System.Windows.Controls.ContentControl
+Agent.Toolkit.Wpf.Controls.ChatControl.CreateRobotHost.get -> System.Windows.Controls.ContentControl
+Agent.Toolkit.Wpf.Controls.ChatControl.DocsContentControl.get -> System.Windows.Controls.ContentControl
+Agent.Toolkit.Wpf.Controls.ChatControl.DocsTitleTextControl.get -> System.Windows.Controls.TextBlock
+Agent.Toolkit.Wpf.Controls.ChatControl.EnsureChatReadyToReceive() -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.HideToast(Agent.Toolkit.Wpf.Controls.ChatToastSlot slot) -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.Host.get -> Agent.Toolkit.Wpf.Controls.IChatHostSession
+Agent.Toolkit.Wpf.Controls.ChatControl.Host.set -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.HostActionDefinitions.get -> System.Collections.Generic.IEnumerable<Agent.Models.HostActionDefinition>
+Agent.Toolkit.Wpf.Controls.ChatControl.HostActionDefinitions.set -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.HostActions.get -> Agent.Core.Contracts.IChatHostActions
+Agent.Toolkit.Wpf.Controls.ChatControl.HostActions.set -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.Logger.get -> Agent.Core.Contracts.IAgentLogger
+Agent.Toolkit.Wpf.Controls.ChatControl.Logger.set -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.MessagesList.get -> Agent.Toolkit.Wpf.Controls.ChatMessagesControl
+Agent.Toolkit.Wpf.Controls.ChatControl.Model.get -> Agent.Models.ChatModel
+Agent.Toolkit.Wpf.Controls.ChatControl.OptionsWarningToastHost.get -> System.Windows.Controls.ContentControl
+Agent.Toolkit.Wpf.Controls.ChatControl.PromptCacheLossToastHost.get -> System.Windows.Controls.ContentControl
+Agent.Toolkit.Wpf.Controls.ChatControl.PromptCacheLost -> System.EventHandler<Agent.Core.Context.PromptCacheLossInfo>
+Agent.Toolkit.Wpf.Controls.ChatControl.Queue.get -> Agent.Toolkit.Wpf.Controls.MessageQueueControl
+Agent.Toolkit.Wpf.Controls.ChatControl.RefreshHistory() -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.RequestMemoryUpdate() -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.RestoringUiState.get -> bool
+Agent.Toolkit.Wpf.Controls.ChatControl.RestoringUiState.set -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.SetCompactIndicator(bool compacting) -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.SetInputText(string text) -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.Settings.get -> Agent.Core.Services.SettingsData
+Agent.Toolkit.Wpf.Controls.ChatControl.Settings.set -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.SettingsModel.get -> Agent.Models.SettingsModel
+Agent.Toolkit.Wpf.Controls.ChatControl.SettingsModel.set -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.SettingsPersistence.get -> Agent.Core.Contracts.ISettingsStore
+Agent.Toolkit.Wpf.Controls.ChatControl.SettingsPersistence.set -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.ShowCheckpointRestoreErrorToast(string message) -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.ShowCommitResultToast(string message, bool success, int autoHideSeconds = 5) -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.ShowConversationView() -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.ShowDocsIndex() -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.ShowHistoryView() -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.ShowOptionsWarningToast(string message) -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.ShowPromptCacheLossToast(string message, int autoHideSeconds = 10) -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.ShowVoiceErrorToast(string message) -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.Shutdown() -> void
+Agent.Toolkit.Wpf.Controls.ChatControl.VoiceError -> System.EventHandler<string>
+Agent.Toolkit.Wpf.Controls.ChatControl.VoiceErrorToastHost.get -> System.Windows.Controls.ContentControl
+Agent.Toolkit.Wpf.Controls.ChatHostBase
+Agent.Toolkit.Wpf.Controls.ChatHostBase.CancelAgentRun() -> void
+Agent.Toolkit.Wpf.Controls.ChatHostBase.ChatHostBase(Agent.Models.ChatModel model, Agent.Core.Contracts.IAgentRuntimeProvider runtimeProvider, Agent.Core.Contracts.IAgentLogger logger = null) -> void
+Agent.Toolkit.Wpf.Controls.ChatHostBase.CompactNowAsync() -> System.Threading.Tasks.Task
+Agent.Toolkit.Wpf.Controls.ChatHostBase.IsAgentRunning.get -> bool
+Agent.Toolkit.Wpf.Controls.ChatHostBase.Model.get -> Agent.Models.ChatModel
+Agent.Toolkit.Wpf.Controls.ChatHostBase.OnConversationRemoved() -> void
+Agent.Toolkit.Wpf.Controls.ChatHostBase.OpenCommitControl() -> void
+Agent.Toolkit.Wpf.Controls.ChatHostBase.OpenConversation(string id) -> void
+Agent.Toolkit.Wpf.Controls.ChatHostBase.OpenCreateRobot() -> void
+Agent.Toolkit.Wpf.Controls.ChatHostBase.RebuildAgentTools() -> void
+Agent.Toolkit.Wpf.Controls.ChatHostBase.RebuildRuntime() -> void
+Agent.Toolkit.Wpf.Controls.ChatHostBase.ResumeAgentRunAsync() -> System.Threading.Tasks.Task
+Agent.Toolkit.Wpf.Controls.ChatHostBase.SendBuildErrors() -> void
+Agent.Toolkit.Wpf.Controls.ChatHostBase.SendChatAsync(string text, System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatAttachment> attachments) -> System.Threading.Tasks.Task
+Agent.Toolkit.Wpf.Controls.ChatHostBase.Session.get -> Agent.Models.ChatAgentSession
+Agent.Toolkit.Wpf.Controls.ChatHostBase.StartNewChat() -> void
+Agent.Toolkit.Wpf.Controls.ChatMessagesControl
+Agent.Toolkit.Wpf.Controls.ChatMessagesControl.Append(Agent.Core.Models.ChatMessage message) -> void
+Agent.Toolkit.Wpf.Controls.ChatMessagesControl.ApprovalDecided -> System.EventHandler<Agent.Core.Models.ChatMessage>
+Agent.Toolkit.Wpf.Controls.ChatMessagesControl.ChatMessagesControl() -> void
+Agent.Toolkit.Wpf.Controls.ChatMessagesControl.CheckpointRestoreRequested -> System.EventHandler<Agent.Core.Models.ChatMessage>
+Agent.Toolkit.Wpf.Controls.ChatMessagesControl.Clear() -> void
+Agent.Toolkit.Wpf.Controls.ChatMessagesControl.CopyMessageRequested -> System.EventHandler<Agent.Core.Models.ChatMessage>
+Agent.Toolkit.Wpf.Controls.ChatMessagesControl.DiffOpenRequested -> System.EventHandler<Agent.Core.Models.ChatMessage>
+Agent.Toolkit.Wpf.Controls.ChatMessagesControl.Filter.get -> System.Func<Agent.Core.Models.ChatMessage, bool>
+Agent.Toolkit.Wpf.Controls.ChatMessagesControl.Filter.set -> void
+Agent.Toolkit.Wpf.Controls.ChatMessagesControl.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.ChatMessagesControl.Messages.get -> System.Collections.ObjectModel.ObservableCollection<Agent.Core.Models.ChatMessage>
+Agent.Toolkit.Wpf.Controls.ChatMessagesControl.Messages.set -> void
+Agent.Toolkit.Wpf.Controls.ChatMessagesControl.QuestionAnswered -> System.EventHandler<Agent.Core.Models.ChatMessage>
+Agent.Toolkit.Wpf.Controls.ChatMessagesControl.QuestionSkipped -> System.EventHandler<Agent.Core.Models.ChatMessage>
+Agent.Toolkit.Wpf.Controls.ChatMessagesControl.RefreshFilter() -> void
+Agent.Toolkit.Wpf.Controls.ChatMessagesControl.Remove(Agent.Core.Models.ChatMessage message) -> void
+Agent.Toolkit.Wpf.Controls.ChatMessagesControl.ScrollToEnd() -> void
+Agent.Toolkit.Wpf.Controls.ChatMessagesControl.ShowTimestamp.get -> bool
+Agent.Toolkit.Wpf.Controls.ChatMessagesControl.ShowTimestamp.set -> void
+Agent.Toolkit.Wpf.Controls.ChatToastSlot
+Agent.Toolkit.Wpf.Controls.ChatToastSlot.CheckpointRestoreError = 3 -> Agent.Toolkit.Wpf.Controls.ChatToastSlot
+Agent.Toolkit.Wpf.Controls.ChatToastSlot.CommitResult = 2 -> Agent.Toolkit.Wpf.Controls.ChatToastSlot
+Agent.Toolkit.Wpf.Controls.ChatToastSlot.OptionsWarning = 1 -> Agent.Toolkit.Wpf.Controls.ChatToastSlot
+Agent.Toolkit.Wpf.Controls.ChatToastSlot.PromptCacheLoss = 4 -> Agent.Toolkit.Wpf.Controls.ChatToastSlot
+Agent.Toolkit.Wpf.Controls.ChatToastSlot.VoiceError = 0 -> Agent.Toolkit.Wpf.Controls.ChatToastSlot
+Agent.Toolkit.Wpf.Controls.ContextIndicator
+Agent.Toolkit.Wpf.Controls.ContextIndicator.ContextIndicator() -> void
+Agent.Toolkit.Wpf.Controls.ContextIndicator.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.ContextIndicator.Model.get -> Agent.Models.ChatModel
+Agent.Toolkit.Wpf.Controls.ContextIndicator.Model.set -> void
+Agent.Toolkit.Wpf.Controls.ContextIndicator.ShowDetails.get -> bool
+Agent.Toolkit.Wpf.Controls.ContextIndicator.ShowDetails.set -> void
+Agent.Toolkit.Wpf.Controls.HostActionBar
+Agent.Toolkit.Wpf.Controls.HostActionBar.Actions.get -> System.Collections.Generic.IEnumerable<Agent.Models.HostActionDefinition>
+Agent.Toolkit.Wpf.Controls.HostActionBar.Actions.set -> void
+Agent.Toolkit.Wpf.Controls.HostActionBar.HostActionBar() -> void
+Agent.Toolkit.Wpf.Controls.HostActionBar.HostActions.get -> Agent.Core.Contracts.IChatHostActions
+Agent.Toolkit.Wpf.Controls.HostActionBar.HostActions.set -> void
+Agent.Toolkit.Wpf.Controls.HostActionBar.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.IChatHost
+Agent.Toolkit.Wpf.Controls.IChatHost.OpenCommitControl() -> void
+Agent.Toolkit.Wpf.Controls.IChatHost.OpenCreateRobot() -> void
+Agent.Toolkit.Wpf.Controls.IChatHost.RebuildAgentTools() -> void
+Agent.Toolkit.Wpf.Controls.IChatHost.RequestMemoryUpdate() -> void
+Agent.Toolkit.Wpf.Controls.IChatHost.SendBuildErrors() -> void
+Agent.Toolkit.Wpf.Controls.IChatHost.ShowDocsIndex() -> void
+Agent.Toolkit.Wpf.Controls.IChatHostSession
+Agent.Toolkit.Wpf.Controls.IChatHostSession.CancelAgentRun() -> void
+Agent.Toolkit.Wpf.Controls.IChatHostSession.CompactNowAsync() -> System.Threading.Tasks.Task
+Agent.Toolkit.Wpf.Controls.IChatHostSession.IsAgentRunning.get -> bool
+Agent.Toolkit.Wpf.Controls.IChatHostSession.OnConversationRemoved() -> void
+Agent.Toolkit.Wpf.Controls.IChatHostSession.OpenConversation(string id) -> void
+Agent.Toolkit.Wpf.Controls.IChatHostSession.ResumeAgentRunAsync() -> System.Threading.Tasks.Task
+Agent.Toolkit.Wpf.Controls.IChatHostSession.SendChatAsync(string text, System.Collections.Generic.IReadOnlyList<Agent.Core.Models.ChatAttachment> attachments) -> System.Threading.Tasks.Task
+Agent.Toolkit.Wpf.Controls.IChatHostSession.StartNewChat() -> void
+Agent.Toolkit.Wpf.Controls.IMicrophoneRecorder
+Agent.Toolkit.Wpf.Controls.IMicrophoneRecorder.LevelChanged -> System.EventHandler<double>
+Agent.Toolkit.Wpf.Controls.IMicrophoneRecorder.Start() -> void
+Agent.Toolkit.Wpf.Controls.IMicrophoneRecorder.Stop() -> byte[]
+Agent.Toolkit.Wpf.Controls.MaterialIconGalleryControl
+Agent.Toolkit.Wpf.Controls.MaterialIconGalleryControl.IconSelected -> System.EventHandler<Material.Icons.MaterialIconKind>
+Agent.Toolkit.Wpf.Controls.MaterialIconGalleryControl.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.MaterialIconGalleryControl.MaterialIconGalleryControl() -> void
+Agent.Toolkit.Wpf.Controls.MaterialIconGalleryControl.SendToInputRequested -> System.EventHandler<string>
+Agent.Toolkit.Wpf.Controls.MaterialIconSample
+Agent.Toolkit.Wpf.Controls.MaterialIconSample.Identifier.get -> string
+Agent.Toolkit.Wpf.Controls.MaterialIconSample.Kind.get -> Material.Icons.MaterialIconKind
+Agent.Toolkit.Wpf.Controls.MaterialIconSample.Kind.set -> void
+Agent.Toolkit.Wpf.Controls.MaterialIconSample.MaterialIconSample() -> void
+Agent.Toolkit.Wpf.Controls.MermaidDiagramControl
+Agent.Toolkit.Wpf.Controls.MermaidDiagramControl.MermaidDiagramControl(string code) -> void
+Agent.Toolkit.Wpf.Controls.MessageQueueControl
+Agent.Toolkit.Wpf.Controls.MessageQueueControl.Changed -> System.EventHandler
+Agent.Toolkit.Wpf.Controls.MessageQueueControl.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.MessageQueueControl.MessageQueueControl() -> void
+Agent.Toolkit.Wpf.Controls.MessageQueueControl.Messages.get -> System.Collections.ObjectModel.ObservableCollection<Agent.Core.Models.PendingMessage>
+Agent.Toolkit.Wpf.Controls.MessageQueueControl.Messages.set -> void
+Agent.Toolkit.Wpf.Controls.MessageQueueControl.SteerRequested -> System.Action<Agent.Core.Models.PendingMessage>
+Agent.Toolkit.Wpf.Controls.MicrophoneSettingsView
+Agent.Toolkit.Wpf.Controls.MicrophoneSettingsView.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.MicrophoneSettingsView.MicrophoneSettingsView() -> void
+Agent.Toolkit.Wpf.Controls.NotificationBanner
+Agent.Toolkit.Wpf.Controls.NotificationBanner.AccentBackgroundBrush.get -> System.Windows.Media.Brush
+Agent.Toolkit.Wpf.Controls.NotificationBanner.AccentBackgroundBrush.set -> void
+Agent.Toolkit.Wpf.Controls.NotificationBanner.AccentBrush.get -> System.Windows.Media.Brush
+Agent.Toolkit.Wpf.Controls.NotificationBanner.AccentBrush.set -> void
+Agent.Toolkit.Wpf.Controls.NotificationBanner.AutoHideSeconds.get -> int
+Agent.Toolkit.Wpf.Controls.NotificationBanner.AutoHideSeconds.set -> void
+Agent.Toolkit.Wpf.Controls.NotificationBanner.CloseRequested -> System.Windows.RoutedEventHandler
+Agent.Toolkit.Wpf.Controls.NotificationBanner.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.NotificationBanner.Kind.get -> Agent.Toolkit.Wpf.Controls.NotificationKind
+Agent.Toolkit.Wpf.Controls.NotificationBanner.Kind.set -> void
+Agent.Toolkit.Wpf.Controls.NotificationBanner.Message.get -> string
+Agent.Toolkit.Wpf.Controls.NotificationBanner.Message.set -> void
+Agent.Toolkit.Wpf.Controls.NotificationBanner.NotificationBanner() -> void
+Agent.Toolkit.Wpf.Controls.NotificationBanner.SendToChatRequested -> System.Windows.RoutedEventHandler
+Agent.Toolkit.Wpf.Controls.NotificationBanner.ShowClose.get -> bool
+Agent.Toolkit.Wpf.Controls.NotificationBanner.ShowClose.set -> void
+Agent.Toolkit.Wpf.Controls.NotificationBanner.ShowCopy.get -> bool
+Agent.Toolkit.Wpf.Controls.NotificationBanner.ShowCopy.set -> void
+Agent.Toolkit.Wpf.Controls.NotificationBanner.ShowSend.get -> bool
+Agent.Toolkit.Wpf.Controls.NotificationBanner.ShowSend.set -> void
+Agent.Toolkit.Wpf.Controls.NotificationKind
+Agent.Toolkit.Wpf.Controls.NotificationKind.Error = 4 -> Agent.Toolkit.Wpf.Controls.NotificationKind
+Agent.Toolkit.Wpf.Controls.NotificationKind.Info = 1 -> Agent.Toolkit.Wpf.Controls.NotificationKind
+Agent.Toolkit.Wpf.Controls.NotificationKind.Success = 2 -> Agent.Toolkit.Wpf.Controls.NotificationKind
+Agent.Toolkit.Wpf.Controls.NotificationKind.Trace = 0 -> Agent.Toolkit.Wpf.Controls.NotificationKind
+Agent.Toolkit.Wpf.Controls.NotificationKind.Warning = 3 -> Agent.Toolkit.Wpf.Controls.NotificationKind
+Agent.Toolkit.Wpf.Controls.QueueItemViewModel
+Agent.Toolkit.Wpf.Controls.QueueItemViewModel.AttachmentSummary.get -> string
+Agent.Toolkit.Wpf.Controls.QueueItemViewModel.CanSteer.get -> bool
+Agent.Toolkit.Wpf.Controls.QueueItemViewModel.Delivery.get -> Agent.Core.Models.PendingDelivery
+Agent.Toolkit.Wpf.Controls.QueueItemViewModel.DeliveryToolTip.get -> string
+Agent.Toolkit.Wpf.Controls.QueueItemViewModel.Detach() -> void
+Agent.Toolkit.Wpf.Controls.QueueItemViewModel.FirstLine.get -> string
+Agent.Toolkit.Wpf.Controls.QueueItemViewModel.HasAttachments.get -> bool
+Agent.Toolkit.Wpf.Controls.QueueItemViewModel.HasMoreLines.get -> bool
+Agent.Toolkit.Wpf.Controls.QueueItemViewModel.IsCollapsed.get -> bool
+Agent.Toolkit.Wpf.Controls.QueueItemViewModel.IsExpanded.get -> bool
+Agent.Toolkit.Wpf.Controls.QueueItemViewModel.IsExpanded.set -> void
+Agent.Toolkit.Wpf.Controls.QueueItemViewModel.IsSteered.get -> bool
+Agent.Toolkit.Wpf.Controls.QueueItemViewModel.Message.get -> Agent.Core.Models.PendingMessage
+Agent.Toolkit.Wpf.Controls.QueueItemViewModel.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler
+Agent.Toolkit.Wpf.Controls.QueueItemViewModel.QueueItemViewModel(Agent.Core.Models.PendingMessage message) -> void
+Agent.Toolkit.Wpf.Controls.QueueItemViewModel.Text.get -> string
+Agent.Toolkit.Wpf.Controls.SegmentedToggle
+Agent.Toolkit.Wpf.Controls.SegmentedToggle.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.SegmentedToggle.Items.get -> System.Collections.ObjectModel.ObservableCollection<Agent.Toolkit.Wpf.Controls.SegmentedToggleItem>
+Agent.Toolkit.Wpf.Controls.SegmentedToggle.SegmentedToggle() -> void
+Agent.Toolkit.Wpf.Controls.SegmentedToggle.SelectedValue.get -> object
+Agent.Toolkit.Wpf.Controls.SegmentedToggle.SelectedValue.set -> void
+Agent.Toolkit.Wpf.Controls.SegmentedToggle.ValueChanged -> System.Windows.RoutedEventHandler
+Agent.Toolkit.Wpf.Controls.SegmentedToggleItem
+Agent.Toolkit.Wpf.Controls.SegmentedToggleItem.Accent.get -> System.Windows.Media.Brush
+Agent.Toolkit.Wpf.Controls.SegmentedToggleItem.Accent.set -> void
+Agent.Toolkit.Wpf.Controls.SegmentedToggleItem.Label.get -> string
+Agent.Toolkit.Wpf.Controls.SegmentedToggleItem.Label.set -> void
+Agent.Toolkit.Wpf.Controls.SegmentedToggleItem.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler
+Agent.Toolkit.Wpf.Controls.SegmentedToggleItem.SegmentedToggleItem() -> void
+Agent.Toolkit.Wpf.Controls.SegmentedToggleItem.ShowSeparator.get -> bool
+Agent.Toolkit.Wpf.Controls.SegmentedToggleItem.ShowSeparator.set -> void
+Agent.Toolkit.Wpf.Controls.SegmentedToggleItem.Value.get -> object
+Agent.Toolkit.Wpf.Controls.SegmentedToggleItem.Value.set -> void
+Agent.Toolkit.Wpf.Controls.SettingsControl
+Agent.Toolkit.Wpf.Controls.SettingsControl.ApiKeyBox -> System.Windows.Controls.PasswordBox
+Agent.Toolkit.Wpf.Controls.SettingsControl.HostBannerSlot -> System.Windows.Controls.ContentControl
+Agent.Toolkit.Wpf.Controls.SettingsControl.HostToolbarSlot -> System.Windows.Controls.ContentControl
+Agent.Toolkit.Wpf.Controls.SettingsControl.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.SettingsControl.InsertHostSection(int index, Agent.Toolkit.Wpf.Controls.SettingsControl.SettingsSection section) -> void
+Agent.Toolkit.Wpf.Controls.SettingsControl.InsertMicrophoneSection(int index) -> void
+Agent.Toolkit.Wpf.Controls.SettingsControl.SettingsControl() -> void
+Agent.Toolkit.Wpf.Controls.SettingsControl.SettingsSection
+Agent.Toolkit.Wpf.Controls.SettingsControl.SettingsSection.Content.get -> System.Windows.FrameworkElement
+Agent.Toolkit.Wpf.Controls.SettingsControl.SettingsSection.Content.set -> void
+Agent.Toolkit.Wpf.Controls.SettingsControl.SettingsSection.FilledIcon.get -> Material.Icons.MaterialIconKind
+Agent.Toolkit.Wpf.Controls.SettingsControl.SettingsSection.FilledIcon.set -> void
+Agent.Toolkit.Wpf.Controls.SettingsControl.SettingsSection.OutlineIcon.get -> Material.Icons.MaterialIconKind
+Agent.Toolkit.Wpf.Controls.SettingsControl.SettingsSection.OutlineIcon.set -> void
+Agent.Toolkit.Wpf.Controls.SettingsControl.SettingsSection.SettingsSection() -> void
+Agent.Toolkit.Wpf.Controls.SettingsControl.SettingsSection.Title.get -> string
+Agent.Toolkit.Wpf.Controls.SettingsControl.SettingsSection.Title.set -> void
+Agent.Toolkit.Wpf.Controls.SettingsViewModel
+Agent.Toolkit.Wpf.Controls.SettingsViewModel.Settings.get -> Agent.Models.SettingsModel
+Agent.Toolkit.Wpf.Controls.SettingsViewModel.SettingsViewModel(Agent.Models.SettingsModel model) -> void
+Agent.Toolkit.Wpf.Controls.StandaloneChatHost
+Agent.Toolkit.Wpf.Controls.StandaloneChatHost.StandaloneChatHost(Agent.Models.ChatModel model, Agent.Core.Contracts.IAgentLogger logger = null, Agent.Core.Contracts.IChatHostActions hostActions = null, Agent.Core.Contracts.IAgentRuntimeProvider runtimeProvider = null) -> void
+Agent.Toolkit.Wpf.Controls.TopOverflowWrapPanel
+Agent.Toolkit.Wpf.Controls.TopOverflowWrapPanel.ColumnSpacing.get -> double
+Agent.Toolkit.Wpf.Controls.TopOverflowWrapPanel.ColumnSpacing.set -> void
+Agent.Toolkit.Wpf.Controls.TopOverflowWrapPanel.MaxItemsPerColumn.get -> int
+Agent.Toolkit.Wpf.Controls.TopOverflowWrapPanel.MaxItemsPerColumn.set -> void
+Agent.Toolkit.Wpf.Controls.TopOverflowWrapPanel.TopOverflowWrapPanel() -> void
+Agent.Toolkit.Wpf.Controls.TopOverflowWrapPanel.VerticalSpacing.get -> double
+Agent.Toolkit.Wpf.Controls.TopOverflowWrapPanel.VerticalSpacing.set -> void
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.CanHorizontallyScroll.get -> bool
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.CanHorizontallyScroll.set -> void
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.CanVerticallyScroll.get -> bool
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.CanVerticallyScroll.set -> void
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.ChildSize.get -> System.Windows.Size
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.ChildSize.set -> void
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.ExtentHeight.get -> double
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.ExtentWidth.get -> double
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.HorizontalOffset.get -> double
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.LineDown() -> void
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.LineLeft() -> void
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.LineRight() -> void
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.LineUp() -> void
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.MakeVisible(System.Windows.Media.Visual visual, System.Windows.Rect rectangle) -> System.Windows.Rect
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.MouseWheelDown() -> void
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.MouseWheelLeft() -> void
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.MouseWheelRight() -> void
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.MouseWheelUp() -> void
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.PageDown() -> void
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.PageLeft() -> void
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.PageRight() -> void
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.PageUp() -> void
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.ScrollOwner.get -> System.Windows.Controls.ScrollViewer
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.ScrollOwner.set -> void
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.SetHorizontalOffset(double offset) -> void
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.SetVerticalOffset(double offset) -> void
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.VerticalOffset.get -> double
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.ViewportHeight.get -> double
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.ViewportWidth.get -> double
+Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.VirtualizingWrapPanel() -> void
+Agent.Toolkit.Wpf.Converters.AgentModeToToggleValueConverter
+Agent.Toolkit.Wpf.Converters.AgentModeToToggleValueConverter.AgentModeToToggleValueConverter() -> void
+Agent.Toolkit.Wpf.Converters.AgentModeToToggleValueConverter.Convert(object value, System.Type targetType, object parameter, System.Globalization.CultureInfo culture) -> object
+Agent.Toolkit.Wpf.Converters.AgentModeToToggleValueConverter.ConvertBack(object value, System.Type targetType, object parameter, System.Globalization.CultureInfo culture) -> object
+Agent.Toolkit.Wpf.Converters.AllTrueMultiConverter
+Agent.Toolkit.Wpf.Converters.AllTrueMultiConverter.AllTrueMultiConverter() -> void
+Agent.Toolkit.Wpf.Converters.AllTrueMultiConverter.Convert(object[] values, System.Type targetType, object parameter, System.Globalization.CultureInfo culture) -> object
+Agent.Toolkit.Wpf.Converters.AllTrueMultiConverter.ConvertBack(object value, System.Type[] targetTypes, object parameter, System.Globalization.CultureInfo culture) -> object[]
+Agent.Toolkit.Wpf.Converters.CodeTokensToTextBlockConverter
+Agent.Toolkit.Wpf.Converters.CodeTokensToTextBlockConverter.CodeTokensToTextBlockConverter() -> void
+Agent.Toolkit.Wpf.Converters.CodeTokensToTextBlockConverter.Convert(object value, System.Type targetType, object parameter, System.Globalization.CultureInfo culture) -> object
+Agent.Toolkit.Wpf.Converters.CodeTokensToTextBlockConverter.ConvertBack(object value, System.Type targetType, object parameter, System.Globalization.CultureInfo culture) -> object
+Agent.Toolkit.Wpf.Converters.EnumMatchConverter
+Agent.Toolkit.Wpf.Converters.EnumMatchConverter.Convert(object value, System.Type targetType, object parameter, System.Globalization.CultureInfo culture) -> object
+Agent.Toolkit.Wpf.Converters.EnumMatchConverter.ConvertBack(object value, System.Type targetType, object parameter, System.Globalization.CultureInfo culture) -> object
+Agent.Toolkit.Wpf.Converters.EnumMatchConverter.EnumMatchConverter() -> void
+Agent.Toolkit.Wpf.Converters.EnumMatchConverter.Match.get -> string
+Agent.Toolkit.Wpf.Converters.EnumMatchConverter.Match.set -> void
+Agent.Toolkit.Wpf.Converters.EnumMatchConverter.WhenDifferent.get -> string
+Agent.Toolkit.Wpf.Converters.EnumMatchConverter.WhenDifferent.set -> void
+Agent.Toolkit.Wpf.Converters.EnumMatchConverter.WhenMatch.get -> string
+Agent.Toolkit.Wpf.Converters.EnumMatchConverter.WhenMatch.set -> void
+Agent.Toolkit.Wpf.Converters.MarkdownToElementConverter
+Agent.Toolkit.Wpf.Converters.MarkdownToElementConverter.Convert(object value, System.Type targetType, object parameter, System.Globalization.CultureInfo culture) -> object
+Agent.Toolkit.Wpf.Converters.MarkdownToElementConverter.ConvertBack(object value, System.Type targetType, object parameter, System.Globalization.CultureInfo culture) -> object
+Agent.Toolkit.Wpf.Converters.MarkdownToElementConverter.MarkdownToElementConverter() -> void
+Agent.Toolkit.Wpf.Converters.MaterialIconToGeometryConverter
+Agent.Toolkit.Wpf.Converters.MaterialIconToGeometryConverter.Convert(object value, System.Type targetType, object parameter, System.Globalization.CultureInfo culture) -> object
+Agent.Toolkit.Wpf.Converters.MaterialIconToGeometryConverter.ConvertBack(object value, System.Type targetType, object parameter, System.Globalization.CultureInfo culture) -> object
+Agent.Toolkit.Wpf.Converters.MaterialIconToGeometryConverter.MaterialIconToGeometryConverter() -> void
+Agent.Toolkit.Wpf.Converters.MermaidCodeToElementConverter
+Agent.Toolkit.Wpf.Converters.MermaidCodeToElementConverter.Convert(object value, System.Type targetType, object parameter, System.Globalization.CultureInfo culture) -> object
+Agent.Toolkit.Wpf.Converters.MermaidCodeToElementConverter.ConvertBack(object value, System.Type targetType, object parameter, System.Globalization.CultureInfo culture) -> object
+Agent.Toolkit.Wpf.Converters.MermaidCodeToElementConverter.MermaidCodeToElementConverter() -> void
+Agent.Toolkit.Wpf.Converters.OptionEqualsAnswerConverter
+Agent.Toolkit.Wpf.Converters.OptionEqualsAnswerConverter.Convert(object[] values, System.Type targetType, object parameter, System.Globalization.CultureInfo culture) -> object
+Agent.Toolkit.Wpf.Converters.OptionEqualsAnswerConverter.ConvertBack(object value, System.Type[] targetTypes, object parameter, System.Globalization.CultureInfo culture) -> object[]
+Agent.Toolkit.Wpf.Converters.OptionEqualsAnswerConverter.OptionEqualsAnswerConverter() -> void
+Agent.Toolkit.Wpf.Converters.PendingDeliveryToGeometryConverter
+Agent.Toolkit.Wpf.Converters.PendingDeliveryToGeometryConverter.Convert(object value, System.Type targetType, object parameter, System.Globalization.CultureInfo culture) -> object
+Agent.Toolkit.Wpf.Converters.PendingDeliveryToGeometryConverter.ConvertBack(object value, System.Type targetType, object parameter, System.Globalization.CultureInfo culture) -> object
+Agent.Toolkit.Wpf.Converters.PendingDeliveryToGeometryConverter.PendingDeliveryToGeometryConverter() -> void
+Agent.Toolkit.Wpf.Converters.StarGridLengthConverter
+Agent.Toolkit.Wpf.Converters.StarGridLengthConverter.Convert(object value, System.Type targetType, object parameter, System.Globalization.CultureInfo culture) -> object
+Agent.Toolkit.Wpf.Converters.StarGridLengthConverter.ConvertBack(object value, System.Type targetType, object parameter, System.Globalization.CultureInfo culture) -> object
+Agent.Toolkit.Wpf.Converters.StarGridLengthConverter.StarGridLengthConverter() -> void
+Agent.Toolkit.Wpf.Design.DesignTimeChatData
+Agent.Toolkit.Wpf.Markdown.MarkdownRenderer
+Agent.Toolkit.Wpf.Services.WpfFolderPicker
+Agent.Toolkit.Wpf.Services.WpfFolderPicker.PickFolder(string title, string initialDirectory) -> string
+Agent.Toolkit.Wpf.Services.WpfFolderPicker.WpfFolderPicker() -> void
+Agent.Toolkit.Wpf.Theming.AgentThemeManager
+Agent.Toolkit.Wpf.Theming.AgentThemeService
+Agent.Toolkit.Wpf.Theming.AgentThemeService.Apply(bool light) -> void
+Agent.Toolkit.Wpf.Theming.AgentThemeService.Apply(string baseTheme) -> void
+Agent.Toolkit.Wpf.Theming.AgentThemeService.ApplyDark() -> void
+Agent.Toolkit.Wpf.Theming.AgentThemeService.ApplyLight() -> void
+Agent.Toolkit.Wpf.Theming.AgentThemeService.Current.get -> string
+Agent.Toolkit.Wpf.Theming.AgentThemeService.EnsureInitialized() -> void
+Agent.Toolkit.Wpf.Theming.AgentThemeService.Mode.get -> Agent.Models.AgentThemeMode
+Agent.Toolkit.Wpf.Theming.AgentThemeService.SetMode(Agent.Models.AgentThemeMode mode) -> void
+Agent.Toolkit.Wpf.Theming.AgentThemeService.ThemeChanged -> System.EventHandler
+const Agent.Toolkit.Wpf.Controls.ChatControl.PinnedExpandedHeight = 240 -> double
+const Agent.Toolkit.Wpf.Controls.ChatMessagesControl.SkipAnswerText = "User skipped the question." -> string
+override Agent.Toolkit.Wpf.Controls.Chat.ChatMessageCard.OnApplyTemplate() -> void
+override Agent.Toolkit.Wpf.Controls.Chat.ChatMessageTemplateSelector.SelectTemplate(object item, System.Windows.DependencyObject container) -> System.Windows.DataTemplate
+override Agent.Toolkit.Wpf.Controls.StandaloneChatHost.HostActions.get -> Agent.Core.Contracts.IChatHostActions
+static Agent.Toolkit.Wpf.Design.DesignTimeChatData.AgentTextMessage.get -> Agent.Core.Models.ChatMessage
+static Agent.Toolkit.Wpf.Design.DesignTimeChatData.ApprovalMessage.get -> Agent.Core.Models.ChatMessage
+static Agent.Toolkit.Wpf.Design.DesignTimeChatData.Chat.get -> Agent.Models.ChatModel
+static Agent.Toolkit.Wpf.Design.DesignTimeChatData.CheckpointMessage.get -> Agent.Core.Models.ChatMessage
+static Agent.Toolkit.Wpf.Design.DesignTimeChatData.CompactionMessage.get -> Agent.Core.Models.ChatMessage
+static Agent.Toolkit.Wpf.Design.DesignTimeChatData.DiffEditMessage.get -> Agent.Core.Models.ChatMessage
+static Agent.Toolkit.Wpf.Design.DesignTimeChatData.ErrorMessage.get -> Agent.Core.Models.ChatMessage
+static Agent.Toolkit.Wpf.Design.DesignTimeChatData.ModeSwitchMessage.get -> Agent.Core.Models.ChatMessage
+static Agent.Toolkit.Wpf.Design.DesignTimeChatData.QuestionMessage.get -> Agent.Core.Models.ChatMessage
+static Agent.Toolkit.Wpf.Design.DesignTimeChatData.ResultAnswerActMessage.get -> Agent.Core.Models.ChatMessage
+static Agent.Toolkit.Wpf.Design.DesignTimeChatData.ResultAnswerPlanMessage.get -> Agent.Core.Models.ChatMessage
+static Agent.Toolkit.Wpf.Design.DesignTimeChatData.Settings.get -> Agent.Toolkit.Wpf.Controls.SettingsViewModel
+static Agent.Toolkit.Wpf.Design.DesignTimeChatData.SubagentMessage.get -> Agent.Core.Models.ChatMessage
+static Agent.Toolkit.Wpf.Design.DesignTimeChatData.SystemNoticeMessage.get -> Agent.Core.Models.ChatMessage
+static Agent.Toolkit.Wpf.Design.DesignTimeChatData.ToolBlockedMessage.get -> Agent.Core.Models.ChatMessage
+static Agent.Toolkit.Wpf.Design.DesignTimeChatData.ToolCallMessage.get -> Agent.Core.Models.ChatMessage
+static Agent.Toolkit.Wpf.Design.DesignTimeChatData.UserMessage.get -> Agent.Core.Models.ChatMessage
+static Agent.Toolkit.Wpf.Markdown.MarkdownRenderer.RelativeLinkNavigator.get -> System.Func<string, bool>
+static Agent.Toolkit.Wpf.Markdown.MarkdownRenderer.RelativeLinkNavigator.set -> void
+static Agent.Toolkit.Wpf.Markdown.MarkdownRenderer.Render(string markdown) -> System.Windows.FrameworkElement
+static Agent.Toolkit.Wpf.Theming.AgentThemeManager.Apply(bool light) -> void
+static Agent.Toolkit.Wpf.Theming.AgentThemeManager.Apply(string baseTheme) -> void
+static Agent.Toolkit.Wpf.Theming.AgentThemeManager.ApplyDark() -> void
+static Agent.Toolkit.Wpf.Theming.AgentThemeManager.ApplyLight() -> void
+static Agent.Toolkit.Wpf.Theming.AgentThemeManager.Current.get -> string
+static Agent.Toolkit.Wpf.Theming.AgentThemeManager.EnsureInitialized() -> void
+static Agent.Toolkit.Wpf.Theming.AgentThemeManager.Mode.get -> Agent.Models.AgentThemeMode
+static Agent.Toolkit.Wpf.Theming.AgentThemeManager.Service.get -> Agent.Models.IAgentThemeService
+static Agent.Toolkit.Wpf.Theming.AgentThemeManager.SetMode(Agent.Models.AgentThemeMode mode) -> void
+static Agent.Toolkit.Wpf.Theming.AgentThemeManager.ThemeChanged -> System.EventHandler
+static Agent.Toolkit.Wpf.Theming.AgentThemeService.Instance.get -> Agent.Toolkit.Wpf.Theming.AgentThemeService
+static readonly Agent.Toolkit.Wpf.Controls.Chat.ChatMessageCard.ApprovalDecidedEvent -> System.Windows.RoutedEvent
+static readonly Agent.Toolkit.Wpf.Controls.Chat.ChatMessageCard.CheckpointRestoreRequestedEvent -> System.Windows.RoutedEvent
+static readonly Agent.Toolkit.Wpf.Controls.Chat.ChatMessageCard.CopyRequestedEvent -> System.Windows.RoutedEvent
+static readonly Agent.Toolkit.Wpf.Controls.Chat.ChatMessageCard.DiffOpenRequestedEvent -> System.Windows.RoutedEvent
+static readonly Agent.Toolkit.Wpf.Controls.Chat.ChatMessageCard.IsExpandedProperty -> System.Windows.DependencyProperty
+static readonly Agent.Toolkit.Wpf.Controls.Chat.ChatMessageCard.QuestionAnsweredEvent -> System.Windows.RoutedEvent
+static readonly Agent.Toolkit.Wpf.Controls.Chat.ChatMessageCard.QuestionSkippedEvent -> System.Windows.RoutedEvent
+static readonly Agent.Toolkit.Wpf.Controls.ChatMessagesControl.ShowTimestampProperty -> System.Windows.DependencyProperty
+static readonly Agent.Toolkit.Wpf.Controls.ContextIndicator.ModelProperty -> System.Windows.DependencyProperty
+static readonly Agent.Toolkit.Wpf.Controls.ContextIndicator.ShowDetailsProperty -> System.Windows.DependencyProperty
+static readonly Agent.Toolkit.Wpf.Controls.HostActionBar.ActionsProperty -> System.Windows.DependencyProperty
+static readonly Agent.Toolkit.Wpf.Controls.HostActionBar.HostActionsProperty -> System.Windows.DependencyProperty
+static readonly Agent.Toolkit.Wpf.Controls.NotificationBanner.AccentBackgroundBrushProperty -> System.Windows.DependencyProperty
+static readonly Agent.Toolkit.Wpf.Controls.NotificationBanner.AccentBrushProperty -> System.Windows.DependencyProperty
+static readonly Agent.Toolkit.Wpf.Controls.NotificationBanner.AutoHideSecondsProperty -> System.Windows.DependencyProperty
+static readonly Agent.Toolkit.Wpf.Controls.NotificationBanner.KindProperty -> System.Windows.DependencyProperty
+static readonly Agent.Toolkit.Wpf.Controls.NotificationBanner.MessageProperty -> System.Windows.DependencyProperty
+static readonly Agent.Toolkit.Wpf.Controls.NotificationBanner.ShowCloseProperty -> System.Windows.DependencyProperty
+static readonly Agent.Toolkit.Wpf.Controls.NotificationBanner.ShowCopyProperty -> System.Windows.DependencyProperty
+static readonly Agent.Toolkit.Wpf.Controls.NotificationBanner.ShowSendProperty -> System.Windows.DependencyProperty
+static readonly Agent.Toolkit.Wpf.Controls.SegmentedToggle.SelectedValueProperty -> System.Windows.DependencyProperty
+static readonly Agent.Toolkit.Wpf.Controls.SegmentedToggleItem.AccentProperty -> System.Windows.DependencyProperty
+static readonly Agent.Toolkit.Wpf.Controls.TopOverflowWrapPanel.ColumnSpacingProperty -> System.Windows.DependencyProperty
+static readonly Agent.Toolkit.Wpf.Controls.TopOverflowWrapPanel.MaxItemsPerColumnProperty -> System.Windows.DependencyProperty
+static readonly Agent.Toolkit.Wpf.Controls.TopOverflowWrapPanel.VerticalSpacingProperty -> System.Windows.DependencyProperty
+static readonly Agent.Toolkit.Wpf.Controls.VirtualizingWrapPanel.ChildSizeProperty -> System.Windows.DependencyProperty
+static readonly Agent.Toolkit.Wpf.Services.WpfFolderPicker.Instance -> Agent.Toolkit.Wpf.Services.WpfFolderPicker
+virtual Agent.Toolkit.Wpf.Controls.ChatHostBase.RequestMemoryUpdate() -> void
+virtual Agent.Toolkit.Wpf.Controls.ChatHostBase.ShowDocsIndex() -> void

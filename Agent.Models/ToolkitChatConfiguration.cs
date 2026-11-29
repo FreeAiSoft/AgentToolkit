@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using Agent.Core.AgentTools;
+using Agent.Core.Checkpoints;
 using Agent.Core.Contracts;
+using Agent.Core.Mcp;
 
 namespace Agent.Models
 {
@@ -37,6 +40,21 @@ namespace Agent.Models
 
         /// <summary>Host-specific actions override; null selects <c>NullHostActions</c>.</summary>
         public IChatHostActions HostActions { get; set; }
+
+        /// <summary>Optional theme service override; null selects the shared <c>AgentThemeManager</c> facade in the WPF host.</summary>
+        public IAgentThemeService ThemeService { get; set; }
+
+        /// <summary>Host-supplied MCP server configuration as <c>mcpServers</c> JSON; null selects no MCP servers.</summary>
+        public string McpServersJson { get; set; }
+
+        /// <summary>Host-supplied MCP server configurations; null selects no MCP servers. When set, takes precedence over <see cref="McpServersJson"/>.</summary>
+        public IReadOnlyList<McpServerConfig> McpServers { get; set; }
+
+        /// <summary>Host-provided checkpoint environment (workspace/state paths and save-all documents); null disables toolkit-owned checkpoints.</summary>
+        public ICheckpointHostIntegration CheckpointIntegration { get; set; }
+
+        /// <summary>Ordered host action descriptors rendered by the shared <c>HostActionBar</c>; null selects the default <see cref="CoreHostActions.All"/> set.</summary>
+        public IReadOnlyList<HostActionDefinition> HostActionDefinitions { get; set; }
 
         /// <summary>Optional logger; null selects <c>NoOpLogger</c>.</summary>
         public IAgentLogger Logger { get; set; }

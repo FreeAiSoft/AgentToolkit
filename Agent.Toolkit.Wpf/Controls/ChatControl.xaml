@@ -29,7 +29,7 @@
                 </Grid.RowDefinitions>
 
                 <StackPanel x:Name="ChatToolbarPanel" Grid.Row="0" Margin="0,0,0,0">
-                    <ContentControl x:Name="VoiceErrorToastSlot" Margin="0,0,0,6" Visibility="Collapsed"/>
+                    <toolkit:NotificationBanner x:Name="VoiceErrorToast" Margin="0,0,0,6" Visibility="Collapsed"/>
                     <WrapPanel Margin="0,5,0,5">
                         <Button Width="26" Height="26" Margin="0,0,4,4" Click="OnNewChat"
                                 Style="{StaticResource ChatInputActionButtonStyle}" ToolTip="New chat">
@@ -41,26 +41,17 @@
                             <Path Data="{Binding Source={x:Static mi:MaterialIconKind.TimelineTextOutline}, Converter={StaticResource MaterialIconToGeometry}}"
                                   Fill="{DynamicResource Theme.Text}" Width="15" Height="15" Stretch="Uniform"/>
                         </Button>
-                        <Button Width="26" Height="26" Margin="0,0,4,4" Click="OnCommit"
-                                Style="{StaticResource ChatInputActionButtonStyle}" ToolTip="Commit">
-                            <Path Data="{Binding Source={x:Static mi:MaterialIconKind.SourceCommit}, Converter={StaticResource MaterialIconToGeometry}}"
-                                  Fill="{DynamicResource Theme.Text}" Width="15" Height="15" Stretch="Uniform"/>
-                        </Button>
-                        <Button Width="26" Height="26" Margin="0,0,4,4" Click="OnSendErrors"
-                                Style="{StaticResource ChatInputActionButtonStyle}" ToolTip="Send errors to chat">
-                            <Path Data="{Binding Source={x:Static mi:MaterialIconKind.AlertCircleOutline}, Converter={StaticResource MaterialIconToGeometry}}"
-                                  Fill="{DynamicResource Theme.Text}" Width="15" Height="15" Stretch="Uniform"/>
-                        </Button>
+                        <toolkit:HostActionBar x:Name="HostActionBar"/>
                         <Button Width="26" Height="26" Margin="0,0,4,4" Click="OnCopyConversation"
                                 Style="{StaticResource ChatInputActionButtonStyle}" ToolTip="Copy all chat messages">
                             <Path Data="{Binding Source={x:Static mi:MaterialIconKind.ContentCopy}, Converter={StaticResource MaterialIconToGeometry}}"
                                   Fill="{DynamicResource Theme.Text}" Width="15" Height="15" Stretch="Uniform"/>
                         </Button>
                     </WrapPanel>
-                    <ContentControl x:Name="OptionsWarningToastSlot" Margin="0,0,0,6" Visibility="Collapsed"/>
-                    <ContentControl x:Name="CommitResultBarSlot" Margin="0,0,0,6" Visibility="Collapsed"/>
-                    <ContentControl x:Name="CheckpointRestoreErrorToastSlot" Margin="0,0,0,6" Visibility="Collapsed"/>
-                    <ContentControl x:Name="PromptCacheLossToastSlot" Margin="0,0,0,6" Visibility="Collapsed"/>
+                    <toolkit:NotificationBanner x:Name="OptionsWarningToast" Margin="0,0,0,6" Visibility="Collapsed"/>
+                    <toolkit:NotificationBanner x:Name="CommitResultToast" Margin="0,0,0,6" Visibility="Collapsed"/>
+                    <toolkit:NotificationBanner x:Name="CheckpointRestoreErrorToast" Margin="0,0,0,6" Visibility="Collapsed"/>
+                    <toolkit:NotificationBanner x:Name="PromptCacheLossToast" Margin="0,0,0,6" Visibility="Collapsed"/>
                     <ContentControl x:Name="CreateRobotPanelSlot" Margin="0,0,0,6" Visibility="Collapsed"/>
                 </StackPanel>
 

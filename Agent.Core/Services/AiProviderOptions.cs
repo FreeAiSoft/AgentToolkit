@@ -6,7 +6,7 @@ namespace Agent.Core.Services
     /// Shared options for every AI provider handler. Protocol-specific handlers
     /// (<see cref="OpenAiOptions"/>, <c>AnthropicOptions</c>) add their own fields.
     /// </summary>
-    public class AiProviderOptions
+    internal class AiProviderOptions
     {
         /// <summary>Provider endpoint base URL (the protocol-specific default is set by each subclass).</summary>
         public string BaseUrl { get; set; }

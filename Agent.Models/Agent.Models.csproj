@@ -18,4 +18,8 @@
     <ProjectReference Include="..\Agent.Mvvm\Agent.Mvvm.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
+  </ItemGroup>
+
 </Project>

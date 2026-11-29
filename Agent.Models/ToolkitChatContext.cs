@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using Agent.Core.AgentTools;
+using Agent.Core.Checkpoints;
 using Agent.Core.Contracts;
+using Agent.Core.Mcp;
 
 namespace Agent.Models
 {
@@ -18,6 +21,11 @@ namespace Agent.Models
         public IUiStateStore UiStateStore { get; set; }
         public IAgentRuntimeProvider RuntimeProvider { get; set; }
         public IChatHostActions HostActions { get; set; }
+        public IAgentThemeService ThemeService { get; set; }
+        public string McpServersJson { get; set; }
+        public IReadOnlyList<McpServerConfig> McpServers { get; set; }
+        public ICheckpointHostIntegration CheckpointIntegration { get; set; }
+        public IReadOnlyList<HostActionDefinition> HostActionDefinitions { get; set; }
         public NativeToolHostDependencies NativeToolDependencies { get; set; }
         public Action<AgentToolRegistry> RegisterTools { get; set; }
         public string AppDataDirectory { get; set; }

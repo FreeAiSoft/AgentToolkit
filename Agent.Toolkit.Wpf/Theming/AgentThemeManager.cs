@@ -1,35 +1,25 @@
 using System;
-using System.Windows;
 using Agent.Models;
 
 namespace Agent.Toolkit.Wpf.Theming
 {
     /// <summary>
-    /// Applies the shared dark/light palette at runtime.
-    /// <para>
-    /// The toolkit controls reference theme colors through <c>DynamicResource</c> keys such as
-    /// <c>Theme.Text</c> / <c>Theme.Window</c>. Those keys are defined in
-    /// <c>Styles/Theme.Dark.xaml</c> and <c>Styles/Theme.Light.xaml</c> and are registered on
-    /// <see cref="Application.Current.Resources"/> here. Because the references are dynamic, writing
-    /// new brush values re-colors the already-open UI without recreating windows or controls.
-    /// </para>
-    /// <para>Hosts that own the theme select <see cref="AgentThemeMode.Auto"/> via <see cref="SetMode"/>
-    /// and then call <see cref="Apply"/> once at startup with the persisted base theme
-    /// (e.g. <c>SettingsStore.Load().BaseTheme</c>).</para>
+    /// Static facade over the shared dark/light palette service. All logic lives in
+    /// <see cref="AgentThemeService"/> (the <see cref="IAgentThemeService"/> implementation); this
+    /// class keeps the original static surface (<c>SetMode</c> / <c>Apply</c> / <c>Current</c> /
+    /// <c>ThemeChanged</c> / <c>EnsureInitialized</c>) for backwards compatibility and forwards
+    /// every call to the singleton instance.
     /// </summary>
     public static class AgentThemeManager
     {
-        private static readonly object Gate = new object();
-
-        private static readonly ThemeModeState State = new ThemeModeState();
-        private static ResourceDictionary _darkPalette;
-        private static ResourceDictionary _lightPalette;
+        /// <summary>The injectable theme service backing this facade.</summary>
+        public static IAgentThemeService Service => AgentThemeService.Instance;
 
         /// <summary>Currently applied base theme: "Dark" or "Light".</summary>
-        public static string Current => State.Current;
+        public static string Current => AgentThemeService.Instance.Current;
 
         /// <summary>Who owns the toolkit theme (see <see cref="AgentThemeMode"/>).</summary>
-        public static AgentThemeMode Mode => State.Mode;
+        public static AgentThemeMode Mode => AgentThemeService.Instance.Mode;
 
         /// <summary>
         /// Selects who owns the toolkit theme.
@@ -40,113 +30,45 @@ namespace Agent.Toolkit.Wpf.Theming
         /// <see cref="Apply(string)"/>; SettingsControl only reflects it and never overrides it.</item>
         /// </list>
         /// </summary>
-        public static void SetMode(AgentThemeMode mode) => State.SetMode(mode);
+        public static void SetMode(AgentThemeMode mode) => AgentThemeService.Instance.SetMode(mode);
 
         /// <summary>Raised after the palette has been swapped.</summary>
-        public static event EventHandler ThemeChanged;
+        public static event EventHandler ThemeChanged
+        {
+            add => AgentThemeService.Instance.ThemeChanged += value;
+            remove => AgentThemeService.Instance.ThemeChanged -= value;
+        }
 
         /// <summary>
         /// Seeds the default (dark) palette if it has not been registered yet. Called by the toolkit
         /// controls so they keep working even when the host forgets to apply a theme at startup.
         /// </summary>
-        public static void EnsureInitialized()
-        {
-            if (Application.Current == null)
-                return;
-
-            lock (Gate)
-            {
-                EnsurePalettes();
-                if (!Application.Current.Resources.Contains(ThemeWindowKey))
-                    WritePalette(_darkPalette, "Dark");
-            }
-        }
+        public static void EnsureInitialized() => AgentThemeService.Instance.EnsureInitialized();
 
         /// <summary>
         /// Host contract: applies a base theme by name ("Dark" / "Light", case-insensitive).
         /// Honored only in <see cref="AgentThemeMode.Auto"/> mode; in Manual mode the call is ignored.
         /// </summary>
-        public static void Apply(string baseTheme)
-        {
-            Apply(string.Equals(baseTheme, "Light", StringComparison.OrdinalIgnoreCase));
-        }
+        public static void Apply(string baseTheme) => AgentThemeService.Instance.Apply(baseTheme);
 
         /// <summary>
         /// Host contract: applies the light theme when <paramref name="light"/> is true, otherwise the dark theme.
         /// Honored only in <see cref="AgentThemeMode.Auto"/> mode; in Manual mode the call is ignored.
         /// </summary>
-        public static void Apply(bool light)
-        {
-            if (!State.AcceptsHostApply)
-                return;
-
-            EnsurePalettes();
-            WritePalette(light ? _lightPalette : _darkPalette, light ? "Light" : "Dark");
-        }
+        public static void Apply(bool light) => AgentThemeService.Instance.Apply(light);
 
         /// <summary>Host contract: applies the dark theme (Auto mode only).</summary>
-        public static void ApplyDark() => Apply(false);
+        public static void ApplyDark() => AgentThemeService.Instance.ApplyDark();
 
         /// <summary>Host contract: applies the light theme (Auto mode only).</summary>
-        public static void ApplyLight() => Apply(true);
+        public static void ApplyLight() => AgentThemeService.Instance.ApplyLight();
 
         /// <summary>
         /// Toolkit contract: applies the theme owned by the SettingsControl "Theme" combo.
         /// Honored only in <see cref="AgentThemeMode.Manual"/> mode; in Auto mode the call is ignored.
         /// </summary>
-        internal static void ApplyFromSettings(string baseTheme)
-        {
-            ApplyFromSettings(string.Equals(baseTheme, "Light", StringComparison.OrdinalIgnoreCase));
-        }
+        internal static void ApplyFromSettings(string baseTheme) => AgentThemeService.Instance.ApplyFromSettings(baseTheme);
 
-        internal static void ApplyFromSettings(bool light)
-        {
-            if (!State.AcceptsToolkitApply)
-                return;
-
-            EnsurePalettes();
-            WritePalette(light ? _lightPalette : _darkPalette, light ? "Light" : "Dark");
-        }
-
-        private const string ThemeWindowKey = "Theme.Window";
-
-        private static void EnsurePalettes()
-        {
-            if (_darkPalette == null)
-                _darkPalette = LoadPalette("Theme.Dark.xaml");
-            if (_lightPalette == null)
-                _lightPalette = LoadPalette("Theme.Light.xaml");
-        }
-
-        private static ResourceDictionary LoadPalette(string fileName)
-        {
-            return new ResourceDictionary
-            {
-                Source = new Uri(
-                    "pack://application:,,,/Agent.Toolkit.Wpf;component/Styles/" + fileName,
-                    UriKind.Absolute)
-            };
-        }
-
-        private static void WritePalette(ResourceDictionary palette, string name)
-        {
-            var app = Application.Current;
-            if (app == null)
-            {
-                State.Record(name);
-                return;
-            }
-
-            var resources = app.Resources;
-            foreach (var key in palette.Keys)
-            {
-                resources[key] = palette[key];
-            }
-
-            if (!State.TryChange(name))
-                return;
-
-            ThemeChanged?.Invoke(null, EventArgs.Empty);
-        }
+        internal static void ApplyFromSettings(bool light) => AgentThemeService.Instance.ApplyFromSettings(light);
     }
 }
