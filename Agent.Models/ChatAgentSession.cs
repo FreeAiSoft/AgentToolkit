@@ -244,6 +244,7 @@ namespace Agent.Models
             var assembler = new ChatStreamAssembler();
             var segments = new Dictionary<string, ChatMessage>();
             var contentSegments = 0;
+            var finalCardEmitted = false;
             var segmentSink = new ChatStreamSegmentSink(
                 e => contentSegments += ApplySegment(e, segments, version, mode),
                 ChatStreamSegmentFlushInterval);
@@ -269,12 +270,13 @@ namespace Agent.Models
 
                     if (delta.Phase == ChatStreamPhase.TurnEnd)
                     {
-                        if (result != null && result.FinalTextReplacesStreamedContent && !string.IsNullOrWhiteSpace(result.FinalText))
+                        if (!finalCardEmitted && result != null && result.FinalTextReplacesStreamedContent && !string.IsNullOrWhiteSpace(result.FinalText))
                         {
                             ReplaceStreamedContentWithFinal(segments.Values, mode, result.FinalText);
+                            finalCardEmitted = true;
                             contentSegments = 0;
                         }
-                        if (result != null && !result.FinalRenderedByStream && !result.FinalTextReplacesStreamedContent && !string.IsNullOrWhiteSpace(result.FinalText))
+                        if (!finalCardEmitted && result != null && !result.FinalRenderedByStream && !result.FinalTextReplacesStreamedContent && !string.IsNullOrWhiteSpace(result.FinalText))
                         {
                             _model.AppendMessage(new ChatMessage
                             {
@@ -283,6 +285,7 @@ namespace Agent.Models
                                 IsPartial = false,
                                 Text = result.FinalText
                             });
+                            finalCardEmitted = true;
                         }
 
                         _logger.Info("[stream] finalText len=" + (result?.FinalText?.Length ?? 0) + " contentSegments=" + contentSegments + " turnEnd messages=" + _model.Messages.Count + " kinds=" + string.Join(",", _model.Messages.Select(m => m.Kind)));

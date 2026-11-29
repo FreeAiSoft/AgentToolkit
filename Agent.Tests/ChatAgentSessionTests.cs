@@ -206,6 +206,57 @@ namespace Agent.Tests
         }
 
         [Test]
+        public async Task SendAsync_NativeSubmitAndExitWithoutContent_WithDispatcherContext_ShowsSingleFinalAnswer()
+        {
+            var model = new ChatModel(new FakeChatHistoryStore());
+            var registry = new AgentToolRegistry();
+            registry.Register(new AgentTool("submit_and_exit", "submit", "{}", mutates: false,
+                (a, c) => Task.FromResult("The summary result"),
+                completesRun: true));
+
+            var provider = new FakeStreamingAiProvider((call, progress, ct) =>
+                Task.FromResult(new ChatResponse
+                {
+                    Answer = null,
+                    ToolCalls = new List<NativeToolCall>
+                    {
+                        new NativeToolCall { Id = "call_1", Name = "submit_and_exit" }
+                    }
+                }));
+
+            var budget = new ContextBudget { MaxIterations = 4 };
+            var runner = new AgentRunner(provider, registry, _ => "system prompt", budget, null,
+                ToolCallingMode.Native, AgentPermissions.All, null);
+            var runtime = new FakeAgentRuntimeProvider(() => runner, budget);
+            var session = new ChatAgentSession(model, runtime, new FakeChatHostActions());
+
+            var dispatcher = new ManualDispatcherSynchronizationContext();
+            var previous = SynchronizationContext.Current;
+            SynchronizationContext.SetSynchronizationContext(dispatcher);
+            try
+            {
+                await session.SendAsync("hi", null);
+                dispatcher.Drain();
+
+                var finalAnswers = model.Messages
+                    .Where(m => m.Kind == ChatMessageKind.ResultAnswerPlan || m.Kind == ChatMessageKind.ResultAnswerAct)
+                    .ToList();
+
+                Assert.Multiple(() =>
+                {
+                    Assert.That(finalAnswers.Count, Is.EqualTo(1),
+                        "duplicate TurnEnd deltas must not add two final-answer cards");
+                    if (finalAnswers.Count == 1)
+                        Assert.That(finalAnswers[0].Text, Is.EqualTo("The summary result"));
+                });
+            }
+            finally
+            {
+                SynchronizationContext.SetSynchronizationContext(previous);
+            }
+        }
+
+        [Test]
         public async Task SendAsync_NativeTextWithToolCallThenFinal_ShowsSingleFinalAnswer()
         {
             var model = new ChatModel(new FakeChatHistoryStore());
