@@ -4,3 +4,9 @@ Agent.Toolkit.Wpf.Controls.AgentChatControl.CheckpointIntegration.get -> Agent.C
 Agent.Toolkit.Wpf.Controls.AgentChatControl.CheckpointIntegration.set -> void
 Agent.Toolkit.Wpf.Controls.AgentChatControl.ToolCatalog.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.AgentTools.IAgentTool>
 Agent.Toolkit.Wpf.Controls.AgentChatControl.ToolCatalog.set -> void
+Agent.Toolkit.Wpf.Controls.NaudioMicrophoneRecorder
+Agent.Toolkit.Wpf.Controls.NaudioMicrophoneRecorder.NaudioMicrophoneRecorder(int deviceNumber = -1) -> void
+Agent.Toolkit.Wpf.Controls.NaudioMicrophoneRecorder.Dispose() -> void
+Agent.Toolkit.Wpf.Controls.NaudioMicrophoneRecorder.LevelChanged -> System.EventHandler<double>
+Agent.Toolkit.Wpf.Controls.NaudioMicrophoneRecorder.Start() -> void
+Agent.Toolkit.Wpf.Controls.NaudioMicrophoneRecorder.Stop() -> byte[]

@@ -23,6 +23,8 @@
     <PackageReference Include="Material.Icons.WPF" Version="3.0.2" />
     <!-- Real logging seam injected as IAgentLogger. -->
     <PackageReference Include="NLog" Version="5.3.4" />
+    <!-- Native Vosk runtime (libvosk) + managed binding for offline voice input. -->
+    <PackageReference Include="Vosk" Version="0.3.38" />
 
   </ItemGroup>
 

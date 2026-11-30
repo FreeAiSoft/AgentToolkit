@@ -13,3 +13,7 @@ Agent.Core.AgentTools.ToolMetadata
 const Agent.Core.AgentTools.ToolMetadata.DefaultCategory = "Other" -> string
 static Agent.Core.AgentTools.ToolMetadata.CategoryOf(Agent.Core.AgentTools.IAgentTool tool) -> string
 static Agent.Core.AgentTools.ToolMetadata.IsAvailable(Agent.Core.AgentTools.IAgentTool tool) -> bool
+Agent.Core.Services.VoskSttService
+Agent.Core.Services.VoskSttService.VoskSttService(string modelPath) -> void
+Agent.Core.Services.VoskSttService.VoskSttService(string modelPath, System.Action<string> log) -> void
+Agent.Core.Services.VoskSttService.TranscribeAsync(byte[] pcmAudio, string language, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string>
