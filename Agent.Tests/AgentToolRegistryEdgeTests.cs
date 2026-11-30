@@ -23,6 +23,7 @@ namespace Agent.Tests
             Assert.That(names, Does.Contain("ask_question"));
             Assert.That(names, Does.Contain("submit_and_exit"));
             Assert.That(names, Does.Contain("update_memory"));
+            Assert.That(names, Does.Contain("browser"));
         }
 
         [Test]
@@ -46,6 +47,7 @@ namespace Agent.Tests
         [TestCase("editor", true)]
         [TestCase("run_commands", true)]
         [TestCase("download_file", true)]
+        [TestCase("browser", true)]
         [TestCase("update_memory", true)]
         [TestCase("read_files", false)]
         [TestCase("git_status", false)]

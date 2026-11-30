@@ -65,6 +65,7 @@ namespace Agent.Tests
             Assert.That(plan, Does.Not.Contain("run_commands"));
             Assert.That(plan, Does.Not.Contain("download_file"));
             Assert.That(plan, Does.Not.Contain("update_memory"));
+            Assert.That(plan, Does.Not.Contain("browser"));
 
             Assert.That(plan, Does.Contain("read_files"));
             Assert.That(plan, Does.Contain("list_files"));
@@ -113,7 +114,8 @@ namespace Agent.Tests
             {
                 case "run_commands": return AgentPermissions.ExecuteCommand;
                 case "fetch_web_content":
-                case "download_file": return AgentPermissions.WebFetch;
+                case "download_file":
+                case "browser": return AgentPermissions.WebFetch;
                 case "spawn_agent": return AgentPermissions.Subagents;
                 default: return mutates ? AgentPermissions.EditFiles : AgentPermissions.ReadFiles;
             }

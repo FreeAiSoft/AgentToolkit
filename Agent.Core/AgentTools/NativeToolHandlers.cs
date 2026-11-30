@@ -20,6 +20,7 @@ namespace Agent.Core.AgentTools
         public Func<JObject, CancellationToken, Task<string>> RunCommands { get; set; }
         public Func<JObject, CancellationToken, Task<string>> FetchWebContent { get; set; }
         public Func<JObject, CancellationToken, Task<string>> DownloadFile { get; set; }
+        public Func<JObject, CancellationToken, Task<string>> Browser { get; set; }
         public Func<JObject, CancellationToken, Task<string>> AskQuestion { get; set; }
         public Func<JObject, CancellationToken, Task<string>> Skills { get; set; }
         public Func<JObject, CancellationToken, Task<string>> SubmitAndExit { get; set; }
@@ -40,6 +41,7 @@ namespace Agent.Core.AgentTools
                 case "run_commands": return RunCommands;
                 case "fetch_web_content": return FetchWebContent;
                 case "download_file": return DownloadFile;
+                case "browser": return Browser;
                 case "ask_question": return AskQuestion;
                 case "skills": return Skills;
                 case "submit_and_exit": return SubmitAndExit;

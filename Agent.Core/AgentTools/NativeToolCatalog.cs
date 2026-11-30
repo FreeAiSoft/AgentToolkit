@@ -17,6 +17,7 @@ namespace Agent.Core.AgentTools
         public const string GroupFiles = "Files & navigation";
         public const string GroupEdit = "Edit & execute";
         public const string GroupWeb = "Web";
+        public const string GroupBrowser = "Browser";
         public const string GroupInteraction = "Interaction";
         public const string GroupMemory = "Memory bank";
 
@@ -32,6 +33,7 @@ namespace Agent.Core.AgentTools
 
             new AgentToolCatalogEntry("fetch_web_content", GroupWeb, "Fetch URLs and analyze them against a prompt.", false),
             new AgentToolCatalogEntry("download_file", GroupWeb, "Download a file from a URL and save it to disk.", true),
+            new AgentToolCatalogEntry("browser", GroupBrowser, "Control a web browser via Playwright (open, navigate, click, type, get_text, close). Uses only already-installed browsers; never downloads or installs them.", true),
 
             new AgentToolCatalogEntry("ask_question", GroupInteraction, "Ask the user one clarifying question with 2-5 answer options.", false),
             new AgentToolCatalogEntry("skills", GroupInteraction, "Execute a skill (slash command) from the skills directory.", false),
@@ -53,6 +55,7 @@ namespace Agent.Core.AgentTools
                 ["run_commands"] = "{\"commands\":[\"string\"]}",
                 ["fetch_web_content"] = "{\"requests\":[{\"url\":\"string\",\"prompt\":\"string\"}]}",
                 ["download_file"] = "{\"url\":\"string\",\"path\":\"string\"}",
+                ["browser"] = "{\"action\":\"string\",\"url\":\"string\",\"selector\":\"string\",\"text\":\"string\",\"headless\":\"boolean\",\"browser\":\"string\",\"channel\":\"string\",\"executable_path\":\"string\"}",
                 ["ask_question"] = "{\"question\":\"string\",\"options\":[\"string\"]}",
                 ["skills"] = "{\"command\":\"string\",\"arguments\":\"object\"}",
                 ["submit_and_exit"] = "{\"summary\":\"string\",\"verified\":\"boolean\"}",
@@ -117,7 +120,8 @@ namespace Agent.Core.AgentTools
             {
                 case "run_commands": return AgentPermissions.ExecuteCommand;
                 case "fetch_web_content":
-                case "download_file": return AgentPermissions.WebFetch;
+                case "download_file":
+                case "browser": return AgentPermissions.WebFetch;
                 case "spawn_agent": return AgentPermissions.Subagents;
                 default: return mutates ? AgentPermissions.EditFiles : AgentPermissions.ReadFiles;
             }

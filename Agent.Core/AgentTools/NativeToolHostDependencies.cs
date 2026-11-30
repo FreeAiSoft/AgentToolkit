@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
+using Agent.Core.Browser;
 using Agent.Core.Checkpoints;
 using Agent.Core.Contracts;
 using Agent.Core.Services;
@@ -49,6 +50,9 @@ namespace Agent.Core.AgentTools
 
         /// <summary>Fetches a URL and returns the content to persist (download_file).</summary>
         public Func<string, CancellationToken, Task<string>> FileDownloader { get; set; } = FetchTextAsync;
+
+        /// <summary>Browser controller used by the native <c>browser</c> tool; defaults to a shared Playwright-backed session.</summary>
+        public IBrowserController Browser { get; set; } = BrowserSessionManager.Current;
 
         /// <summary>Runs a single non-interactive PowerShell command and returns its output.</summary>
         public Func<string, CancellationToken, Task<string>> CommandRunner { get; set; } = RunPowerShellAsync;

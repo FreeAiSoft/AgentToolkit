@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
+using Agent.Core.Browser;
 using Agent.Core.Checkpoints;
 using Agent.Core.Services;
 
@@ -32,6 +33,7 @@ namespace Agent.Core.AgentTools
             handlers.RunCommands = (args, ct) => RunCommandsAsync(deps, args, ct);
             handlers.FetchWebContent = (args, ct) => FetchWebContentAsync(deps, args, ct);
             handlers.DownloadFile = (args, ct) => DownloadFileAsync(deps, args, ct);
+            handlers.Browser = (args, ct) => BrowserToolHandlers.Browser(deps, args, ct);
             handlers.AskQuestion = (args, ct) => AskQuestionAsync(deps, args, ct);
             handlers.Skills = (args, ct) => Task.FromResult(ReadSkill(deps, args));
             handlers.SubmitAndExit = (args, ct) => Task.FromResult(args?["summary"]?.Value<string>() ?? "");

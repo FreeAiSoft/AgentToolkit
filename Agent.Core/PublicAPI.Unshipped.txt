@@ -17,3 +17,15 @@ Agent.Core.Services.VoskSttService
 Agent.Core.Services.VoskSttService.VoskSttService(string modelPath) -> void
 Agent.Core.Services.VoskSttService.VoskSttService(string modelPath, System.Action<string> log) -> void
 Agent.Core.Services.VoskSttService.TranscribeAsync(byte[] pcmAudio, string language, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string>
+const Agent.Core.AgentTools.NativeToolCatalog.GroupBrowser = "Browser" -> string
+Agent.Core.AgentTools.NativeToolHandlers.Browser.get -> System.Func<Newtonsoft.Json.Linq.JObject, System.Threading.CancellationToken, System.Threading.Tasks.Task<string>>
+Agent.Core.AgentTools.NativeToolHandlers.Browser.set -> void
+Agent.Core.AgentTools.NativeToolHostDependencies.Browser.get -> Agent.Core.Browser.IBrowserController
+Agent.Core.AgentTools.NativeToolHostDependencies.Browser.set -> void
+Agent.Core.Browser.IBrowserController
+Agent.Core.Browser.IBrowserController.ClickAsync(string selector, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string>
+Agent.Core.Browser.IBrowserController.CloseAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string>
+Agent.Core.Browser.IBrowserController.GetTextAsync(string selector, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string>
+Agent.Core.Browser.IBrowserController.NavigateAsync(string url, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string>
+Agent.Core.Browser.IBrowserController.OpenAsync(string url, bool headless, string browser, string channel, string executablePath, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string>
+Agent.Core.Browser.IBrowserController.TypeAsync(string selector, string text, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string>
