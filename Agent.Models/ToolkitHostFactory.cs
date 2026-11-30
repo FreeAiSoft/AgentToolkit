@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
+using Agent.Core.AgentTools;
 using Agent.Core.Contracts;
 using Agent.Core.Services;
 using Agent.Core.Stores;
@@ -20,6 +22,16 @@ namespace Agent.Models
         /// </summary>
         public static string DefaultAppDataDirectory =>
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+
+        private static IReadOnlyList<IAgentTool> BuildToolCatalog(ToolkitChatConfiguration config)
+        {
+            if (config.ToolCatalog != null)
+                return config.ToolCatalog;
+
+            var registry = NativeToolCatalog.BuildRegistry(dependencies: config.NativeToolDependencies);
+            config.RegisterTools?.Invoke(registry);
+            return registry.All();
+        }
 
         public static ToolkitChatContext Build(ToolkitChatConfiguration config)
         {
@@ -50,6 +62,8 @@ namespace Agent.Models
                 chatLogFilePathResolver: config.ChatLogFilePathResolver,
                 conversationChatLogFilePathResolver: config.ConversationChatLogFilePathResolver,
                 logger: logger);
+            settings.SetToolCatalog(BuildToolCatalog(config));
+
             var chat = new ChatModel(historyStore, config.UiStateStore, workspaceProvider: config.WorkspaceProvider, logger: logger);
 
             settings.Run();

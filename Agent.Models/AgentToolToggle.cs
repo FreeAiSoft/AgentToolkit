@@ -13,18 +13,29 @@ namespace Agent.Models
     public sealed class AgentToolToggleItem : BaseModel
     {
         public AgentToolToggleItem(string name, string group, string description, bool mutates, bool isEnabled)
+            : this(name, group, description, mutates, isEnabled, isAvailable: true)
+        {
+        }
+
+        public AgentToolToggleItem(string name, string group, string description, bool mutates, bool isEnabled, bool isAvailable)
         {
             Name = name;
             Group = group;
             Description = description;
             Mutates = mutates;
             _isEnabled = isEnabled;
+            IsAvailable = isAvailable;
         }
 
         public string Name { get; }
         public string Group { get; }
         public string Description { get; }
         public bool Mutates { get; }
+        public bool IsAvailable { get; }
+
+        /// <summary>Description shown in the grid; unavailable tools carry an explicit note.</summary>
+        public string DisplayDescription =>
+            IsAvailable ? Description : Description + "  (недоступен в этом хосте)";
 
         private bool _isEnabled;
         public bool IsEnabled

@@ -107,6 +107,8 @@ namespace Agent.Models
 
         private readonly ObservableCollection<string> _additionalReadPaths = new ObservableCollection<string>();
         private readonly List<AgentToolToggleGroup> _nativeToolGroups = new List<AgentToolToggleGroup>();
+        private readonly List<string> _disabledAgentTools = new List<string>();
+        private IReadOnlyList<IAgentTool> _toolCatalog;
         private string _selectedReadPath;
         private bool _denyServiceDirectories = true;
         private bool _denySensitiveFiles = true;
@@ -431,30 +433,63 @@ namespace Agent.Models
         /// <summary>Groups of the native tools the user can enable/disable on the Native tools settings tab.</summary>
         public IReadOnlyList<AgentToolToggleGroup> NativeToolGroups => _nativeToolGroups;
 
+        /// <summary>
+        /// Replaces the tool catalog shown on the Native tools tab with the live tools from the
+        /// registry (native + host-registered + MCP). The host factory calls this on startup; hosts
+        /// with a custom runtime can call it again to refresh dynamically connected tools.
+        /// </summary>
+        public void SetToolCatalog(IEnumerable<IAgentTool> tools)
+        {
+            _toolCatalog = tools?.Where(t => t != null).ToList();
+            RebuildNativeToolGroups();
+            ApplyDisabled(_nativeToolGroups, _disabledAgentTools);
+        }
+
         private void RebuildNativeToolGroups()
         {
             _nativeToolGroups.Clear();
-            PopulateGroups(_nativeToolGroups, NativeToolCatalog.All);
-        }
-
-        private static void PopulateGroups(List<AgentToolToggleGroup> groups, IEnumerable<AgentToolCatalogEntry> entries)
-        {
-            foreach (var entry in entries)
+            var tools = _toolCatalog;
+            if (tools == null || tools.Count == 0)
             {
-                var group = groups.FirstOrDefault(g => string.Equals(g.Name, entry.Group, StringComparison.Ordinal));
-                if (group == null)
-                {
-                    group = new AgentToolToggleGroup(entry.Group);
-                    groups.Add(group);
-                }
-
-                group.Items.Add(new AgentToolToggleItem(entry.Name, entry.Group, entry.Description, entry.Mutates, isEnabled: true));
+                foreach (var entry in NativeToolCatalog.All)
+                    AddToolToggle(entry.Name, entry.Group, entry.Description, entry.Mutates, isAvailable: true);
+            }
+            else
+            {
+                foreach (var tool in tools)
+                    AddToolToggle(tool.Name, ToolMetadata.CategoryOf(tool), tool.Description, tool.Mutates, ToolMetadata.IsAvailable(tool));
             }
         }
 
+        private void AddToolToggle(string name, string category, string description, bool mutates, bool isAvailable)
+        {
+            if (string.IsNullOrWhiteSpace(category))
+                return;
+
+            var group = _nativeToolGroups.FirstOrDefault(g => string.Equals(g.Name, category, StringComparison.Ordinal));
+            if (group == null)
+            {
+                group = new AgentToolToggleGroup(category);
+                _nativeToolGroups.Add(group);
+            }
+
+            group.Items.Add(new AgentToolToggleItem(name, category, description, mutates, isEnabled: true, isAvailable: isAvailable));
+        }
+
+
         private void ApplyDisabledNativeTools(IReadOnlyCollection<string> disabledNames)
         {
-            ApplyDisabled(_nativeToolGroups, disabledNames);
+            _disabledAgentTools.Clear();
+            if (disabledNames != null)
+            {
+                foreach (var name in disabledNames)
+                {
+                    if (!string.IsNullOrWhiteSpace(name))
+                        _disabledAgentTools.Add(name);
+                }
+            }
+
+            ApplyDisabled(_nativeToolGroups, _disabledAgentTools);
         }
 
         private static void ApplyDisabled(IEnumerable<AgentToolToggleGroup> groups, IReadOnlyCollection<string> disabledNames)

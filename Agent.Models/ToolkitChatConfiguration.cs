@@ -38,6 +38,9 @@ namespace Agent.Models
         /// <summary>Optional callback that registers additional tools into the default registry.</summary>
         public Action<AgentToolRegistry> RegisterTools { get; set; }
 
+        /// <summary>Optional explicit tool catalog shown on the Native tools settings tab; null derives it from the native catalog plus <see cref="RegisterTools"/>.</summary>
+        public IReadOnlyList<IAgentTool> ToolCatalog { get; set; }
+
         /// <summary>Host-specific actions override; null selects <c>NullHostActions</c>.</summary>
         public IChatHostActions HostActions { get; set; }
 

@@ -1,2 +1,8 @@
 #nullable enable
 Agent.Models.ChatAgentSession.RestoreCheckpointAsync(string! commitHash, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Agent.Models.AgentToolToggleItem.AgentToolToggleItem(string! name, string! group, string! description, bool mutates, bool isEnabled, bool isAvailable) -> void
+Agent.Models.AgentToolToggleItem.DisplayDescription.get -> string!
+Agent.Models.AgentToolToggleItem.IsAvailable.get -> bool
+Agent.Models.SettingsModel.SetToolCatalog(System.Collections.Generic.IEnumerable<Agent.Core.AgentTools.IAgentTool!>! tools) -> void
+Agent.Models.ToolkitChatConfiguration.ToolCatalog.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.AgentTools.IAgentTool!>!
+Agent.Models.ToolkitChatConfiguration.ToolCatalog.set -> void

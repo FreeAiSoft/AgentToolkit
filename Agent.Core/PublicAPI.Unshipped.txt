@@ -1,2 +1,15 @@
 Agent.Core.AgentTools.AgentToolCall.Mutates.get -> bool
 Agent.Core.AgentTools.AgentToolCall.Mutates.set -> void
+Agent.Core.AgentTools.AgentTool.Category.get -> string
+Agent.Core.AgentTools.AgentTool.Category.set -> void
+Agent.Core.AgentTools.AgentTool.IsAvailable.get -> bool
+Agent.Core.AgentTools.AgentTool.IsAvailable.set -> void
+Agent.Core.AgentTools.AgentToolRegistry.All() -> System.Collections.Generic.IReadOnlyList<Agent.Core.AgentTools.IAgentTool>
+Agent.Core.AgentTools.IHasToolAvailability
+Agent.Core.AgentTools.IHasToolAvailability.IsAvailable.get -> bool
+Agent.Core.AgentTools.IHasToolCategory
+Agent.Core.AgentTools.IHasToolCategory.Category.get -> string
+Agent.Core.AgentTools.ToolMetadata
+const Agent.Core.AgentTools.ToolMetadata.DefaultCategory = "Other" -> string
+static Agent.Core.AgentTools.ToolMetadata.CategoryOf(Agent.Core.AgentTools.IAgentTool tool) -> string
+static Agent.Core.AgentTools.ToolMetadata.IsAvailable(Agent.Core.AgentTools.IAgentTool tool) -> bool

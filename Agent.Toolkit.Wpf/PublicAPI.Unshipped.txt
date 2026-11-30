@@ -2,3 +2,5 @@ Agent.Toolkit.Wpf.Controls.IChatHostSession.RestoreCheckpointAsync(string commit
 Agent.Toolkit.Wpf.Controls.ChatHostBase.RestoreCheckpointAsync(string commitHash, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task
 Agent.Toolkit.Wpf.Controls.AgentChatControl.CheckpointIntegration.get -> Agent.Core.Checkpoints.ICheckpointHostIntegration
 Agent.Toolkit.Wpf.Controls.AgentChatControl.CheckpointIntegration.set -> void
+Agent.Toolkit.Wpf.Controls.AgentChatControl.ToolCatalog.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.AgentTools.IAgentTool>
+Agent.Toolkit.Wpf.Controls.AgentChatControl.ToolCatalog.set -> void

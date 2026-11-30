@@ -93,8 +93,9 @@ namespace Agent.Core.AgentTools
 
         private static AgentTool Create(AgentToolCatalogEntry entry, NativeToolHandlers handlers)
         {
-            var handler = WithFallback(handlers.Get(entry.Name), entry.Name);
-            return new AgentTool(
+            var rawHandler = handlers.Get(entry.Name);
+            var handler = WithFallback(rawHandler, entry.Name);
+            var tool = new AgentTool(
                 entry.Name,
                 entry.Description,
                 Schema(entry.Name),
@@ -102,6 +103,9 @@ namespace Agent.Core.AgentTools
                 handler,
                 permission: PermissionFor(entry.Name, entry.Mutates),
                 completesRun: string.Equals(entry.Name, "submit_and_exit", StringComparison.OrdinalIgnoreCase));
+            tool.Category = entry.Group;
+            tool.IsAvailable = rawHandler != null;
+            return tool;
         }
 
         private static string Schema(string name)

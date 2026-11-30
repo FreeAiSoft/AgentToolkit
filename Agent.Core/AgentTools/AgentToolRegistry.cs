@@ -58,6 +58,14 @@ namespace Agent.Core.AgentTools
             return _tools.TryGetValue(ToolNameRules.Sanitize(name.Trim()), out tool) ? tool : null;
         }
 
+        /// <summary>Returns every registered tool, regardless of mode, permissions or disabled state.</summary>
+        public IReadOnlyList<IAgentTool> All()
+        {
+            return _tools.Values
+                .OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+
         /// <summary>Tools allowed in the given mode: Act gets everything, Plan gets read-only only.</summary>
         public IReadOnlyList<IAgentTool> ForMode(AgentMode mode)
         {

@@ -11,7 +11,7 @@ namespace Agent.Core.AgentTools
     /// <see cref="AgentToolRegistry"/> so a host-registered tool with an invalid name
     /// (e.g. a dotted <c>xaml.add_activity</c>) never reaches the provider un-sanitized.
     /// </summary>
-    internal sealed class SanitizedAgentTool : IAgentTool
+    internal sealed class SanitizedAgentTool : IAgentTool, IHasToolCategory, IHasToolAvailability
     {
         private readonly IAgentTool _inner;
 
@@ -32,6 +32,10 @@ namespace Agent.Core.AgentTools
         public AgentPermissions Permission => _inner.Permission;
 
         public bool CompletesRun => _inner.CompletesRun;
+
+        public string Category => (_inner as IHasToolCategory)?.Category;
+
+        public bool IsAvailable => ToolMetadata.IsAvailable(_inner);
 
         public Task<string> ExecuteAsync(JObject arguments, CancellationToken cancellationToken)
         {

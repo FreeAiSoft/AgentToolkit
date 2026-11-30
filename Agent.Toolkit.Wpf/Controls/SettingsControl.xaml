@@ -551,42 +551,155 @@
                             </ScrollViewer>
                         </TabItem>
                         <TabItem>
-                            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                            <ScrollViewer x:Name="NativeToolsScroll" VerticalScrollBarVisibility="Auto"
                                           HorizontalScrollBarVisibility="Disabled">
-                                <Grid Margin="8"
-                                      VerticalAlignment="Top">
+                                <StackPanel Margin="8"
+                                            VerticalAlignment="Top">
                                     <ItemsControl ItemsSource="{Binding Settings.NativeToolGroups}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <StackPanel Margin="0,0,0,8">
+                                                <StackPanel Margin="0,0,0,16">
                                                     <TextBlock Text="{Binding Name}"
                                                                FontWeight="Bold"
-                                                               Margin="0,0,0,2"
+                                                               Margin="0,0,0,6"
                                                                Foreground="{DynamicResource Theme.Text}" />
-                                                    <ItemsControl ItemsSource="{Binding Items}"
-                                                                  Margin="12,0,0,0">
-                                                        <ItemsControl.ItemTemplate>
-                                                            <DataTemplate>
-                                                                <CheckBox IsChecked="{Binding IsEnabled, Mode=TwoWay}"
-                                                                          Margin="0,1,0,1"
-                                                                          VerticalAlignment="Center"
-                                                                          Foreground="{DynamicResource Theme.Text}">
-                                                                    <TextBlock TextWrapping="Wrap"
-                                                                               MaxWidth="600">
-                                                            <Run Text="{Binding Name, Mode=OneWay}"
-                                                                        FontFamily="Consolas" />
-                                                            <Run Text=" — " />
-                                                            <Run Text="{Binding Description, Mode=OneWay}" />
-                                                                    </TextBlock>
-                                                                </CheckBox>
-                                                            </DataTemplate>
-                                                        </ItemsControl.ItemTemplate>
-                                                    </ItemsControl>
+                                                    <ListView ItemsSource="{Binding Items}" PreviewMouseWheel="OnNativeToolsTablePreviewMouseWheel"
+                                                              BorderThickness="1"
+                                                              BorderBrush="{DynamicResource Theme.Border}"
+                                                              Background="Transparent"
+                                                              Foreground="{DynamicResource Theme.Text}"
+                                                              HorizontalContentAlignment="Stretch">
+                                                        <ListView.ItemContainerStyle>
+                                                            <Style TargetType="ListViewItem">
+                                                                <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
+                                                                <Setter Property="Background" Value="Transparent"/>
+                                                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                                                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                                                                <Setter Property="SnapsToDevicePixels" Value="True"/>
+                                                                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                                                <Setter Property="Template">
+                                                                    <Setter.Value>
+                                                                        <ControlTemplate TargetType="ListViewItem">
+                                                                            <Border x:Name="Bd"
+                                                                                    Background="{TemplateBinding Background}"
+                                                                                    Padding="{TemplateBinding Padding}"
+                                                                                    SnapsToDevicePixels="True">
+                                                                                <GridViewRowPresenter Content="{TemplateBinding Content}"
+                                                                                                      Columns="{TemplateBinding GridView.ColumnCollection}"
+                                                                                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                                                            </Border>
+                                                                            <ControlTemplate.Triggers>
+                                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                                    <Setter TargetName="Bd" Property="Background"
+                                                                                            Value="{DynamicResource Theme.ControlHover}"/>
+                                                                                </Trigger>
+                                                                                <Trigger Property="IsSelected" Value="True">
+                                                                                    <Setter TargetName="Bd" Property="Background"
+                                                                                            Value="{DynamicResource Theme.Accent}"/>
+                                                                                </Trigger>
+                                                                            </ControlTemplate.Triggers>
+                                                                        </ControlTemplate>
+                                                                    </Setter.Value>
+                                                                </Setter>
+                                                            </Style>
+                                                        </ListView.ItemContainerStyle>
+                                                        <ListView.View>
+                                                            <GridView>
+                                                                <GridView.ColumnHeaderContainerStyle>
+                                                                    <Style TargetType="GridViewColumnHeader">
+                                                                        <Setter Property="Background" Value="{DynamicResource Theme.Control}"/>
+                                                                        <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
+                                                                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}"/>
+                                                                        <Setter Property="BorderThickness" Value="0,0,1,1"/>
+                                                                        <Setter Property="Padding" Value="6,4"/>
+                                                                        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                                                                        <Setter Property="VerticalContentAlignment" Value="Center"/>
+                                                                        <Setter Property="SnapsToDevicePixels" Value="True"/>
+                                                                        <Setter Property="Template">
+                                                                            <Setter.Value>
+                                                                                <ControlTemplate TargetType="GridViewColumnHeader">
+                                                                                    <Grid>
+                                                                                        <Border x:Name="HeaderBorder"
+                                                                                                Background="{TemplateBinding Background}"
+                                                                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                                                                Padding="{TemplateBinding Padding}">
+                                                                                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                                                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                                                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                                                                        </Border>
+                                                                                        <Thumb x:Name="PART_HeaderGripper"
+                                                                                               HorizontalAlignment="Right"
+                                                                                               Margin="0,0,-9,0"
+                                                                                               Width="18"
+                                                                                               Background="Transparent"
+                                                                                               Cursor="SizeWE">
+                                                                                            <Thumb.Template>
+                                                                                                <ControlTemplate TargetType="Thumb">
+                                                                                                    <Border Background="Transparent">
+                                                                                                        <Rectangle HorizontalAlignment="Center" Width="1"
+                                                                                                                   Fill="{DynamicResource Theme.Border}"/>
+                                                                                                    </Border>
+                                                                                                </ControlTemplate>
+                                                                                            </Thumb.Template>
+                                                                                        </Thumb>
+                                                                                    </Grid>
+                                                                                    <ControlTemplate.Triggers>
+                                                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                                                            <Setter TargetName="HeaderBorder" Property="Background"
+                                                                                                    Value="{DynamicResource Theme.ControlHover}"/>
+                                                                                        </Trigger>
+                                                                                        <Trigger Property="IsPressed" Value="True">
+                                                                                            <Setter TargetName="HeaderBorder" Property="Background"
+                                                                                                    Value="{DynamicResource Theme.ControlPressed}"/>
+                                                                                        </Trigger>
+                                                                                        <Trigger Property="IsEnabled" Value="False">
+                                                                                            <Setter TargetName="HeaderBorder" Property="Opacity" Value="0.5"/>
+                                                                                        </Trigger>
+                                                                                    </ControlTemplate.Triggers>
+                                                                                </ControlTemplate>
+                                                                            </Setter.Value>
+                                                                        </Setter>
+                                                                    </Style>
+                                                                </GridView.ColumnHeaderContainerStyle>
+                                                                <GridViewColumn Header="Название" Width="220">
+                                                                    <GridViewColumn.CellTemplate>
+                                                                        <DataTemplate>
+                                                                            <TextBlock Text="{Binding Name}"
+                                                                                       FontFamily="Consolas"
+                                                                                       Margin="6,4"
+                                                                                       VerticalAlignment="Center" />
+                                                                        </DataTemplate>
+                                                                    </GridViewColumn.CellTemplate>
+                                                                </GridViewColumn>
+                                                                <GridViewColumn Header="Описание" Width="380">
+                                                                    <GridViewColumn.CellTemplate>
+                                                                        <DataTemplate>
+                                                                            <TextBlock Text="{Binding DisplayDescription}"
+                                                                                       TextWrapping="Wrap"
+                                                                                       Margin="6,4"
+                                                                                       VerticalAlignment="Center" />
+                                                                        </DataTemplate>
+                                                                    </GridViewColumn.CellTemplate>
+                                                                </GridViewColumn>
+                                                                <GridViewColumn Header="Вкл/Выкл" Width="80">
+                                                                    <GridViewColumn.CellTemplate>
+                                                                        <DataTemplate>
+                                                                            <CheckBox IsChecked="{Binding IsEnabled, Mode=TwoWay}"
+                                                                                      HorizontalAlignment="Center"
+                                                                                      VerticalAlignment="Center"
+                                                                                      Foreground="{DynamicResource Theme.Text}" />
+                                                                        </DataTemplate>
+                                                                    </GridViewColumn.CellTemplate>
+                                                                </GridViewColumn>
+                                                            </GridView>
+                                                        </ListView.View>
+                                                    </ListView>
                                                 </StackPanel>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
-                                </Grid>
+                                </StackPanel>
                             </ScrollViewer>
                         </TabItem>
                         <TabItem>

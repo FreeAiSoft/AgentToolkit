@@ -97,6 +97,9 @@ namespace Agent.Toolkit.Wpf.Controls
         /// <summary>Optional callback that registers additional tools into the default registry.</summary>
         public Action<AgentToolRegistry> RegisterTools { get; set; }
 
+        /// <summary>Optional explicit tool catalog shown on the Native tools settings tab; null derives it from the native catalog plus <see cref="RegisterTools"/>.</summary>
+        public IReadOnlyList<IAgentTool> ToolCatalog { get; set; }
+
         // ---- accessors to the built graph ----
 
         public AgentTabControl TabControl => Tabs;
@@ -231,6 +234,7 @@ namespace Agent.Toolkit.Wpf.Controls
                 RuntimeProvider = RuntimeProvider,
                 NativeToolDependencies = NativeToolDependencies,
                 RegisterTools = RegisterTools,
+                ToolCatalog = ToolCatalog,
                 HostActions = HostActions,
                 CheckpointIntegration = CheckpointIntegration,
                 ThemeService = ThemeService ?? AgentThemeManager.Service,

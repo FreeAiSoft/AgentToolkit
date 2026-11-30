@@ -7,7 +7,7 @@ using Agent.Core.Models;
 namespace Agent.Core.AgentTools
 {
     /// <summary>Default tool implementation backed by a delegate.</summary>
-    public sealed class AgentTool : IAgentTool
+    public sealed class AgentTool : IAgentTool, IHasToolCategory, IHasToolAvailability
     {
         private readonly Func<JObject, CancellationToken, Task<string>> _handler;
         private readonly Func<JObject, CancellationToken, Task<string>> _displayHandler;
@@ -38,6 +38,12 @@ namespace Agent.Core.AgentTools
         public bool Mutates { get; }
         public AgentPermissions Permission { get; }
         public bool CompletesRun { get; }
+
+        /// <summary>Display category for the Settings → Native tools toggle grid; null falls back to <see cref="ToolMetadata.DefaultCategory"/>.</summary>
+        public string Category { get; set; }
+
+        /// <summary>False when this tool has no real host implementation (still listed, but annotated).</summary>
+        public bool IsAvailable { get; set; } = true;
 
         public Task<string> ExecuteAsync(JObject arguments, CancellationToken cancellationToken)
         {

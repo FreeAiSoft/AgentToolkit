@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Input;
 using System.Windows.Shapes;
 using Agent.Core.Providers;
 using Agent.Models;
@@ -252,6 +253,25 @@ namespace Agent.Toolkit.Wpf.Controls
             {
                 Debug.WriteLine("Failed to open MCP registry: " + ex.Message);
             }
+        }
+
+        /// <summary>
+        /// Forwards the mouse wheel from a Native-tools table (whose internal ScrollViewer swallows
+        /// the wheel even though the table itself is not scrollable) to the tab's outer ScrollViewer,
+        /// so hovering over a table still scrolls the settings page.
+        /// </summary>
+        private void OnNativeToolsTablePreviewMouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            if (e.Handled)
+                return;
+
+            e.Handled = true;
+
+            NativeToolsScroll.RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta)
+            {
+                RoutedEvent = MouseWheelEvent,
+                Source = NativeToolsScroll
+            });
         }
     }
 }
