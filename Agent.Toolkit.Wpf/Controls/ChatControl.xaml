@@ -1,4 +1,4 @@
-<UserControl x:Class="Agent.Toolkit.Wpf.Controls.ChatControl"
+﻿<UserControl x:Class="Agent.Toolkit.Wpf.Controls.ChatControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:toolkit="clr-namespace:Agent.Toolkit.Wpf.Controls"
@@ -129,8 +129,12 @@
                     </Border>
                     <toolkit:ChatMessagesControl x:Name="ChatMessages" Grid.Row="1"/>
                     <toolkit:MessageQueueControl x:Name="MessageQueue" Grid.Row="2" Margin="0,4,0,0"/>
-                    <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,4,0,4">
-                        <TextBlock x:Name="AgentStatusText" VerticalAlignment="Center"
+                    <Grid Grid.Row="3" Margin="0,4,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="AgentStatusText" Grid.Column="0" VerticalAlignment="Center"
                                    Margin="0,3,8,0" TextWrapping="Wrap"
                                    Text="{Binding StatusText}"
                                    Visibility="{Binding Phase, Converter={StaticResource PhaseStreamingVisibility}}">
@@ -164,12 +168,19 @@
                                 </Style>
                             </TextBlock.Style>
                         </TextBlock>
-                        <TextBlock x:Name="AgentErrorText" VerticalAlignment="Center"
+                        <TextBlock x:Name="AgentErrorText" Grid.Column="0" VerticalAlignment="Center"
                                    Margin="0,0,8,0" TextWrapping="Wrap"
                                    Foreground="{DynamicResource Theme.ErrorText}"
                                    Text="{Binding StatusErrorText}"
                                    Visibility="{Binding Phase, Converter={StaticResource PhaseErrorVisibility}}"/>
-                    </StackPanel>
+                        <Button Grid.Column="1" Style="{StaticResource IconButtonStyle}" Width="20" Height="20"
+                                VerticalAlignment="Center" Margin="4,0,0,0"
+                                ToolTip="Copy error" Click="OnCopyStatusError"
+                                Visibility="{Binding Phase, Converter={StaticResource PhaseErrorVisibility}}">
+                            <Path Data="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"
+                                  Fill="{DynamicResource Theme.Text}" Stretch="Uniform" Width="14" Height="14"/>
+                        </Button>
+                    </Grid>
                     <Button x:Name="CancelButton" Grid.Row="4" Content="Cancel" FontSize="14"
                             Style="{StaticResource PrimaryButtonStyle}"
                             Background="Transparent" Foreground="{DynamicResource Theme.Text}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"

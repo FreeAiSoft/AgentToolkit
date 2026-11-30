@@ -950,6 +950,7 @@ namespace Agent.Core.Services
 
             if (native && tools != null && tools.Count > 0)
             {
+                ToolNameRules.EnsureValidForProvider(tools);
                 var toolsArray = new JArray();
                 foreach (var t in tools)
                 {

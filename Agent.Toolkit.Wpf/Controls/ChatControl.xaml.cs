@@ -1052,6 +1052,14 @@ namespace Agent.Toolkit.Wpf.Controls
             catch { /* clipboard busy — ignore */ }
         }
 
+        private void OnCopyStatusError(object sender, RoutedEventArgs e)
+        {
+            var text = Model?.StatusErrorText;
+            if (string.IsNullOrEmpty(text)) return;
+            try { Clipboard.SetText(text); }
+            catch { /* clipboard busy — ignore */ }
+        }
+
         private void OnCopyConversation(object sender, RoutedEventArgs e)
         {
             if (Model == null) return;

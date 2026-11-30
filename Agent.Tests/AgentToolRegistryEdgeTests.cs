@@ -143,6 +143,23 @@ namespace Agent.Tests
         }
 
         [Test]
+        public void Register_DottedName_IsSanitizedAndResolvable()
+        {
+            var registry = new AgentToolRegistry();
+            registry.Register(ReadOnly("xaml.add_activity"));
+
+            var tool = registry.Find("xaml_add_activity");
+            Assert.That(tool, Is.Not.Null);
+            Assert.That(tool.Name, Is.EqualTo("xaml_add_activity"));
+            Assert.That(registry.Find("xaml.add_activity"), Is.SameAs(tool));
+
+            var definitions = ToolSchemaConverter.BuildToolDefinitions(registry, AgentMode.Act, AgentPermissions.All);
+            Assert.That(definitions.Any(d => d.Name == "xaml.add_activity"), Is.False);
+            Assert.That(definitions.Any(d => d.Name == "xaml_add_activity"), Is.True);
+        }
+
+
+        [Test]
         public void Find_NullOrWhitespace_ReturnsNull()
         {
             var registry = new AgentToolRegistry();

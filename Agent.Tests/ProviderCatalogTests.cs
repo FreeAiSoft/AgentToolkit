@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -166,6 +166,26 @@ namespace Agent.Tests
             Assert.That(progress.Reported.Any(d => d.Phase == ChatStreamPhase.ContentEnd), Is.True);
             Assert.That(provider.TotalTokenUsage.PromptTokens, Is.EqualTo(10));
             Assert.That(provider.TotalTokenUsage.CompletionTokens, Is.EqualTo(5));
+        }
+        [Test]
+        public void AnthropicProvider_InvalidToolName_ThrowsClearError()
+        {
+            var handler = new FakeHttpHandler { Responder = req => Message("Hi") };
+            var provider = new AnthropicProvider(new AnthropicOptions { ApiKey = "sk-ant", Model = "claude-test" }, new HttpClient(handler));
+
+            var tools = new List<ToolDefinition>
+            {
+                new ToolDefinition { Name = "mcp__сервер__tool", Description = "bad", Parameters = new JObject() }
+            };
+
+            var ex = Assert.ThrowsAsync<InvalidOperationException>(async () =>
+                await provider.ChatAsync(
+                    new List<ChatMessageData> { new ChatMessageData { Role = "user", Content = "hi" } },
+                    "system",
+                    tools));
+
+            Assert.That(ex.Message, Does.Contain("index 0"));
+            Assert.That(ex.Message, Does.Contain("mcp__сервер__tool"));
         }
 
         [Test]

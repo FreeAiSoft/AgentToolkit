@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Agent.Core.Models;
+using Agent.Core.Services;
 
 namespace Agent.Core.AgentTools
 {
@@ -16,6 +17,8 @@ namespace Agent.Core.AgentTools
         public void Register(IAgentTool tool)
         {
             if (tool == null) throw new ArgumentNullException(nameof(tool));
+            if (!ToolNameRules.IsValid(tool.Name))
+                tool = new SanitizedAgentTool(tool, ToolNameRules.Sanitize(tool.Name));
             _tools[tool.Name] = tool;
         }
 
@@ -52,7 +55,7 @@ namespace Agent.Core.AgentTools
         {
             if (string.IsNullOrWhiteSpace(name)) return null;
             IAgentTool tool;
-            return _tools.TryGetValue(name.Trim(), out tool) ? tool : null;
+            return _tools.TryGetValue(ToolNameRules.Sanitize(name.Trim()), out tool) ? tool : null;
         }
 
         /// <summary>Tools allowed in the given mode: Act gets everything, Plan gets read-only only.</summary>

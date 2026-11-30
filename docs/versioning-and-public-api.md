@@ -6,7 +6,7 @@ AgentToolkit ships two NuGet packages:
 - `AgentToolkit.Wpf` — `Agent.Toolkit.Wpf` (WPF, net472)
 
 Packages follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
-The current version is set in `Directory.Build.props` (`1.24.0`).
+The current version is set in `Directory.Build.props` (`1.24.1`).
 
 ## Breaking-change policy
 

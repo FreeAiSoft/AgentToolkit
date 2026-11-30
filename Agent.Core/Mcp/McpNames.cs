@@ -1,4 +1,5 @@
 using System.Text;
+using Agent.Core.Services;
 
 namespace Agent.Core.Mcp
 {
@@ -11,7 +12,7 @@ namespace Agent.Core.Mcp
             if (string.IsNullOrEmpty(name)) return "server";
             var sb = new StringBuilder(name.Length);
             foreach (var ch in name)
-                sb.Append(char.IsLetterOrDigit(ch) || ch == '-' || ch == '_' ? ch : '_');
+                sb.Append(ToolNameRules.IsAllowedChar(ch) ? ch : '_');
             var sanitized = sb.ToString();
             return sanitized.Length > 0 ? sanitized : "server";
         }

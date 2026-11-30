@@ -702,6 +702,7 @@ namespace Agent.Core.Services
 
             if (tools != null && tools.Count > 0)
             {
+                ToolNameRules.EnsureValidForProvider(tools);
                 var toolsArr = new JArray();
                 foreach (var t in tools)
                 {

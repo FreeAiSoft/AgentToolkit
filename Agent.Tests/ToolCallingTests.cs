@@ -132,6 +132,32 @@ namespace Agent.Tests
         }
 
         [Test]
+        public void NativeMode_InvalidToolName_ThrowsClearError()
+        {
+            var handler = new FakeHttpHandler { Responder = req => OkResponse() };
+            var provider = new OpenAiCompatibleProvider(new OpenAiOptions
+            {
+                ApiKey = "sk-test",
+                Model = "m",
+                ToolCallingMode = ToolCallingMode.Native
+            }, new HttpClient(handler));
+
+            var tools = new List<ToolDefinition>
+            {
+                new ToolDefinition { Name = "mcp__сервер__tool", Description = "bad", Parameters = new JObject() }
+            };
+
+            var ex = Assert.ThrowsAsync<InvalidOperationException>(async () =>
+                await provider.ChatAsync(
+                    new List<ChatMessageData> { new ChatMessageData { Role = "user", Content = "hi" } },
+                    "SYS",
+                    tools));
+
+            Assert.That(ex.Message, Does.Contain("index 0"));
+            Assert.That(ex.Message, Does.Contain("mcp__сервер__tool"));
+        }
+
+        [Test]
         public async Task JsonChatMode_NoToolsAndDowngradesToolRole()
         {
             var handler = new FakeHttpHandler { Responder = req => OkResponse() };

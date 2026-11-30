@@ -402,6 +402,17 @@ namespace Agent.Tests
             Assert.That(adapter.CompletesRun, Is.False);
         }
 
+
+        [Test]
+        public void Constructor_SanitizesNonAsciiNamesToProviderPattern()
+        {
+            var tool = new McpTool { Name = "инструмент" };
+            var adapter = new McpToolAdapter("сервер", tool, McpTestHelpers.NewInitializedClient(new FakeMcpTransport()));
+
+            Assert.That(McpNames.Sanitize("сервер"), Does.Match("^[a-zA-Z0-9_-]+$"));
+            Assert.That(McpNames.Sanitize("сервер"), Does.Not.Contain("с"));
+            Assert.That(adapter.Name, Does.Match("^[a-zA-Z0-9_-]+$"));
+        }
         [Test]
         public void ExecuteAsync_ClientNotInitialized_ReturnsFailureText()
         {
