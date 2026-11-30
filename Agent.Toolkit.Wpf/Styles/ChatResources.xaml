@@ -4,10 +4,10 @@
                     xmlns:chat="clr-namespace:Agent.Toolkit.Wpf.Controls.Chat"
                     xmlns:controls="clr-namespace:Agent.Toolkit.Wpf.Controls">
 
-    <!-- Dark scrollbar styling: shared by every control that merges this dictionary
-         (ChatMessagesControl, MessageQueueControl and all message controls). -->
+    <!-- Implicit control styles: shared by every control that merges this dictionary
+         (ChatMessagesControl, MessageQueueControl and all message controls). They also shield the toolkit visuals from host-level implicit styles (see ImplicitControlStyles.xaml). -->
     <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="pack://application:,,,/Agent.Toolkit.Wpf;component/Styles/DarkScrollBars.xaml"/>
+        <ResourceDictionary Source="pack://application:,,,/Agent.Toolkit.Wpf;component/Styles/ImplicitControlStyles.xaml"/>
     </ResourceDictionary.MergedDictionaries>
 
     <!-- Theme brushes come from the Dark/Light palette registered by AgentThemeManager. -->
@@ -15,30 +15,6 @@
     <BooleanToVisibilityConverter x:Key="BoolToVis"/>
     <conv:MarkdownToElementConverter x:Key="MarkdownToElement"/>
     <conv:OptionEqualsAnswerConverter x:Key="OptionEqualsAnswerConverter"/>
-
-    <!-- Implicit tooltip chrome so tooltips stay readable in both themes. Without this the
-         implicit TextBlock style paints the tooltip text with Theme.Text (white in dark mode)
-         while the tooltip keeps the system light background. -->
-    <Style TargetType="ToolTip">
-        <Setter Property="Background" Value="{DynamicResource Theme.Control}"/>
-        <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Padding" Value="6,4"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="ToolTip">
-                    <Border Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="2"
-                            Padding="{TemplateBinding Padding}">
-                        <ContentPresenter/>
-                    </Border>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
 
 
     <Style x:Key="IconButtonStyle" TargetType="Button">

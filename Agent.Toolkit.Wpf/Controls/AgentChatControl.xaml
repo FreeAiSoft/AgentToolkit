@@ -7,5 +7,12 @@
              mc:Ignorable="d"
              d:DesignWidth="800"
              d:DesignHeight="600">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/Agent.Toolkit.Wpf;component/Styles/ImplicitControlStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
     <controls:AgentTabControl x:Name="Tabs"/>
 </UserControl>

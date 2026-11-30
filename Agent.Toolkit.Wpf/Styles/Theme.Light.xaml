@@ -15,6 +15,9 @@
     <SolidColorBrush x:Key="Theme.Highlight" Color="#1A73E8"/>
     <SolidColorBrush x:Key="Theme.Border" Color="#C8C8C8"/>
     <SolidColorBrush x:Key="Theme.Text" Color="#1E1E1E"/>
+    <SolidColorBrush x:Key="Theme.CheckBoxBorder" Color="#C8C8C8"/>
+    <SolidColorBrush x:Key="Theme.CheckBoxMark" Color="#1A73E8"/>
+    <SolidColorBrush x:Key="Theme.CheckBoxBorderChecked" Color="#1A73E8"/>
     <SolidColorBrush x:Key="Theme.ErrorText" Color="#B3261E"/>
     <SolidColorBrush x:Key="Theme.TextSecondary" Color="#6E6E6E"/>
     <SolidColorBrush x:Key="Theme.TextMuted" Color="#767676"/>

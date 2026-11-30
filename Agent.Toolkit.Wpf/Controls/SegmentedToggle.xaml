@@ -5,6 +5,10 @@
              MinHeight="24"
              SnapsToDevicePixels="True">
     <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/Agent.Toolkit.Wpf;component/Styles/ImplicitControlStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
         <Style x:Key="SegmentItemStyle" TargetType="ListBoxItem">
@@ -49,6 +53,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        </ResourceDictionary>
     </UserControl.Resources>
 
     <Border Background="Transparent"

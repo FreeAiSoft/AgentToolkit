@@ -16,20 +16,20 @@ namespace Agent.Tests
     {
         private static string RepoRoot => FindRepoRoot();
 
-        private static string ChatResourcesPath => Path.Combine(RepoRoot, "Agent.Toolkit.Wpf", "Styles", "ChatResources.xaml");
+        private static string ShieldPath => Path.Combine(RepoRoot, "Agent.Toolkit.Wpf", "Styles", "ImplicitControlStyles.xaml");
 
         [Test]
         public void ChatResources_DefinesImplicitToolTipStyle()
         {
-            var xaml = File.ReadAllText(ChatResourcesPath);
+            var xaml = File.ReadAllText(ShieldPath);
             Assert.That(xaml, Does.Contain("TargetType=\"ToolTip\""),
-                "ChatResources.xaml must define the implicit ToolTip style.");
+                "ImplicitControlStyles.xaml must define the implicit ToolTip style.");
         }
 
         [Test]
         public void ToolTipStyle_UsesThemePaletteBrushes()
         {
-            var style = ExtractToolTipStyle(File.ReadAllText(ChatResourcesPath));
+            var style = ExtractToolTipStyle(File.ReadAllText(ShieldPath));
 
             Assert.That(style, Does.Contain("Property=\"Background\" Value=\"{DynamicResource Theme.Control}\""),
                 "ToolTip background must use Theme.Control.");
@@ -42,7 +42,7 @@ namespace Agent.Tests
         private static string ExtractToolTipStyle(string xaml)
         {
             var match = Regex.Match(xaml, @"<Style\s+TargetType=""ToolTip"">(?<body>.*?)</Style>", RegexOptions.Singleline);
-            Assert.That(match.Success, Is.True, "Could not locate the ToolTip style in ChatResources.xaml.");
+            Assert.That(match.Success, Is.True, "Could not locate the ToolTip style in ImplicitControlStyles.xaml.");
             return match.Value;
         }
 

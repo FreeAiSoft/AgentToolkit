@@ -22,7 +22,12 @@ namespace Agent.Toolkit.Wpf.Theming
         private ResourceDictionary _darkPalette;
         private ResourceDictionary _lightPalette;
 
-        private AgentThemeService() { }
+        private AgentThemeService()
+        {
+            // Install the themed replacement for the stock TextBox/PasswordBox context menu before
+            // any text control is loaded (see TextBoxContextMenuTheme).
+            TextBoxContextMenuTheme.EnsureInstalled();
+        }
 
         /// <inheritdoc />
         public AgentThemeMode Mode => _state.Mode;
