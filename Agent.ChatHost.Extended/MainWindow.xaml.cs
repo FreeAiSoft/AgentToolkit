@@ -193,5 +193,11 @@ namespace Agent.ChatHost.Extended
             try { _microphoneRecorder?.Dispose(); } catch { }
             Chat?.Shutdown();
         }
+
+        private void Button_Click(object sender, RoutedEventArgs e)
+        {
+            //Hello, I'm host
+            _ = Chat.ChatPanel.Host.SendChatAsync("Hello, I'm host", null);
+        }
     }
 }

@@ -8,6 +8,14 @@
         Closing="OnWindowClosing"
         Background="{DynamicResource Theme.Window}">
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="auto"/>
+        </Grid.RowDefinitions>
         <controls:AgentChatControl x:Name="Chat" Margin="5"/>
+        <Button Grid.Row="1"
+                Content="Hello, I'm host"
+                Margin="5"
+                Click="Button_Click"/>
     </Grid>
 </Window>
