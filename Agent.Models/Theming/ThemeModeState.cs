@@ -27,6 +27,15 @@ namespace Agent.Models
         public bool AcceptsToolkitApply => _mode == AgentThemeMode.Manual;
 
         /// <summary>
+        /// True when the persisted ownership mode may be applied over the current runtime mode.
+        /// The host sets <see cref="AgentThemeMode.Auto"/> (and applies its own palette) before the
+        /// settings model loads; in that case a persisted <c>Manual</c> must not downgrade the
+        /// already-active host mode, otherwise the host palette gets overwritten on startup.
+        /// </summary>
+        public bool ShouldApplyPersistedMode(AgentThemeMode persistedMode)
+            => !(_mode == AgentThemeMode.Auto && persistedMode == AgentThemeMode.Manual);
+
+        /// <summary>
         /// Records a palette swap and returns true when the theme actually changed (so callers can raise
         /// the changed event exactly once); returns false when <paramref name="name"/> is the current theme.
         /// Comparison is case-insensitive.

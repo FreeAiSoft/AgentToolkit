@@ -46,13 +46,18 @@ namespace Agent.Toolkit.Wpf.Controls
             AttachSettingsEvents();
             SyncApiKeyToPasswordBox();
 
-            // Apply the persisted ownership mode first, then honor it.
+            // Apply the persisted ownership mode only when it does not downgrade an already
+            // active host-owned theme. The host sets AgentThemeMode.Auto (and applies its own
+            // palette) before the settings model loads; without this guard the persisted default
+            // "Manual" would overwrite the host mode and revert the theme to the persisted one.
             var mode = GetThemeMode();
-            AgentThemeManager.SetMode(mode);
-            ThemeCombo.IsEnabled = mode == AgentThemeMode.Manual;
+            if (AgentThemeManager.ShouldApplyPersistedMode(mode))
+                AgentThemeManager.SetMode(mode);
+
+            ThemeCombo.IsEnabled = AgentThemeManager.Mode == AgentThemeMode.Manual;
 
             // In Auto mode the host owns the theme and must not be overridden here.
-            if (mode != AgentThemeMode.Manual)
+            if (AgentThemeManager.Mode != AgentThemeMode.Manual)
                 return;
 
             AgentThemeManager.ApplyFromSettings(GetBaseTheme());
@@ -73,6 +78,13 @@ namespace Agent.Toolkit.Wpf.Controls
                 return;
 
             var mode = ThemeModeCombo.SelectedIndex == 1 ? AgentThemeMode.Auto : AgentThemeMode.Manual;
+
+            // The combo binding pushes the persisted mode during the initial DataContext sync;
+            // do not let it downgrade an already-active host-owned theme (the host applies its
+            // palette at startup, before the settings model loads).
+            if (!AgentThemeManager.ShouldApplyPersistedMode(mode))
+                return;
+
             AgentThemeManager.SetMode(mode);
             ThemeCombo.IsEnabled = mode == AgentThemeMode.Manual;
 

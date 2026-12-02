@@ -98,6 +98,13 @@ namespace Agent.Toolkit.Wpf.Theming
             WritePalette(light ? _lightPalette : _darkPalette, light ? "Light" : "Dark");
         }
 
+        /// <summary>
+        /// Toolkit contract: true when the persisted ownership mode may be applied over the current
+        /// runtime mode (see <see cref="ThemeModeState.ShouldApplyPersistedMode"/>).
+        /// </summary>
+        internal bool ShouldApplyPersistedMode(AgentThemeMode persistedMode)
+            => _state.ShouldApplyPersistedMode(persistedMode);
+
         private void EnsurePalettes()
         {
             if (_darkPalette == null)

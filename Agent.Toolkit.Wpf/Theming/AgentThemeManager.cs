@@ -70,5 +70,12 @@ namespace Agent.Toolkit.Wpf.Theming
         internal static void ApplyFromSettings(string baseTheme) => AgentThemeService.Instance.ApplyFromSettings(baseTheme);
 
         internal static void ApplyFromSettings(bool light) => AgentThemeService.Instance.ApplyFromSettings(light);
+
+        /// <summary>
+        /// Toolkit contract: true when the persisted ownership mode may be applied over the current
+        /// runtime mode (see <see cref="ThemeModeState.ShouldApplyPersistedMode"/>).
+        /// </summary>
+        internal static bool ShouldApplyPersistedMode(AgentThemeMode persistedMode)
+            => AgentThemeService.Instance.ShouldApplyPersistedMode(persistedMode);
     }
 }

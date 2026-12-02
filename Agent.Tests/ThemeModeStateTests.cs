@@ -38,6 +38,41 @@ namespace Agent.Tests
         }
 
         [Test]
+        public void AutoMode_DoesNotApplyPersistedManualMode()
+        {
+            var state = new ThemeModeState();
+            state.SetMode(AgentThemeMode.Auto);
+
+            Assert.That(state.ShouldApplyPersistedMode(AgentThemeMode.Manual), Is.False,
+                "A host-owned (Auto) theme must not be downgraded by persisted Manual settings.");
+        }
+
+        [Test]
+        public void AutoMode_AppliesPersistedAutoMode()
+        {
+            var state = new ThemeModeState();
+            state.SetMode(AgentThemeMode.Auto);
+
+            Assert.That(state.ShouldApplyPersistedMode(AgentThemeMode.Auto), Is.True);
+        }
+
+        [Test]
+        public void ManualMode_AppliesPersistedManualMode()
+        {
+            var state = new ThemeModeState(); // Manual by default
+
+            Assert.That(state.ShouldApplyPersistedMode(AgentThemeMode.Manual), Is.True);
+        }
+
+        [Test]
+        public void ManualMode_AppliesPersistedAutoMode()
+        {
+            var state = new ThemeModeState(); // Manual by default
+
+            Assert.That(state.ShouldApplyPersistedMode(AgentThemeMode.Auto), Is.True);
+        }
+
+        [Test]
         public void TryChange_FirstChange_ReturnsTrue_AndUpdatesCurrent()
         {
             var state = new ThemeModeState();

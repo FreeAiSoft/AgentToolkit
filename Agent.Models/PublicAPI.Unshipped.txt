@@ -6,3 +6,4 @@ Agent.Models.AgentToolToggleItem.IsAvailable.get -> bool
 Agent.Models.SettingsModel.SetToolCatalog(System.Collections.Generic.IEnumerable<Agent.Core.AgentTools.IAgentTool!>! tools) -> void
 Agent.Models.ToolkitChatConfiguration.ToolCatalog.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.AgentTools.IAgentTool!>!
 Agent.Models.ToolkitChatConfiguration.ToolCatalog.set -> void
+Agent.Models.ThemeModeState.ShouldApplyPersistedMode(Agent.Models.AgentThemeMode persistedMode) -> bool
