@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Agent.Core.Contracts;
 using Agent.Core.Models;
 
 namespace Agent.Core.Services
@@ -43,36 +44,91 @@ namespace Agent.Core.Services
         /// </summary>
         public static bool IsAllowed(string fullPath, IReadOnlyCollection<string> allowedRoots, bool denyServiceDirectories = true, bool denySensitiveFiles = true)
         {
+            return IsAllowed(fullPath, allowedRoots, NoOpLogger.Instance, denyServiceDirectories, denySensitiveFiles);
+        }
+
+        /// <summary>
+        /// Diagnostic variant of <see cref="IsAllowed(string, IReadOnlyCollection{string}, bool, bool)"/>
+        /// that reports each decision step to the supplied logger. The public overload is a thin
+        /// wrapper over this with a no-op logger, so the enforcement behaviour is unchanged.
+        /// </summary>
+        internal static bool IsAllowed(
+            string fullPath,
+            IReadOnlyCollection<string> allowedRoots,
+            IAgentLogger logger,
+            bool denyServiceDirectories,
+            bool denySensitiveFiles)
+        {
+            logger = logger ?? NoOpLogger.Instance;
+
             if (string.IsNullOrWhiteSpace(fullPath))
+            {
+                logger.Warn("[read-policy] deny reason=empty-or-whitespace path=" + (fullPath ?? ""));
                 return false;
+            }
 
             string full;
             try
             {
                 full = Path.GetFullPath(fullPath);
             }
-            catch
+            catch (Exception ex)
             {
+                logger.Warn("[read-policy] deny reason=invalid-path path=" + (fullPath ?? "") + " error=" + ex.Message);
                 return false;
             }
 
+            logger.Info("[read-policy] check path=" + fullPath + " full=" + full +
+                " roots=[" + FormatRoots(allowedRoots) + "]" +
+                " denyServiceDirectories=" + denyServiceDirectories +
+                " denySensitiveFiles=" + denySensitiveFiles);
+
             // 1. Deny service/build directories anywhere along the path.
-            if (denyServiceDirectories && GetPathSegments(full).Any(DeniedDirectoryNames.Contains))
-                return false;
+            if (denyServiceDirectories)
+            {
+                var segment = GetPathSegments(full).FirstOrDefault(DeniedDirectoryNames.Contains);
+                if (segment != null)
+                {
+                    logger.Warn("[read-policy] deny reason=service-directory segment=" + segment + " path=" + full);
+                    return false;
+                }
+            }
 
             // 2. Deny sensitive/secret file names.
             if (denySensitiveFiles)
             {
                 var fileName = Path.GetFileName(full);
-                if (!string.IsNullOrWhiteSpace(fileName) && IsDeniedFileName(fileName))
-                    return false;
+                if (!string.IsNullOrWhiteSpace(fileName))
+                {
+                    var reason = GetDeniedFileNameReason(fileName);
+                    if (reason != null)
+                    {
+                        logger.Warn("[read-policy] deny reason=" + reason + " fileName=" + fileName + " path=" + full);
+                        return false;
+                    }
+                }
             }
 
             // 3. Allow only inside one of the configured roots.
             if (allowedRoots == null || allowedRoots.Count == 0)
+            {
+                logger.Warn("[read-policy] deny reason=no-roots path=" + full);
                 return false;
+            }
 
-            return allowedRoots.Any(root => !string.IsNullOrWhiteSpace(root) && IsUnder(root, full));
+            foreach (var root in allowedRoots)
+            {
+                if (string.IsNullOrWhiteSpace(root))
+                    continue;
+                if (IsUnder(root, full))
+                {
+                    logger.Info("[read-policy] allow path=" + full + " root=" + root);
+                    return true;
+                }
+            }
+
+            logger.Warn("[read-policy] deny reason=outside-roots path=" + full + " roots=[" + FormatRoots(allowedRoots) + "]");
+            return false;
         }
 
         /// <summary>
@@ -98,6 +154,13 @@ namespace Agent.Core.Services
 
             return string.Equals(rootFull, pathFull, StringComparison.OrdinalIgnoreCase)
                 || pathFull.StartsWith(rootFull + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static string FormatRoots(IReadOnlyCollection<string> roots)
+        {
+            if (roots == null || roots.Count == 0)
+                return "";
+            return string.Join(" | ", roots);
         }
 
         /// <summary>
@@ -129,27 +192,34 @@ namespace Agent.Core.Services
             return segments;
         }
 
-        private static bool IsDeniedFileName(string fileName)
+        private static string GetDeniedFileNameReason(string fileName)
         {
             if (DeniedExactFileNames.Contains(fileName))
-                return true;
+                return "exact-name";
 
             // appsettings.json / appsettings.Development.json / appsettings.Production.json ...
             if (fileName.StartsWith("appsettings", StringComparison.OrdinalIgnoreCase)
                 && fileName.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
-                return true;
+                return "appsettings-json";
 
-            if (DeniedFilePrefixes.Any(p => fileName.StartsWith(p, StringComparison.OrdinalIgnoreCase)))
-                return true;
+            var prefix = DeniedFilePrefixes.FirstOrDefault(p => fileName.StartsWith(p, StringComparison.OrdinalIgnoreCase));
+            if (prefix != null)
+                return "prefix:" + prefix;
 
-            if (DeniedFileSuffixes.Any(s => fileName.EndsWith(s, StringComparison.OrdinalIgnoreCase)))
-                return true;
+            var suffix = DeniedFileSuffixes.FirstOrDefault(s => fileName.EndsWith(s, StringComparison.OrdinalIgnoreCase));
+            if (suffix != null)
+                return "suffix:" + suffix;
 
             // *credentials* anywhere in the name (e.g. my-credentials.json, credentials.txt).
             if (fileName.IndexOf("credential", StringComparison.OrdinalIgnoreCase) >= 0)
-                return true;
+                return "credential";
 
-            return false;
+            return null;
+        }
+
+        private static bool IsDeniedFileName(string fileName)
+        {
+            return GetDeniedFileNameReason(fileName) != null;
         }
     }
 }

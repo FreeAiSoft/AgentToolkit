@@ -45,8 +45,10 @@ namespace Agent.Tests
 
             Assert.That(code, Does.Contain(": IFolderPicker"),
                 "WpfFolderPicker must implement IFolderPicker.");
-            Assert.That(code, Does.Contain("FolderBrowserDialog"),
-                "WpfFolderPicker must use the WinForms folder browser.");
+            Assert.That(code, Does.Contain("IFileOpenDialog"),
+                "WpfFolderPicker must use the modern IFileOpenDialog folder picker.");
+            Assert.That(code, Does.Contain("FOS_PICKFOLDERS"),
+                "WpfFolderPicker must set FOS_PICKFOLDERS.");
         }
 
         private static string FindRepoRoot()

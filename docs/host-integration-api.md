@@ -263,6 +263,7 @@ public sealed class NativeToolHostDependencies
     public string MemoryBankRoot { get; set; }
     public bool DenyServiceDirectories { get; set; }
     public bool DenySensitiveFiles { get; set; }
+    public IAgentLogger Logger { get; set; }
     public IFileWriter FileWriter { get; set; }
     public IGitRunner GitRunner { get; set; }
     public Func<string, CancellationToken, Task<string>> WebFetcher { get; set; }

@@ -29,3 +29,5 @@ Agent.Core.Browser.IBrowserController.GetTextAsync(string selector, System.Threa
 Agent.Core.Browser.IBrowserController.NavigateAsync(string url, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string>
 Agent.Core.Browser.IBrowserController.OpenAsync(string url, bool headless, string browser, string channel, string executablePath, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string>
 Agent.Core.Browser.IBrowserController.TypeAsync(string selector, string text, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string>
+Agent.Core.AgentTools.NativeToolHostDependencies.Logger.get -> Agent.Core.Contracts.IAgentLogger
+Agent.Core.AgentTools.NativeToolHostDependencies.Logger.set -> void

@@ -23,12 +23,12 @@ namespace Agent.Models
         public static string DefaultAppDataDirectory =>
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
 
-        private static IReadOnlyList<IAgentTool> BuildToolCatalog(ToolkitChatConfiguration config)
+        private static IReadOnlyList<IAgentTool> BuildToolCatalog(ToolkitChatConfiguration config, NativeToolHostDependencies dependencies)
         {
             if (config.ToolCatalog != null)
                 return config.ToolCatalog;
 
-            var registry = NativeToolCatalog.BuildRegistry(dependencies: config.NativeToolDependencies);
+            var registry = NativeToolCatalog.BuildRegistry(dependencies: dependencies);
             config.RegisterTools?.Invoke(registry);
             return registry.All();
         }
@@ -62,7 +62,11 @@ namespace Agent.Models
                 chatLogFilePathResolver: config.ChatLogFilePathResolver,
                 conversationChatLogFilePathResolver: config.ConversationChatLogFilePathResolver,
                 logger: logger);
-            settings.SetToolCatalog(BuildToolCatalog(config));
+            var nativeToolDependencies = config.NativeToolDependencies ?? NativeToolHostDependencies.AutoDetect();
+            if (nativeToolDependencies.Logger == null)
+                nativeToolDependencies.Logger = logger;
+
+            settings.SetToolCatalog(BuildToolCatalog(config, nativeToolDependencies));
 
             var chat = new ChatModel(historyStore, config.UiStateStore, workspaceProvider: config.WorkspaceProvider, logger: logger);
 
@@ -83,7 +87,7 @@ namespace Agent.Models
                 McpServers = config.McpServers,
                 CheckpointIntegration = config.CheckpointIntegration,
                 HostActionDefinitions = config.HostActionDefinitions,
-                NativeToolDependencies = config.NativeToolDependencies,
+                NativeToolDependencies = nativeToolDependencies,
                 RegisterTools = config.RegisterTools,
                 AppDataDirectory = appDataDirectory
             };

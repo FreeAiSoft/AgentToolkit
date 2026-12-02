@@ -65,7 +65,7 @@ namespace Agent.Core.AgentTools
 
         private static string ReadFileText(NativeToolHostDependencies deps, string path, int startLine, int endLine)
         {
-            if (!IsPathAllowed(deps, path))
+            if (!IsPathAllowed(deps, "read_files", path))
                 return "Access denied by read policy: " + (path ?? "");
 
             try
@@ -99,7 +99,7 @@ namespace Agent.Core.AgentTools
 
             if (string.IsNullOrWhiteSpace(path))
                 return "list_files: \"path\" is required.";
-            if (!IsPathAllowed(deps, path))
+            if (!IsPathAllowed(deps, "list_files", path))
                 return "Access denied by read policy: " + path;
             if (!Directory.Exists(path))
                 return "Directory not found: " + path;
@@ -167,7 +167,7 @@ namespace Agent.Core.AgentTools
 
             if (string.IsNullOrWhiteSpace(path))
                 return "editor: \"path\" is required.";
-            if (!IsPathAllowed(deps, path))
+            if (!IsPathAllowed(deps, "editor", path))
                 return "Access denied by write policy: " + path;
 
             try
@@ -263,7 +263,7 @@ namespace Agent.Core.AgentTools
 
             if (string.IsNullOrWhiteSpace(url) || string.IsNullOrWhiteSpace(path))
                 return "download_file: \"url\" and \"path\" are required.";
-            if (!IsPathAllowed(deps, path))
+            if (!IsPathAllowed(deps, "download_file", path))
                 return "Access denied by write policy: " + path;
 
             try
@@ -348,11 +348,30 @@ namespace Agent.Core.AgentTools
             }
         }
 
-        private static bool IsPathAllowed(NativeToolHostDependencies deps, string path)
+        private static bool IsPathAllowed(NativeToolHostDependencies deps, string tool, string path)
         {
+            var logger = deps.Logger ?? NoOpLogger.Instance;
+            logger.Info("[read-policy] " + tool + " path=" + (path ?? "") +
+                " roots=[" + FormatRoots(deps.AllowedReadPaths) + "]" +
+                " denyServiceDirectories=" + deps.DenyServiceDirectories +
+                " denySensitiveFiles=" + deps.DenySensitiveFiles);
+
             if (string.IsNullOrWhiteSpace(path))
+            {
+                logger.Warn("[read-policy] " + tool + " deny reason=empty-or-whitespace");
                 return false;
-            return ReadPathPolicy.IsAllowed(path, deps.AllowedReadPaths, deps.DenyServiceDirectories, deps.DenySensitiveFiles);
+            }
+
+            var allowed = ReadPathPolicy.IsAllowed(path, deps.AllowedReadPaths, logger, deps.DenyServiceDirectories, deps.DenySensitiveFiles);
+            logger.Info("[read-policy] " + tool + " result=" + (allowed ? "allow" : "deny") + " path=" + path);
+            return allowed;
+        }
+
+        private static string FormatRoots(IReadOnlyList<string> roots)
+        {
+            if (roots == null || roots.Count == 0)
+                return "";
+            return string.Join(" | ", roots);
         }
 
         private static List<string> StringArray(JToken token)

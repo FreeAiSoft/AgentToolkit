@@ -107,6 +107,7 @@ namespace Agent.Models
         private NativeToolHostDependencies ResolveDependencies(SettingsData data)
         {
             var deps = _dependencies;
+            var injected = deps != null;
             if (deps == null)
             {
                 var root = _solutionPathProvider?.GetSolutionDirectory();
@@ -132,14 +133,38 @@ namespace Agent.Models
                     SkillsPath = data.SkillsPath ?? "",
                     MemoryBankRoot = root,
                     DenyServiceDirectories = data.DenyServiceDirectories,
-                    DenySensitiveFiles = data.DenySensitiveFiles
+                    DenySensitiveFiles = data.DenySensitiveFiles,
+                    Logger = _logger
                 };
             }
+
+            if (deps.Logger == null)
+                deps.Logger = _logger;
+
+            _logger.Info("[read-policy] dependencies resolved injected=" + injected +
+                " roots=[" + FormatRoots(deps.AllowedReadPaths) + "]" +
+                " additionalReadPaths=[" + FormatPaths(data.AdditionalReadPaths) + "]" +
+                " denyServiceDirectories=" + deps.DenyServiceDirectories +
+                " denySensitiveFiles=" + deps.DenySensitiveFiles);
 
             if (deps.AskQuestion == null)
                 deps.AskQuestion = _askQuestion;
 
             return deps;
+        }
+
+        private static string FormatRoots(IReadOnlyList<string> roots)
+        {
+            if (roots == null || roots.Count == 0)
+                return "";
+            return string.Join(" | ", roots);
+        }
+
+        private static string FormatPaths(IEnumerable<string> paths)
+        {
+            if (paths == null)
+                return "";
+            return string.Join(" | ", paths);
         }
 
         /// <summary>Applies the per-tool toggles from Settings → Native tools to the active registry.</summary>

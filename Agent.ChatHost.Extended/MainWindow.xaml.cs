@@ -42,10 +42,10 @@ namespace Agent.ChatHost.Extended
             // every store then use it instead of the silent no-op fallback.
             Chat.Logger = _logger;
 
-            // Performance stand: run the full agent loop offline and deterministically, without
-            // depending on the provider configured in Settings. Every SendChatAsync call then adds
-            // a user card plus a stub agent answer (two rendered cards per turn).
-            Chat.RuntimeProvider = new StubRuntimeProvider();
+            // No RuntimeProvider override here: the control defaults to the settings-driven runtime
+            // (SettingsRuntimeProvider), which honors the OpenAI-compatible/Anthropic provider
+            // configured on the Settings tab. An unconfigured provider still falls back to the
+            // deterministic offline stub through AiProviderFactory.
 
             _logger.Info("MainWindow: appDataDirectory=" + appDataDirectory + " historyStore=SqliteChatHistoryStore");
 
