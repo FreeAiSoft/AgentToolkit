@@ -1,10 +1,14 @@
 name: Build and Publish NuGet Packages
 
 on:
-  workflow_dispatch:      # manual run from GitHub: Actions -> Run workflow
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to publish (MAJOR.MINOR.PATCH, e.g. 1.25.0)'
+        required: true
   push:
     tags:
-      - 'v*'             # publish on tag, e.g. v1.8.1
+      - 'v*'             # publish on tag, e.g. v1.25.0
 
 permissions:
   contents: read
@@ -21,24 +25,57 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
-      - name: Build bundled projects
+      - name: Create local feed
         shell: pwsh
         run: |
           # nuget.config references a gitignored local feed (.\feed); create it so
           # restore does not fail with NU1301.
           New-Item -ItemType Directory -Force -Path feed | Out-Null
+
+      - name: Determine version
+        id: version
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_EVENT_NAME -eq 'push') {
+            $tag = $env:GITHUB_REF_NAME
+          } else {
+            $tag = "v${{ inputs.version }}"
+          }
+
+          if ($tag -notmatch '^v\d+\.\d+\.\d+$') {
+            Write-Error "Ref '$tag' is not a valid vMAJOR.MINOR.PATCH tag."
+            exit 1
+          }
+
+          $version = $tag.Substring(1)
+          Write-Host "Publishing version: $version (tag: $tag)"
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+
+      - name: Verify tag matches Directory.Build.props
+        shell: pwsh
+        run: |
+          dotnet run --project Agent.Versioning.Cli/Agent.Versioning.Cli.csproj -c Release -- validate '${{ steps.version.outputs.tag }}'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build bundled projects
+        shell: pwsh
+        run: |
           dotnet build Agent.Mvvm/Agent.Mvvm.csproj -c Release --nologo
-          # AgentSkipReleasePack=true stops Agent.Core's Release post-build event from
-          # running the local-feed auto-pack inside CI.
-          dotnet build Agent.Core/Agent.Core.csproj -c Release -p:AgentSkipReleasePack=true --nologo
+          dotnet build Agent.Core/Agent.Core.csproj -c Release --nologo
           dotnet build Agent.Models/Agent.Models.csproj -c Release --nologo
           dotnet build Agent.Toolkit.Wpf/Agent.Toolkit.Wpf.csproj -c Release --nologo
+
+      - name: Test
+        shell: pwsh
+        run: |
+          dotnet test Agent.Tests/Agent.Tests.csproj -c Release --nologo
 
       - name: Pack
         shell: pwsh
         run: |
-          dotnet pack AgentToolkit/AgentToolkit.csproj -c Release -o artifacts --nologo
-          dotnet pack AgentToolkit.Wpf/AgentToolkit.Wpf.csproj -c Release -o artifacts --nologo
+          dotnet pack AgentToolkit/AgentToolkit.csproj -c Release -o artifacts --nologo -p:PackageVersion=${{ steps.version.outputs.version }}
+          dotnet pack AgentToolkit.Wpf/AgentToolkit.Wpf.csproj -c Release -o artifacts --nologo -p:PackageVersion=${{ steps.version.outputs.version }}
 
       - name: Push AgentToolkit
         run: dotnet nuget push "artifacts/AgentToolkit.*.nupkg" --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate

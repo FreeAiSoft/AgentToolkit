@@ -80,6 +80,8 @@ Full policy and the complete list: [`docs/versioning-and-public-api.md`](docs/ve
 
 ## Publishing
 
+The current version is **`1.25.0`**, declared in [`Directory.Build.props`](Directory.Build.props).
+
 ```
 .\pack.ps1
 ```

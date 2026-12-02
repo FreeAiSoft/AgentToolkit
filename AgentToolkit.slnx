@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/Solution Items/">
     <File Path="agents.md" />
+    <File Path="docs/git-tag-versioning-plan.md" />
     <File Path="docs/host-integration-api.md" />
   </Folder>
   <Project Path="Agent.ChatHost.Extended/Agent.ChatHost.Extended.csproj" />
@@ -10,9 +11,10 @@
   <Project Path="Agent.Mvvm/Agent.Mvvm.csproj" />
   <Project Path="Agent.Tests/Agent.Tests.csproj" />
   <Project Path="Agent.Toolkit.Wpf/Agent.Toolkit.Wpf.csproj" />
+  <Project Path="Agent.Versioning/Agent.Versioning.csproj" />
+  <Project Path="Agent.Versioning.Cli/Agent.Versioning.Cli.csproj" />
   <Project Path="AgentToolkit.Wpf/AgentToolkit.Wpf.csproj" />
   <Project Path="AgentToolkit/AgentToolkit.csproj" />
-  <Project Path="PackTool/PackTool.csproj" />
   <Project Path="smoke/smoke.csproj" />
 </Solution>
 

@@ -69,7 +69,9 @@ dotnet test Agent.Tests/Agent.Tests.csproj --filter "FullyQualifiedName~ThemeSet
 
 ### 1. Поднять версию
 
-Версия живёт в одном месте — `Directory.Build.props`:
+Версия живёт в одном месте — `Directory.Build.props`.
+
+Актуальная версия — **`1.25.0`**. Пример ниже (`1.15.0`) — иллюстративный.
 
 ```xml
 <PropertyGroup>
@@ -122,20 +124,10 @@ CI `.github/workflows/build.yml` собирает те же пакеты и пу
 при пуше тега `v*` (нужен секрет `NUGET_API_KEY`). Локально для nuget.org ничего не нужно.
 
 
-### Автопак при Release-сборке Agent.Core
+### Версия пакета
 
-При Release-сборке проекта `Agent.Core` срабатывает post-build-событие, которое запускает
-консольную утилиту `PackTool` и собирает весь тулкит в `feed\`:
-
-- версия берётся как максимум из уже лежащих в `feed\` `.nupkg`;
-- хвостовой компонент инкрементируется: `1.7.2` → `1.7.2.1`, `1.4.5.6` → `1.4.5.7`
-  (счётчик стартует с 1 — нулевой 4-й компонент NuGet схлопывает в трёхчастную версию);
-- собираются `Agent.Mvvm`, `Agent.Core`, `Agent.Models`, `Agent.Toolkit.Wpf` и пакуются
-  `AgentToolkit` + `AgentToolkit.Wpf`.
-
-Чтобы не зациклиться, внутренние сборки и `pack.ps1`/CI используют свойство
-`-p:AgentSkipReleasePack=true`.
-
+Единственный источник версии — `<Version>` в `Directory.Build.props` (SemVer из трёх
+компонентов). `pack.ps1` и CI берут версию оттуда; версия не вычисляется из `feed\*.nupkg`.
 
 ## Переключение темы (Dark/Light)
 

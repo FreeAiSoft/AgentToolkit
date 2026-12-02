@@ -1,5 +1,6 @@
-# Builds the three shared assemblies, then packs them into the single combined
-# AgentToolkit package and publishes it to the local feed (a folder of .nupkg files).
+# Builds the shared toolkit projects, then packs the two combined packages into the
+# local feed (a folder of .nupkg files). The package version comes from <Version> in
+# Directory.Build.props; there is no feed-derived auto-increment.
 # Usage:  .\pack.ps1
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -16,9 +17,7 @@ $projects = @(
 foreach ($p in $projects) {
     $csproj = Join-Path $root $p
     Write-Host "Building $csproj ..."
-    # AgentSkipReleasePack=true keeps Agent.Core's Release post-build event from
-    # re-triggering the auto-pack while this manual script is running.
-    dotnet build $csproj -c Release -p:AgentSkipReleasePack=true --nologo
+    dotnet build $csproj -c Release --nologo
     if ($LASTEXITCODE -ne 0) { throw "dotnet build failed for $p" }
 }
 

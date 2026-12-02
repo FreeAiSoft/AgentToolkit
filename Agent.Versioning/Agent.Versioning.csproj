@@ -1,17 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Console tool invoked by the Agent.Core Release post-build event. It derives the
-    next package version from the local feed and repacks the combined toolkit.
+    UI-free versioning helpers shared by tests and CI. Not shipped as a package;
+    the single source of truth for the release version remains Directory.Build.props.
   -->
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <AssemblyName>PackTool</AssemblyName>
-    <RootNamespace>PackTool</RootNamespace>
+    <AssemblyName>Agent.Versioning</AssemblyName>
+    <RootNamespace>Agent.Versioning</RootNamespace>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 

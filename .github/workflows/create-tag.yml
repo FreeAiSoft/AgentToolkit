@@ -1,0 +1,110 @@
+name: Create release tag
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+    # Keep the tag gate focused on build-affecting changes; doc-only commits don't release.
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - '.gitignore'
+      - '.gitattributes'
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  create-tag:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Full history is required to list existing tags for the monotonicity check.
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build and test
+        shell: pwsh
+        run: |
+          # nuget.config references a gitignored local feed (.\feed); create it so
+          # restore does not fail with NU1301.
+          New-Item -ItemType Directory -Force -Path feed | Out-Null
+          dotnet build Agent.Mvvm/Agent.Mvvm.csproj -c Release --nologo
+          dotnet build Agent.Core/Agent.Core.csproj -c Release --nologo
+          dotnet build Agent.Models/Agent.Models.csproj -c Release --nologo
+          dotnet build Agent.Toolkit.Wpf/Agent.Toolkit.Wpf.csproj -c Release --nologo
+          dotnet test Agent.Tests/Agent.Tests.csproj -c Release --nologo
+
+      - name: Compute tag
+        id: tag
+        shell: pwsh
+        run: |
+          $tag = dotnet run --project Agent.Versioning.Cli/Agent.Versioning.Cli.csproj -c Release -- tag
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $tag = ($tag | Select-Object -Last 1).Trim()
+          Write-Host "Computed tag: $tag"
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+
+      - name: Get latest tag
+        id: latest
+        shell: pwsh
+        run: |
+          $latest = git tag --sort=-v:refname --list "v*" | Select-Object -First 1
+          Write-Host "Latest existing tag: $latest"
+          "latest=$latest" >> $env:GITHUB_OUTPUT
+
+      - name: Validate tag
+        shell: pwsh
+        run: |
+          $tag = '${{ steps.tag.outputs.tag }}'
+          $latest = '${{ steps.latest.outputs.latest }}'
+
+          if ([string]::IsNullOrWhiteSpace($latest)) {
+            dotnet run --project Agent.Versioning.Cli/Agent.Versioning.Cli.csproj -c Release -- validate $tag
+          } else {
+            dotnet run --project Agent.Versioning.Cli/Agent.Versioning.Cli.csproj -c Release -- validate $tag $latest
+          }
+
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Create and push tag
+        id: create-tag
+        shell: pwsh
+        run: |
+          $tag = '${{ steps.tag.outputs.tag }}'
+
+          if (git tag --list $tag) {
+            Write-Host "Tag $tag already exists; skipping creation."
+            "created=false" >> $env:GITHUB_OUTPUT
+            exit 0
+          }
+
+          # ASCII-only tag message avoids PowerShell console codepage issues with Cyrillic.
+          git tag -a $tag -m "Release $tag"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          git push origin $tag
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          Write-Host "Created and pushed tag $tag."
+          "created=true" >> $env:GITHUB_OUTPUT
+
+      - name: Trigger publish workflow
+        if: steps.create-tag.outputs.created == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $tag = '${{ steps.tag.outputs.tag }}'
+          $version = $tag.Substring(1)
+          # workflow_dispatch is an explicit exception to the GITHUB_TOKEN rule: the
+          # dispatched run does start, unlike a tag push made with GITHUB_TOKEN.
+          gh workflow run build.yml --ref $tag -f version=$version
