@@ -1,4 +1,4 @@
-<Window x:Class="Agent.ChatHost.Extended.MainWindow"
+﻿<Window x:Class="Agent.ChatHost.Extended.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:Agent.Toolkit.Wpf.Controls;assembly=Agent.Toolkit.Wpf"
@@ -12,10 +12,36 @@
             <RowDefinition Height="*"/>
             <RowDefinition Height="auto"/>
         </Grid.RowDefinitions>
-        <controls:AgentChatControl x:Name="Chat" Margin="5"/>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <controls:AgentChatControl x:Name="Chat" 
+                                   Margin="5"
+                                   Grid.ColumnSpan="2"/>
         <Button Grid.Row="1"
                 Content="Hello, I'm host"
                 Margin="5"
                 Click="Button_Click"/>
+        <StackPanel Grid.Row="1"
+                    Grid.Column="1"
+                    Orientation="Horizontal"
+                    Margin="5"
+                    VerticalAlignment="Center">
+            <TextBlock Text="Отправок:" VerticalAlignment="Center"/>
+            <TextBox x:Name="PerfCount"
+                     Width="60"
+                     Margin="6,0"
+                     VerticalAlignment="Center"
+                     Text="250"/>
+            <Button Content="Add messages"
+                    Click="Button_Click_1"/>
+            <Button Content="Clear"
+                    Margin="6,0,0,0"
+                    Click="Button_Clear"/>
+            <TextBlock x:Name="PerfResult"
+                       VerticalAlignment="Center"
+                       Margin="10,0,0,0"/>
+        </StackPanel>
     </Grid>
 </Window>

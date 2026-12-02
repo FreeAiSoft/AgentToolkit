@@ -29,7 +29,7 @@ namespace Agent.ChatHost.Extended
 
             // Host owns the toolkit theme and applies a fixed dark palette for manual testing.
             AgentThemeManager.SetMode(AgentThemeMode.Auto);
-            AgentThemeManager.Apply("Dark");
+            AgentThemeManager.Apply("Light");
 
             var log = LogManager.GetCurrentClassLogger();
             log.Info("Agent.ChatHost.Extended starting. Log directory: " + LogPaths.ResolveLogDirectory());

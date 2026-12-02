@@ -1,4 +1,5 @@
-using System;
+﻿using System;
+using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -40,6 +41,11 @@ namespace Agent.ChatHost.Extended
             // The extended host injects a real NLog-backed logger. ChatModel, SettingsModel and
             // every store then use it instead of the silent no-op fallback.
             Chat.Logger = _logger;
+
+            // Performance stand: run the full agent loop offline and deterministically, without
+            // depending on the provider configured in Settings. Every SendChatAsync call then adds
+            // a user card plus a stub agent answer (two rendered cards per turn).
+            Chat.RuntimeProvider = new StubRuntimeProvider();
 
             _logger.Info("MainWindow: appDataDirectory=" + appDataDirectory + " historyStore=SqliteChatHistoryStore");
 
@@ -192,6 +198,74 @@ namespace Agent.ChatHost.Extended
 
             try { _microphoneRecorder?.Dispose(); } catch { }
             Chat?.Shutdown();
+        }
+
+        // Разнотипные шаблоны сообщений, чтобы нагрузка на рендер была реалистичной:
+        // короткий текст, markdown-разметка, code fences (csharp/json/diff), таблица,
+        // task list, длинный абзац и юникод/эмодзи.
+        private static readonly string[] PerfTemplates =
+        {
+            "Привет! Это короткое сообщение.",
+            "Проверка **жирного**, *курсива* и `inline-кода` в одной строке.",
+            "Заголовки и списки:\n\n## Заголовок\n\n- первый пункт\n- второй пункт\n- третий пункт",
+            "Код C#:\n\n```csharp\npublic sealed class Demo\n{\n    public int Value { get; set; }\n\n    public int Sum(int a, int b)\n    {\n        return a + b;\n    }\n}\n```",
+            "JSON-фрагмент:\n\n```json\n{\n  \"name\": \"perf-bench\",\n  \"count\": 500,\n  \"enabled\": true\n}\n```",
+            "Diff-фрагмент:\n\n```diff\n- var name = input.Text;\n+ var name = input.Text.Trim();\n```",
+            "Таблица:\n\n| Метрика | Значение |\n| --- | ---: |\n| Сообщений | 500 |\n| Время | 12.3 с |",
+            "Задачи:\n\n- [x] собрать стенд\n- [x] добавить сообщения\n- [ ] проанализировать FPS",
+            "Длинный текст: " + new string('с', 400) + " продолжение абзаца с большим объёмом текста для проверки переноса строк.",
+            "Эмодзи и юникод: 🚀 тест производительности — латиница/кириллица/数字."
+        };
+
+        private static string BuildPerfMessage(int index)
+        {
+            var template = PerfTemplates[index % PerfTemplates.Length];
+            // Уникальный маркер номера, чтобы отличать сообщения и исключить повторы контента.
+            return template + "\n\n---\n\n#" + (index + 1);
+        }
+
+        // Реалистичная эмуляция чата: каждая отправка проходит через Host.SendChatAsync, то есть
+        // через реальный агентский цикл (Enqueue -> AgentRunner -> StubAiProvider -> карточки user/agent).
+        private async void Button_Click_1(object sender, RoutedEventArgs e)
+        {
+            if (!int.TryParse(PerfCount.Text, out var count) || count <= 0)
+                count = 250;
+
+            var button = sender as Button;
+            if (button != null)
+                button.IsEnabled = false;
+            PerfResult.Text = "Запуск…";
+
+            var sw = Stopwatch.StartNew();
+            try
+            {
+                for (var i = 0; i < count; i++)
+                    await Chat.ChatPanel.Host.SendChatAsync(BuildPerfMessage(i), null);
+
+                // Даём WPF завершить отложенную отрисовку, прежде чем фиксировать итог.
+                await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ContextIdle);
+                sw.Stop();
+
+                PerfResult.Text =
+                    "Отправок: " + count +
+                    ", карточек: " + (Chat.Model?.Messages.Count ?? 0) +
+                    ", время: " + sw.Elapsed.TotalSeconds.ToString("F2") + " с";
+            }
+            catch (Exception ex)
+            {
+                PerfResult.Text = "Ошибка: " + ex.Message;
+            }
+            finally
+            {
+                if (button != null)
+                    button.IsEnabled = true;
+            }
+        }
+
+        private void Button_Clear(object sender, RoutedEventArgs e)
+        {
+            Chat.ChatPanel.Host.StartNewChat();
+            PerfResult.Text = "";
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)
