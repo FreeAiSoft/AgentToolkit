@@ -58,7 +58,7 @@ namespace Agent.Models
                 : compactSystemPrompt;
             _aiProviderFactory = aiProviderFactory ?? AiProviderFactory.Create;
             _chatLogger = new ChatTranscriptLogger(_settings.ToSettingsData().LogDirectory, logger);
-            _logger = logger ?? NoOpLogger.Instance;
+            _logger = logger;
         }
 
         public AgentRunner CreateRunner()
@@ -67,7 +67,7 @@ namespace Agent.Models
             _chatLogger.Directory = data.LogDirectory;
             var aiProvider = _aiProviderFactory(data);
             _chatLogger.Attach(aiProvider);
-            _logger.Info("[chat-transcript] path=" + _chatLogger.FilePath + " attached=" + (aiProvider != null));
+            _logger?.Info("[chat-transcript] path=" + _chatLogger.FilePath + " attached=" + (aiProvider != null));
 
             var registry = BuildEffectiveRegistry(data);
             _registry = registry;
@@ -108,12 +108,13 @@ namespace Agent.Models
         {
             var deps = _dependencies;
             var injected = deps != null;
+
+            var root = _solutionPathProvider?.GetSolutionDirectory();
+            if (string.IsNullOrWhiteSpace(root))
+                root = RepositoryRootResolver.Resolve();
+
             if (deps == null)
             {
-                var root = _solutionPathProvider?.GetSolutionDirectory();
-                if (string.IsNullOrWhiteSpace(root))
-                    root = RepositoryRootResolver.Resolve();
-
                 var readPaths = new List<string>();
                 if (!string.IsNullOrWhiteSpace(root))
                     readPaths.Add(root);
@@ -137,15 +138,50 @@ namespace Agent.Models
                     Logger = _logger
                 };
             }
+            else
+            {
+                if (string.IsNullOrWhiteSpace(deps.RepositoryRoot))
+                    deps.RepositoryRoot = root;
+
+                var mergedReadPaths = new List<string>();
+                if (deps.AllowedReadPaths != null)
+                {
+                    foreach (var path in deps.AllowedReadPaths)
+                    {
+                        if (!string.IsNullOrWhiteSpace(path) && !mergedReadPaths.Contains(path))
+                            mergedReadPaths.Add(path);
+                    }
+                }
+                if (!string.IsNullOrWhiteSpace(root) && !mergedReadPaths.Contains(root))
+                    mergedReadPaths.Add(root);
+                if (data.AdditionalReadPaths != null)
+                {
+                    foreach (var path in data.AdditionalReadPaths)
+                    {
+                        if (!string.IsNullOrWhiteSpace(path) && !mergedReadPaths.Contains(path))
+                            mergedReadPaths.Add(path);
+                    }
+                }
+                deps.AllowedReadPaths = mergedReadPaths;
+
+                if (string.IsNullOrWhiteSpace(deps.SkillsPath))
+                    deps.SkillsPath = data.SkillsPath ?? "";
+
+                if (string.IsNullOrWhiteSpace(deps.MemoryBankRoot))
+                    deps.MemoryBankRoot = deps.RepositoryRoot;
+            }
 
             if (deps.Logger == null)
                 deps.Logger = _logger;
 
-            _logger.Info("[read-policy] dependencies resolved injected=" + injected +
+            _logger?.Info("[read-policy] dependencies resolved injected=" + injected +
+                " repositoryRoot=[" + (deps.RepositoryRoot ?? "") + "]" +
                 " roots=[" + FormatRoots(deps.AllowedReadPaths) + "]" +
                 " additionalReadPaths=[" + FormatPaths(data.AdditionalReadPaths) + "]" +
+                " skillsPath=[" + (deps.SkillsPath ?? "") + "]" +
                 " denyServiceDirectories=" + deps.DenyServiceDirectories +
-                " denySensitiveFiles=" + deps.DenySensitiveFiles);
+                " denySensitiveFiles=" + deps.DenySensitiveFiles +
+                " logger=" + (deps.Logger?.GetType().Name ?? "null"));
 
             if (deps.AskQuestion == null)
                 deps.AskQuestion = _askQuestion;

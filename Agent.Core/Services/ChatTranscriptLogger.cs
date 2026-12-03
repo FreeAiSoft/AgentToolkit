@@ -34,7 +34,7 @@ namespace Agent.Core.Services
         /// <summary>Creates the logger. <paramref name="directory"/> is resolved through <see cref="ChatLogPaths"/>.</summary>
         public ChatTranscriptLogger(string directory, IAgentLogger logger = null, Func<DateTime> utcNow = null, string fileName = null)
         {
-            _logger = logger ?? NoOpLogger.Instance;
+            _logger = logger;
             _utcNow = utcNow ?? (() => DateTime.UtcNow);
             _directory = ChatLogPaths.ResolveDirectory(directory);
             _fileName = string.IsNullOrWhiteSpace(fileName) ? ChatLogPaths.DefaultFileName : fileName;
@@ -116,7 +116,7 @@ namespace Agent.Core.Services
                     }
                     catch (Exception ex)
                     {
-                        _logger.Error(ex, "ChatTranscriptLogger.Append failed.");
+                        _logger?.Error(ex, "ChatTranscriptLogger.Append failed.");
                     }
                 }
             }
@@ -185,7 +185,7 @@ namespace Agent.Core.Services
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "ChatTranscriptLogger.Append failed.");
+                _logger?.Error(ex, "ChatTranscriptLogger.Append failed.");
             }
         }
 

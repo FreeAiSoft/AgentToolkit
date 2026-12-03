@@ -137,7 +137,7 @@ namespace Agent.Models
             IAgentLogger logger = null)
         {
             _store = settingsStore ?? throw new ArgumentNullException(nameof(settingsStore));
-            _logger = logger ?? NoOpLogger.Instance;
+            _logger = logger;
             _workspaceLogStore = workspaceLogStore;
             _workspaceProvider = workspaceProvider;
             _secretsStore = secretsStore;
@@ -163,7 +163,7 @@ namespace Agent.Models
             Apply(data);
 
             _globalLogDirectory = LogDirectory;
-            _logger.Info("SettingsModel.Load: applied " + DescribeProvider(data));
+            _logger?.Info("SettingsModel.Load: applied " + DescribeProvider(data));
 
 
             ApplyWorkspaceLogSettings();
@@ -257,7 +257,7 @@ namespace Agent.Models
         public void SaveSettingsCommand()
         {
             var data = ToSettingsData();
-            _logger.Info("SettingsModel.SaveSettingsCommand: provider snapshot " + DescribeProvider(data));
+            _logger?.Info("SettingsModel.SaveSettingsCommand: provider snapshot " + DescribeProvider(data));
             SettingsData.Normalize(data);
             Apply(data);
 
@@ -290,7 +290,7 @@ namespace Agent.Models
             // (settings.json or SQLite) persists it and Load() can fall back to data.ApiKey.
 
             _store.Save(data);
-            _logger.Info("SettingsModel.SaveSettingsCommand: persisted " + DescribeProvider(data));
+            _logger?.Info("SettingsModel.SaveSettingsCommand: persisted " + DescribeProvider(data));
             SettingsSaved?.Invoke(this, EventArgs.Empty);
         }
 
@@ -768,15 +768,6 @@ namespace Agent.Models
                    ", HasApiKey=" + !string.IsNullOrEmpty(settings.ApiKey);
         }
 
-        private sealed class NoOpLogger : IAgentLogger
-        {
-            public static readonly NoOpLogger Instance = new NoOpLogger();
-
-            public void Info(string message) { }
-            public void Warn(string message) { }
-            public void Error(string message) { }
-            public void Error(Exception exception, string message = null) { }
-        }
 
         #region Properties
 

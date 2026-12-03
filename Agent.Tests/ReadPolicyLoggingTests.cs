@@ -119,6 +119,149 @@ namespace Agent.Tests
             }
         }
 
+
+        [Test]
+        public void NativeToolHostDependencies_Logger_DefaultsToNull()
+        {
+            var deps = new NativeToolHostDependencies();
+            Assert.That(deps.Logger, Is.Null);
+        }
+
+        [Test]
+        public async Task ReadFiles_NullLogger_DoesNotThrow()
+        {
+            var root = TempRoot();
+            try
+            {
+                var outside = Path.Combine(Path.GetTempPath(), "agent-readpolicy-nulllogger-" + Guid.NewGuid().ToString("N"), "file.txt");
+                var deps = new NativeToolHostDependencies
+                {
+                    RepositoryRoot = root,
+                    AllowedReadPaths = new[] { root },
+                    Logger = null
+                };
+
+                var handlers = DefaultNativeToolHandlers.Create(deps);
+                var result = await handlers.ReadFiles(new JObject { ["paths"] = new JArray { outside } }, CancellationToken.None);
+
+                Assert.That(result, Does.Contain("Access denied by read policy: " + outside));
+            }
+            finally
+            {
+                Directory.Delete(root, recursive: true);
+            }
+        }
+
+        [Test]
+        public async Task ReadFiles_MissingPaths_LogsArgumentsBeforeRejecting()
+        {
+            var root = TempRoot();
+            try
+            {
+                var logger = new CapturingLogger();
+                var deps = new NativeToolHostDependencies
+                {
+                    RepositoryRoot = root,
+                    AllowedReadPaths = new[] { root },
+                    Logger = logger
+                };
+
+                var handlers = DefaultNativeToolHandlers.Create(deps);
+                var result = await handlers.ReadFiles(new JObject(), CancellationToken.None);
+
+                Assert.That(result, Does.Contain("missing or empty"));
+                Assert.That(logger.Infos.Any(i => i.Contains("read_files paths=[]")), Is.True);
+            }
+            finally
+            {
+                Directory.Delete(root, recursive: true);
+            }
+        }
+
+        [Test]
+        public async Task ListFiles_DeniedPath_LogsAccessDeniedMarker()
+        {
+            var root = TempRoot();
+            try
+            {
+                var outside = Path.Combine(Path.GetTempPath(), "agent-listpolicy-outside-" + Guid.NewGuid().ToString("N"));
+                var logger = new CapturingLogger();
+                var deps = new NativeToolHostDependencies
+                {
+                    RepositoryRoot = root,
+                    AllowedReadPaths = new[] { root },
+                    Logger = logger
+                };
+
+                var handlers = DefaultNativeToolHandlers.Create(deps);
+                var result = await handlers.ListFiles(new JObject { ["path"] = outside, ["recursive"] = false }, CancellationToken.None);
+
+                Assert.That(result, Does.Contain("Access denied by read policy: " + outside));
+                Assert.That(logger.Infos.Any(i => i.Contains("list_files path=" + outside)), Is.True);
+                Assert.That(logger.Warns.Any(w => w.Contains("ACCESS-DENIED") && w.Contains("list_files")), Is.True);
+            }
+            finally
+            {
+                Directory.Delete(root, recursive: true);
+            }
+        }
+
+        [Test]
+        public async Task Editor_DeniedPath_LogsAccessDeniedMarker()
+        {
+            var root = TempRoot();
+            try
+            {
+                var outside = Path.Combine(Path.GetTempPath(), "agent-editorpolicy-outside-" + Guid.NewGuid().ToString("N"), "file.txt");
+                var logger = new CapturingLogger();
+                var deps = new NativeToolHostDependencies
+                {
+                    RepositoryRoot = root,
+                    AllowedReadPaths = new[] { root },
+                    Logger = logger
+                };
+
+                var handlers = DefaultNativeToolHandlers.Create(deps);
+                var result = await handlers.Editor(new JObject { ["path"] = outside, ["new_text"] = "x" }, CancellationToken.None);
+
+                Assert.That(result, Does.Contain("Access denied by write policy: " + outside));
+                Assert.That(logger.Infos.Any(i => i.Contains("editor path=" + outside)), Is.True);
+                Assert.That(logger.Warns.Any(w => w.Contains("ACCESS-DENIED") && w.Contains("editor")), Is.True);
+            }
+            finally
+            {
+                Directory.Delete(root, recursive: true);
+            }
+        }
+
+        [Test]
+        public async Task DownloadFile_DeniedPath_LogsAccessDeniedMarker()
+        {
+            var root = TempRoot();
+            try
+            {
+                var outside = Path.Combine(Path.GetTempPath(), "agent-downloadpolicy-outside-" + Guid.NewGuid().ToString("N"), "file.txt");
+                var logger = new CapturingLogger();
+                var deps = new NativeToolHostDependencies
+                {
+                    RepositoryRoot = root,
+                    AllowedReadPaths = new[] { root },
+                    Logger = logger
+                };
+
+                var handlers = DefaultNativeToolHandlers.Create(deps);
+                var result = await handlers.DownloadFile(new JObject { ["url"] = "https://example.com/file.txt", ["path"] = outside }, CancellationToken.None);
+
+                Assert.That(result, Does.Contain("Access denied by write policy: " + outside));
+                Assert.That(logger.Infos.Any(i => i.Contains("download_file path=" + outside)), Is.True);
+                Assert.That(logger.Warns.Any(w => w.Contains("ACCESS-DENIED") && w.Contains("download_file")), Is.True);
+            }
+            finally
+            {
+                Directory.Delete(root, recursive: true);
+            }
+        }
+
         private static string TempRoot()
         {
             var root = Path.Combine(Path.GetTempPath(), "agent-readpolicy-log-" + Guid.NewGuid().ToString("N"));

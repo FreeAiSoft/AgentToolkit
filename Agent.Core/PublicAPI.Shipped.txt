@@ -1405,11 +1405,6 @@ Agent.Core.Services.MemoryBankService
 Agent.Core.Services.MermaidHtmlBuilder
 Agent.Core.Services.MessageBlock
 Agent.Core.Services.MessageBlock.MessageBlock() -> void
-Agent.Core.Services.NoOpLogger
-Agent.Core.Services.NoOpLogger.Error(string message) -> void
-Agent.Core.Services.NoOpLogger.Error(System.Exception exception, string message = null) -> void
-Agent.Core.Services.NoOpLogger.Info(string message) -> void
-Agent.Core.Services.NoOpLogger.Warn(string message) -> void
 Agent.Core.Services.NullHostActions
 Agent.Core.Services.NullHostActions.NullHostActions() -> void
 Agent.Core.Services.OpenAiWhisperSttService
@@ -1920,7 +1915,6 @@ static Agent.Core.Services.WorkspaceIdentity.ComputeId(string path) -> string
 static Agent.Core.Services.WorkspaceResolver.Resolve(bool isSolutionOpen, string solutionPath, string folderPath) -> Agent.Core.Services.WorkspaceInfo
 static readonly Agent.Core.AgentTools.NativeToolCatalog.All -> System.Collections.Generic.IReadOnlyList<Agent.Core.AgentTools.AgentToolCatalogEntry>
 static readonly Agent.Core.Services.MemoryBankFiles.Core -> string[]
-static readonly Agent.Core.Services.NoOpLogger.Instance -> Agent.Core.Services.NoOpLogger
 static readonly Agent.Core.Services.NullHostActions.Instance -> Agent.Core.Services.NullHostActions
 static readonly Agent.Core.Services.ReasoningEffortMap.All -> string[]
 static readonly Agent.Core.Services.SystemFileOpener.Instance -> Agent.Core.Services.SystemFileOpener

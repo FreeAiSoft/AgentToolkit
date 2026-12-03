@@ -101,7 +101,7 @@ namespace Agent.Models
             _chatSink = chatSink;
             _workspaceProvider = workspaceProvider;
             _utcNow = utcNow ?? (() => DateTime.UtcNow);
-            _logger = logger ?? NoOpLogger.Instance;
+            _logger = logger;
             ChildModel = childModel;
 
             Messages = new ObservableCollection<ChatMessage>();
@@ -478,7 +478,7 @@ namespace Agent.Models
         /// </summary>
         public async Task DoItCommand(string inputText)
         {
-            _logger.Info(
+            _logger?.Info(
                 "[cache-diag] do-it: mode=" + AgentModeNames.ToValue(_mode) +
                 "->Act, hasInput=" + !string.IsNullOrWhiteSpace(inputText));
             SwitchMode(AgentMode.Act);
@@ -548,17 +548,17 @@ namespace Agent.Models
             ChildModel?.Run();
 
             _historyStore.WorkspaceId = _workspaceProvider?.GetCurrentWorkspace()?.Id ?? "";
-            _logger.Info("[history-init] store=" + _historyStore.GetType().Name + " workspaceId='" + (_historyStore.WorkspaceId ?? "") + "'");
-            _logger.Info("[history-init] uiStateStore=" + (_uiStateStore?.GetType().Name ?? "null") + " workspaceProvider=" + (_workspaceProvider?.GetType().Name ?? "null"));
+            _logger?.Info("[history-init] store=" + _historyStore.GetType().Name + " workspaceId='" + (_historyStore.WorkspaceId ?? "") + "'");
+            _logger?.Info("[history-init] uiStateStore=" + (_uiStateStore?.GetType().Name ?? "null") + " workspaceProvider=" + (_workspaceProvider?.GetType().Name ?? "null"));
 
             try
             {
                 _historyStore.Initialize();
-                _logger.Info("[history-init] initialized store=" + _historyStore.GetType().Name);
+                _logger?.Info("[history-init] initialized store=" + _historyStore.GetType().Name);
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "[history-init] initialize failed");
+                _logger?.Error(ex, "[history-init] initialize failed");
                 LastError = "Chat history unavailable: " + ex.Message;
                 return;
             }
@@ -569,7 +569,7 @@ namespace Agent.Models
         /// <summary>Last synchronous point to flush the transcript before the tab is unloaded.</summary>
         public override void Closing()
         {
-            _logger.Info("[history-closing] activeId='" + ActiveConversationId + "' fullHistoryCount=" + _fullHistory.Count + " visibleCount=" + Messages.Count + " isDirty=" + IsDirty);
+            _logger?.Info("[history-closing] activeId='" + ActiveConversationId + "' fullHistoryCount=" + _fullHistory.Count + " visibleCount=" + Messages.Count + " isDirty=" + IsDirty);
             lock (_statusTimerGate)
             {
                 _statusTimer?.Dispose();
@@ -592,7 +592,7 @@ namespace Agent.Models
                 return null;
 
             Messages.Add(message);
-            _logger.Info("[append] kind=" + message.Kind + " textLen=" + (message.Text?.Length ?? 0) + " reasonLen=" + (message.Reasoning?.Length ?? 0) + " thinking=" + message.IsThinking + " partial=" + message.IsPartial + " fullHistoryCount=" + _fullHistory.Count + " isDirty=" + IsDirty);
+            _logger?.Info("[append] kind=" + message.Kind + " textLen=" + (message.Text?.Length ?? 0) + " reasonLen=" + (message.Reasoning?.Length ?? 0) + " thinking=" + message.IsThinking + " partial=" + message.IsPartial + " fullHistoryCount=" + _fullHistory.Count + " isDirty=" + IsDirty);
 
             return message;
         }
@@ -608,7 +608,7 @@ namespace Agent.Models
                 return;
 
             Messages.Remove(message);
-            _logger.Info("[remove] kind=" + message.Kind + " textLen=" + (message.Text?.Length ?? 0) + " fullHistoryCount=" + _fullHistory.Count + " isDirty=" + IsDirty);
+            _logger?.Info("[remove] kind=" + message.Kind + " textLen=" + (message.Text?.Length ?? 0) + " fullHistoryCount=" + _fullHistory.Count + " isDirty=" + IsDirty);
         }
 
 
@@ -731,8 +731,8 @@ namespace Agent.Models
             try
             {
                 var conversations = _historyStore.ListConversations() ?? new List<ChatConversation>();
-                _logger.Info("[history-list] store=" + _historyStore.GetType().Name + " count=" + conversations.Count);
-                _logger.Info("[history-list] firstIds=" + string.Join(",", conversations.Take(5).Select(c => (c.Id ?? "") + ":'" + (c.Title ?? "") + "'")));
+                _logger?.Info("[history-list] store=" + _historyStore.GetType().Name + " count=" + conversations.Count);
+                _logger?.Info("[history-list] firstIds=" + string.Join(",", conversations.Take(5).Select(c => (c.Id ?? "") + ":'" + (c.Title ?? "") + "'")));
                 History.Clear();
                 foreach (var conversation in conversations)
                     History.Add(conversation);
@@ -740,7 +740,7 @@ namespace Agent.Models
             catch (Exception ex)
             {
                 // Listing history is best effort: never break the chat because of the store.
-                _logger.Error(ex, "[history-list] failed");
+                _logger?.Error(ex, "[history-list] failed");
             }
 
             UpdateActiveFlags();
@@ -754,7 +754,7 @@ namespace Agent.Models
         public void SetWorkspaceScope(string workspaceId)
         {
             var normalized = workspaceId ?? "";
-            _logger.Info("[history-scope] requested='" + normalized + "' current='" + (_historyStore.WorkspaceId ?? "") + "'");
+            _logger?.Info("[history-scope] requested='" + normalized + "' current='" + (_historyStore.WorkspaceId ?? "") + "'");
 
             // A solution event that reports the same scope (e.g. a spurious Opened/AfterClosing)
             // must not flush, close the active chat or reload history: doing so on every solution
@@ -763,14 +763,14 @@ namespace Agent.Models
                 return;
 
             // Flush while still scoped to the previous workspace, then switch and reload.
-            _logger.Info("[history-scope] flushing before switch workspaceId='" + (_historyStore.WorkspaceId ?? "") + "'");
+            _logger?.Info("[history-scope] flushing before switch workspaceId='" + (_historyStore.WorkspaceId ?? "") + "'");
             SaveHistoryNow();
             _historyStore.WorkspaceId = normalized;
             ClearConversationState(markDirty: false);
             ActiveChatConversation = null;
             ViewMode = ChatViewMode.History;
             LastError = "";
-            _logger.Info("[history-scope] switched to workspaceId='" + normalized + "'");
+            _logger?.Info("[history-scope] switched to workspaceId='" + normalized + "'");
             RefreshHistory();
         }
 
@@ -780,11 +780,11 @@ namespace Agent.Models
         /// </summary>
         public void StartNewChat(bool markDirty = true)
         {
-            _logger.Info("[history-new] start, activeId='" + ActiveConversationId + "'");
+            _logger?.Info("[history-new] start, activeId='" + ActiveConversationId + "'");
             SaveHistoryNow();
             ClearConversationState(markDirty);
             ActiveChatConversation = CreateConversation();
-            _logger.Info("[history-new] new conversation id='" + ActiveConversationId + "'");
+            _logger?.Info("[history-new] new conversation id='" + ActiveConversationId + "'");
             ViewMode = ChatViewMode.Conversation;
         }
 
@@ -818,7 +818,7 @@ namespace Agent.Models
             // does not leak into the conversation created here.
             ClearConversationState(markDirty: false);
             ActiveChatConversation = CreateConversation();
-            _logger.Info("[history-ensure] created conversation id='" + ActiveConversationId + "'");
+            _logger?.Info("[history-ensure] created conversation id='" + ActiveConversationId + "'");
             return _activeChatConversation;
         }
 
@@ -836,7 +836,7 @@ namespace Agent.Models
         /// </summary>
         public void CloseActiveChat()
         {
-            _logger.Info("[history-close] close active id='" + ActiveConversationId + "'");
+            _logger?.Info("[history-close] close active id='" + ActiveConversationId + "'");
             SaveHistoryNow();
             ClearConversationState(markDirty: false);
             ActiveChatConversation = null;
@@ -879,12 +879,12 @@ namespace Agent.Models
                 return false;
             if (string.Equals(id, ActiveConversationId, StringComparison.Ordinal))
             {
-                _logger.Info("[history-open] already active id='" + id + "'");
+                _logger?.Info("[history-open] already active id='" + id + "'");
                 return false;
             }
 
             LastError = "";
-            _logger.Info("[history-open] loading id='" + id + "'");
+            _logger?.Info("[history-open] loading id='" + id + "'");
 
             // Load the target first: a missing conversation fails fast without flushing the active
             // one, and the active chat is only saved once the open is known to succeed.
@@ -895,18 +895,18 @@ namespace Agent.Models
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "[history-open] load failed id='" + id + "'");
+                _logger?.Error(ex, "[history-open] load failed id='" + id + "'");
                 LastError = "Failed to open chat: " + ex.Message;
                 return false;
             }
 
             if (stored == null)
             {
-                _logger.Warn("[history-open] not found id='" + id + "'");
+                _logger?.Warn("[history-open] not found id='" + id + "'");
                 return false;
             }
 
-            _logger.Info("[history-open] loaded id='" + id + "' messages=" + (stored.Messages?.Count ?? 0));
+            _logger?.Info("[history-open] loaded id='" + id + "' messages=" + (stored.Messages?.Count ?? 0));
 
             SaveHistoryNow();
             Pending.Clear();
@@ -928,7 +928,7 @@ namespace Agent.Models
 
             RefreshPinnedMessage();
             IsDirty = markDirty;
-            _logger.Info("[history-open] opened id='" + id + "'");
+            _logger?.Info("[history-open] opened id='" + id + "'");
             return true;
         }
 
@@ -942,14 +942,14 @@ namespace Agent.Models
                 return false;
 
             LastError = "";
-            _logger.Info("[history-delete] id='" + id + "' activeId='" + ActiveConversationId + "'");
+            _logger?.Info("[history-delete] id='" + id + "' activeId='" + ActiveConversationId + "'");
             try
             {
                 _historyStore.DeleteConversation(id);
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "[history-delete] failed id='" + id + "'");
+                _logger?.Error(ex, "[history-delete] failed id='" + id + "'");
                 LastError = "Failed to delete chat: " + ex.Message;
                 return false;
             }
@@ -958,7 +958,7 @@ namespace Agent.Models
                 ResetConversation();
 
             RefreshHistory();
-            _logger.Info("[history-delete] deleted id='" + id + "'");
+            _logger?.Info("[history-delete] deleted id='" + id + "'");
             return true;
         }
 
@@ -980,14 +980,14 @@ namespace Agent.Models
 
             var target = !conversation.IsImportant;
             LastError = "";
-            _logger.Info("[history-important] id='" + id + "' target=" + target);
+            _logger?.Info("[history-important] id='" + id + "' target=" + target);
             try
             {
                 _historyStore.SetConversationImportant(id, target);
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "[history-important] failed id='" + id + "'");
+                _logger?.Error(ex, "[history-important] failed id='" + id + "'");
                 LastError = "Failed to update chat: " + ex.Message;
                 return false;
             }
@@ -1000,14 +1000,14 @@ namespace Agent.Models
         public bool ClearHistory()
         {
             LastError = "";
-            _logger.Info("[history-clear] clearing all conversations");
+            _logger?.Info("[history-clear] clearing all conversations");
             try
             {
                 _historyStore.DeleteAllConversations();
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "[history-clear] failed");
+                _logger?.Error(ex, "[history-clear] failed");
                 LastError = "Failed to clear chat history: " + ex.Message;
                 return false;
             }
@@ -1029,11 +1029,11 @@ namespace Agent.Models
             var conversation = ActiveChatConversation;
             if (conversation == null || string.IsNullOrWhiteSpace(conversation.Id))
             {
-                _logger.Info("[history-save] skip: no active conversation");
+                _logger?.Info("[history-save] skip: no active conversation");
                 return;
             }
 
-            _logger.Info(
+            _logger?.Info(
                 "[history-save] begin id='" + conversation.Id + "'" +
                 " title='" + (conversation.Title ?? "") + "'" +
                 " fullHistoryCount=" + _fullHistory.Count +
@@ -1051,7 +1051,7 @@ namespace Agent.Models
             // card into history. Skip it and leave IsDirty untouched.
             if (conversation.Messages.Count == 0 && string.IsNullOrEmpty(conversation.Title))
             {
-                _logger.Info("[history-save] skip: empty conversation id='" + conversation.Id + "'");
+                _logger?.Info("[history-save] skip: empty conversation id='" + conversation.Id + "'");
                 return;
             }
 
@@ -1062,7 +1062,7 @@ namespace Agent.Models
                 if (first != null)
                 {
                     conversation.Title = ChatMessageMapper.BuildTitle(first.Text);
-                    _logger.Info("[history-save] derived title='" + conversation.Title + "' from kind=" + first.Kind);
+                    _logger?.Info("[history-save] derived title='" + conversation.Title + "' from kind=" + first.Kind);
                 }
             }
 
@@ -1071,7 +1071,7 @@ namespace Agent.Models
             var kindSummary = string.Join(", ", conversation.Messages
                 .GroupBy(m => m.Kind)
                 .Select(g => g.Key + "=" + g.Count()));
-            _logger.Info("[history-save] detail id='" + conversation.Id + "'" +
+            _logger?.Info("[history-save] detail id='" + conversation.Id + "'" +
                 " createdAtUtc='" + conversation.CreatedAtUtc.ToString("o") + "'" +
                 " updatedAtUtc='" + conversation.UpdatedAtUtc.ToString("o") + "'" +
                 " transcriptLen=" + (conversation.ProviderTranscriptJson?.Length ?? 0) +
@@ -1080,14 +1080,14 @@ namespace Agent.Models
             try
             {
                 _historyStore.SaveConversation(conversation);
-                _logger.Info(
+                _logger?.Info(
                     "[history-save] saved id='" + conversation.Id + "'" +
                     " title='" + (conversation.Title ?? "") + "'" +
                     " messages=" + conversation.Messages.Count);
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "[history-save] failed id='" + conversation.Id + "'");
+                _logger?.Error(ex, "[history-save] failed id='" + conversation.Id + "'");
                 return; // keep IsDirty so the next tick retries
             }
 
@@ -1289,7 +1289,7 @@ namespace Agent.Models
                 usage.CacheHitTokens,
                 usage.PromptTokens);
 
-            _logger.Info(
+            _logger?.Info(
                 "[cache-diag] usage: mode=" + AgentModeNames.ToValue(Mode) +
                 ", prevMode=" + AgentModeNames.ToValue(_lastRequestMode) +
                 ", prevHit=" + Math.Max(0, conversation.PreviousCacheHitTokens) +
@@ -1304,7 +1304,7 @@ namespace Agent.Models
 
             if (loss != null)
             {
-                _logger.Warn(loss.Message);
+                _logger?.Warn(loss.Message);
                 PromptCacheLost?.Invoke(this, loss);
             }
         }
@@ -1405,14 +1405,5 @@ namespace Agent.Models
 
         #endregion Commands
 
-        private sealed class NoOpLogger : IAgentLogger
-        {
-            public static readonly NoOpLogger Instance = new NoOpLogger();
-
-            public void Info(string message) { }
-            public void Warn(string message) { }
-            public void Error(string message) { }
-            public void Error(Exception exception, string message = null) { }
-        }
     }
 }

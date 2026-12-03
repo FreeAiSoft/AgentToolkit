@@ -29,7 +29,7 @@ namespace Agent.Core.Stores
                 throw new ArgumentNullException(nameof(appDataDirectory));
 
             _appDataDirectory = appDataDirectory;
-            _logger = logger ?? NoOpLogger.Instance;
+            _logger = logger;
         }
 
         /// <inheritdoc />
@@ -41,15 +41,15 @@ namespace Agent.Core.Stores
         /// <inheritdoc />
         public void Initialize()
         {
-            _logger.Info("[history-store] Initialize: databasePath=" + DatabasePath + " workspaceId='" + (WorkspaceId ?? "") + "'");
+            _logger?.Info("[history-store] Initialize: databasePath=" + DatabasePath + " workspaceId='" + (WorkspaceId ?? "") + "'");
             try
             {
                 EnsureDatabase(out _);
-                _logger.Info("[history-store] Initialize: ok");
+                _logger?.Info("[history-store] Initialize: ok");
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "SqliteChatHistoryStore.Initialize failed.");
+                _logger?.Error(ex, "SqliteChatHistoryStore.Initialize failed.");
             }
         }
 
@@ -59,7 +59,7 @@ namespace Agent.Core.Stores
             try
             {
                 EnsureDatabase(out var databasePath);
-                _logger.Info("[history-store] ListConversations: databasePath=" + databasePath + " workspaceId='" + (WorkspaceId ?? "") + "' limit=" + limit);
+                _logger?.Info("[history-store] ListConversations: databasePath=" + databasePath + " workspaceId='" + (WorkspaceId ?? "") + "' limit=" + limit);
 
                 using (var connection = OpenConnection(databasePath))
                 {
@@ -81,13 +81,13 @@ LIMIT $limit;";
                         }
                     }
 
-                    _logger.Info("[history-store] ListConversations: count=" + result.Count);
+                    _logger?.Info("[history-store] ListConversations: count=" + result.Count);
                     return result;
                 }
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "SqliteChatHistoryStore.ListConversations failed.");
+                _logger?.Error(ex, "SqliteChatHistoryStore.ListConversations failed.");
                 return new List<ChatConversation>();
             }
         }
@@ -98,7 +98,7 @@ LIMIT $limit;";
             if (string.IsNullOrWhiteSpace(id))
                 return null;
 
-            _logger.Info("[history-store] LoadConversation: id=" + id + " databasePath=" + DatabasePath + " workspaceId='" + (WorkspaceId ?? "") + "'");
+            _logger?.Info("[history-store] LoadConversation: id=" + id + " databasePath=" + DatabasePath + " workspaceId='" + (WorkspaceId ?? "") + "'");
             try
             {
                 EnsureDatabase(out var databasePath);
@@ -111,13 +111,13 @@ LIMIT $limit;";
 
                     ApplyConversationExtras(connection, conversation, id);
                     conversation.Messages = ReadMessages(connection, id);
-                    _logger.Info("[history-store] LoadConversation: loaded id=" + id + " messages=" + conversation.Messages.Count + " transcriptLen=" + (conversation.ProviderTranscriptJson?.Length ?? 0));
+                    _logger?.Info("[history-store] LoadConversation: loaded id=" + id + " messages=" + conversation.Messages.Count + " transcriptLen=" + (conversation.ProviderTranscriptJson?.Length ?? 0));
                     return conversation;
                 }
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "SqliteChatHistoryStore.LoadConversation failed for id=" + id);
+                _logger?.Error(ex, "SqliteChatHistoryStore.LoadConversation failed for id=" + id);
                 return null;
             }
         }
@@ -128,7 +128,7 @@ LIMIT $limit;";
             if (conversation == null || string.IsNullOrWhiteSpace(conversation.Id))
                 return;
 
-            _logger.Info("[history-store] SaveConversation: id=" + conversation.Id + " title='" + (conversation.Title ?? "") + "' messages=" + (conversation.Messages?.Count ?? 0) + " databasePath=" + DatabasePath + " workspaceId='" + (WorkspaceId ?? "") + "' transcriptLen=" + (conversation.ProviderTranscriptJson?.Length ?? 0));
+            _logger?.Info("[history-store] SaveConversation: id=" + conversation.Id + " title='" + (conversation.Title ?? "") + "' messages=" + (conversation.Messages?.Count ?? 0) + " databasePath=" + DatabasePath + " workspaceId='" + (WorkspaceId ?? "") + "' transcriptLen=" + (conversation.ProviderTranscriptJson?.Length ?? 0));
             try
             {
                 EnsureDatabase(out var databasePath);
@@ -156,13 +156,13 @@ LIMIT $limit;";
                         InsertMessage(connection, transaction, conversation.Id, seq, messages[seq]);
                     }
 
-                    _logger.Info("[history-store] SaveConversation: committed id=" + conversation.Id + " messages=" + messages.Count + " seqRange=0.." + Math.Max(0, messages.Count - 1) + " transcriptLen=" + (conversation.ProviderTranscriptJson?.Length ?? 0));
+                    _logger?.Info("[history-store] SaveConversation: committed id=" + conversation.Id + " messages=" + messages.Count + " seqRange=0.." + Math.Max(0, messages.Count - 1) + " transcriptLen=" + (conversation.ProviderTranscriptJson?.Length ?? 0));
                     transaction.Commit();
                 }
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "SqliteChatHistoryStore.SaveConversation failed for id=" + conversation.Id);
+                _logger?.Error(ex, "SqliteChatHistoryStore.SaveConversation failed for id=" + conversation.Id);
             }
         }
 
@@ -172,7 +172,7 @@ LIMIT $limit;";
             if (string.IsNullOrWhiteSpace(id))
                 return;
 
-            _logger.Info("[history-store] SetConversationImportant: id=" + id + " isImportant=" + isImportant + " databasePath=" + DatabasePath + " workspaceId='" + (WorkspaceId ?? "") + "'");
+            _logger?.Info("[history-store] SetConversationImportant: id=" + id + " isImportant=" + isImportant + " databasePath=" + DatabasePath + " workspaceId='" + (WorkspaceId ?? "") + "'");
             try
             {
                 EnsureDatabase(out var databasePath);
@@ -188,7 +188,7 @@ LIMIT $limit;";
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "SqliteChatHistoryStore.SetConversationImportant failed for id=" + id);
+                _logger?.Error(ex, "SqliteChatHistoryStore.SetConversationImportant failed for id=" + id);
             }
         }
 
@@ -198,7 +198,7 @@ LIMIT $limit;";
             if (string.IsNullOrWhiteSpace(id))
                 return;
 
-            _logger.Info("[history-store] DeleteConversation: id=" + id + " databasePath=" + DatabasePath + " workspaceId='" + (WorkspaceId ?? "") + "'");
+            _logger?.Info("[history-store] DeleteConversation: id=" + id + " databasePath=" + DatabasePath + " workspaceId='" + (WorkspaceId ?? "") + "'");
             try
             {
                 EnsureDatabase(out var databasePath);
@@ -219,14 +219,14 @@ LIMIT $limit;";
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "SqliteChatHistoryStore.DeleteConversation failed for id=" + id);
+                _logger?.Error(ex, "SqliteChatHistoryStore.DeleteConversation failed for id=" + id);
             }
         }
 
         /// <inheritdoc />
         public void DeleteAllConversations()
         {
-            _logger.Info("[history-store] DeleteAllConversations: databasePath=" + DatabasePath + " workspaceId='" + (WorkspaceId ?? "") + "'");
+            _logger?.Info("[history-store] DeleteAllConversations: databasePath=" + DatabasePath + " workspaceId='" + (WorkspaceId ?? "") + "'");
             try
             {
                 EnsureDatabase(out var databasePath);
@@ -253,20 +253,20 @@ LIMIT $limit;";
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "SqliteChatHistoryStore.DeleteAllConversations failed.");
+                _logger?.Error(ex, "SqliteChatHistoryStore.DeleteAllConversations failed.");
             }
         }
 
         private void EnsureDatabase(out string databasePath)
         {
             databasePath = DatabasePath;
-            _logger.Info("[history-store] EnsureDatabase: databasePath=" + databasePath + " workspaceId='" + (WorkspaceId ?? "") + "'");
+            _logger?.Info("[history-store] EnsureDatabase: databasePath=" + databasePath + " workspaceId='" + (WorkspaceId ?? "") + "'");
             Directory.CreateDirectory(Path.GetDirectoryName(databasePath));
 
             using (var connection = OpenConnection(databasePath))
             {
                 EnsureSchema(connection);
-                _logger.Info("[history-store] EnsureSchema: applied databasePath=" + databasePath);
+                _logger?.Info("[history-store] EnsureSchema: applied databasePath=" + databasePath);
             }
         }
 

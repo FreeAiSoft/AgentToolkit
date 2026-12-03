@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
+using Agent.Core.AgentTools;
 using Agent.Core.Contracts;
 using Agent.Core.Models;
 using Agent.Core.Services;
@@ -187,6 +188,100 @@ namespace Agent.Tests
             Assert.That(scope.ConversationId, Is.EqualTo("conv-42"));
         }
 
+        [Test]
+        public void CreateRunner_InjectedDependencies_MergesRepositoryRootAndAdditionalReadPaths()
+        {
+            var temp = Path.Combine(Path.GetTempPath(), "srp_deps", Guid.NewGuid().ToString("N"));
+            var root = Path.Combine(temp, "repo");
+            var existing = Path.Combine(temp, "existing");
+            var extra = Path.Combine(temp, "extra");
+            Directory.CreateDirectory(root);
+            Directory.CreateDirectory(existing);
+            Directory.CreateDirectory(extra);
+            try
+            {
+                var settings = new SettingsModel(new CapturingSettingsStore(new SettingsData
+                {
+                    ProviderId = "openai",
+                    ApiKey = "sk-test",
+                    Model = "gpt-test",
+                    LogDirectory = Path.Combine(temp, "logs"),
+                    AdditionalReadPaths = new List<string> { extra }
+                }));
+                settings.Run();
+
+                var deps = new NativeToolHostDependencies
+                {
+                    RepositoryRoot = root,
+                    AllowedReadPaths = new[] { existing }
+                };
+
+                var provider = new SettingsRuntimeProvider(
+                    settings,
+                    dependencies: deps,
+                    aiProviderFactory: _ => new CapturingAiProvider(),
+                    solutionPathProvider: new FakeSolutionPathProvider(root));
+                provider.CreateRunner();
+
+                Assert.That(deps.AllowedReadPaths, Does.Contain(existing), "existing injected read roots must be preserved.");
+                Assert.That(deps.AllowedReadPaths, Does.Contain(root), "repository/solution root must be merged into read roots.");
+                Assert.That(deps.AllowedReadPaths, Does.Contain(extra), "AdditionalReadPaths must be merged even for injected dependencies.");
+            }
+            finally
+            {
+                try { Directory.Delete(temp, recursive: true); } catch { }
+            }
+        }
+
+        [Test]
+        public void CreateRunner_InjectedDependencies_LogsResolvedDependenciesDetails()
+        {
+            var temp = Path.Combine(Path.GetTempPath(), "srp_deps_log", Guid.NewGuid().ToString("N"));
+            var root = Path.Combine(temp, "repo");
+            var extra = Path.Combine(temp, "extra");
+            Directory.CreateDirectory(root);
+            Directory.CreateDirectory(extra);
+            try
+            {
+                var logger = new CapturingLogger();
+                var settings = new SettingsModel(new CapturingSettingsStore(new SettingsData
+                {
+                    ProviderId = "openai",
+                    ApiKey = "sk-test",
+                    Model = "gpt-test",
+                    LogDirectory = Path.Combine(temp, "logs"),
+                    AdditionalReadPaths = new List<string> { extra }
+                }));
+                settings.Run();
+
+                var deps = new NativeToolHostDependencies
+                {
+                    RepositoryRoot = root,
+                    AllowedReadPaths = new[] { root }
+                };
+
+                var provider = new SettingsRuntimeProvider(
+                    settings,
+                    dependencies: deps,
+                    aiProviderFactory: _ => new CapturingAiProvider(),
+                    solutionPathProvider: new FakeSolutionPathProvider(root),
+                    logger: logger);
+                provider.CreateRunner();
+
+                var line = logger.Infos.FirstOrDefault(i => i.Contains("dependencies resolved"));
+                Assert.That(line, Is.Not.Null, "CreateRunner must log the resolved dependencies.");
+                Assert.That(line, Does.Contain("repositoryRoot="));
+                Assert.That(line, Does.Contain("skillsPath="));
+                Assert.That(line, Does.Contain("additionalReadPaths="));
+                Assert.That(line, Does.Contain("logger="));
+                Assert.That(line, Does.Contain("logger=CapturingLogger"));
+            }
+            finally
+            {
+                try { Directory.Delete(temp, recursive: true); } catch { }
+            }
+        }
+
         private sealed class CapturingAiProvider : IAiProvider, IStreamingAiProvider
         {
             public string LastSystemPrompt { get; private set; }
@@ -237,5 +332,27 @@ namespace Agent.Tests
 
             public void Save(SettingsData settings) => _data = settings;
         }
+
+        private sealed class CapturingLogger : IAgentLogger
+        {
+            public readonly List<string> Infos = new List<string>();
+            public readonly List<string> Warns = new List<string>();
+            public readonly List<string> Errors = new List<string>();
+
+            public void Info(string message) => Infos.Add(message);
+            public void Warn(string message) => Warns.Add(message);
+            public void Error(string message) => Errors.Add(message);
+            public void Error(Exception exception, string message = null) => Errors.Add(message ?? exception?.Message ?? "");
+        }
+
+        private sealed class FakeSolutionPathProvider : ISolutionPathProvider
+        {
+            private readonly string _root;
+
+            public FakeSolutionPathProvider(string root) => _root = root;
+
+            public string GetSolutionDirectory() => _root;
+        }
+
     }
 }

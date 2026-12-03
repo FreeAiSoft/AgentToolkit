@@ -61,7 +61,7 @@ namespace Agent.Models
             _model = model ?? throw new ArgumentNullException(nameof(model));
             _runtimeProvider = runtimeProvider ?? throw new ArgumentNullException(nameof(runtimeProvider));
             _hostActions = hostActions ?? throw new ArgumentNullException(nameof(hostActions));
-            _logger = logger ?? NoOpLogger.Instance;
+            _logger = logger;
             _checkpointIntegration = checkpointIntegration;
             _checkpointsEnabled = checkpointsEnabled;
             _checkpointSyncContext = SynchronizationContext.Current;
@@ -199,7 +199,7 @@ namespace Agent.Models
             }
             catch (Exception ex)
             {
-                _logger.Error(ex);
+                _logger?.Error(ex);
             }
             finally
             {
@@ -417,7 +417,7 @@ namespace Agent.Models
                             finalCardEmitted = true;
                         }
 
-                        _logger.Info("[stream] finalText len=" + (result?.FinalText?.Length ?? 0) + " contentSegments=" + contentSegments + " turnEnd messages=" + _model.Messages.Count + " kinds=" + string.Join(",", _model.Messages.Select(m => m.Kind)));
+                        _logger?.Info("[stream] finalText len=" + (result?.FinalText?.Length ?? 0) + " contentSegments=" + contentSegments + " turnEnd messages=" + _model.Messages.Count + " kinds=" + string.Join(",", _model.Messages.Select(m => m.Kind)));
                         segments.Clear();
                         contentSegments = 0;
 
@@ -456,7 +456,7 @@ namespace Agent.Models
             }
             catch (Exception ex)
             {
-                _logger.Error(ex);
+                _logger?.Error(ex);
                 if (version == _runVersion)
                 {
                     progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.TurnEnd });
@@ -532,7 +532,7 @@ namespace Agent.Models
                         {
                             message.Reasoning = e.Text ?? "";
                             message.IsThinking = false;
-                            _logger.Info("[seg] closed reasoning text='" + Preview(e.Text) + "'");
+                            _logger?.Info("[seg] closed reasoning text='" + Preview(e.Text) + "'");
                             return 0;
                         }
 
@@ -540,13 +540,13 @@ namespace Agent.Models
                         {
                             _model.RemoveMessage(message);
                             segments.Remove(segmentId);
-                            _logger.Info("[seg] closed content hidden tool-call json='" + Preview(e.Text) + "'");
+                            _logger?.Info("[seg] closed content hidden tool-call json='" + Preview(e.Text) + "'");
                             return -1;
                         }
 
                         message.Text = NormalizeAnswerText(e.Text);
                         message.IsPartial = false;
-                        _logger.Info("[seg] closed content text='" + Preview(message.Text) + "'");
+                        _logger?.Info("[seg] closed content text='" + Preview(message.Text) + "'");
                         return 0;
                     }
                     return 0;
@@ -797,7 +797,7 @@ namespace Agent.Models
             }
             catch (Exception ex)
             {
-                _logger.Error(ex);
+                _logger?.Error(ex);
             }
         }
 
@@ -861,15 +861,6 @@ namespace Agent.Models
             }
 
 
-        }
-        private sealed class NoOpLogger : IAgentLogger
-        {
-            public static readonly NoOpLogger Instance = new NoOpLogger();
-
-            public void Info(string message) { }
-            public void Warn(string message) { }
-            public void Error(string message) { }
-            public void Error(Exception exception, string message = null) { }
         }
     }
 }

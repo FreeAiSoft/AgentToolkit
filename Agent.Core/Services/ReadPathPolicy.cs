@@ -44,13 +44,13 @@ namespace Agent.Core.Services
         /// </summary>
         public static bool IsAllowed(string fullPath, IReadOnlyCollection<string> allowedRoots, bool denyServiceDirectories = true, bool denySensitiveFiles = true)
         {
-            return IsAllowed(fullPath, allowedRoots, NoOpLogger.Instance, denyServiceDirectories, denySensitiveFiles);
+            return IsAllowed(fullPath, allowedRoots, null, denyServiceDirectories, denySensitiveFiles);
         }
 
         /// <summary>
         /// Diagnostic variant of <see cref="IsAllowed(string, IReadOnlyCollection{string}, bool, bool)"/>
         /// that reports each decision step to the supplied logger. The public overload is a thin
-        /// wrapper over this with a no-op logger, so the enforcement behaviour is unchanged.
+        /// wrapper over this with a null logger, so the enforcement behaviour is unchanged.
         /// </summary>
         internal static bool IsAllowed(
             string fullPath,
@@ -59,11 +59,11 @@ namespace Agent.Core.Services
             bool denyServiceDirectories,
             bool denySensitiveFiles)
         {
-            logger = logger ?? NoOpLogger.Instance;
+            // logger may be null (host did not inject one); all calls below use null-conditional.
 
             if (string.IsNullOrWhiteSpace(fullPath))
             {
-                logger.Warn("[read-policy] deny reason=empty-or-whitespace path=" + (fullPath ?? ""));
+                logger?.Warn("[read-policy] deny reason=empty-or-whitespace path=" + (fullPath ?? ""));
                 return false;
             }
 
@@ -74,11 +74,11 @@ namespace Agent.Core.Services
             }
             catch (Exception ex)
             {
-                logger.Warn("[read-policy] deny reason=invalid-path path=" + (fullPath ?? "") + " error=" + ex.Message);
+                logger?.Warn("[read-policy] deny reason=invalid-path path=" + (fullPath ?? "") + " error=" + ex.Message);
                 return false;
             }
 
-            logger.Info("[read-policy] check path=" + fullPath + " full=" + full +
+            logger?.Info("[read-policy] check path=" + fullPath + " full=" + full +
                 " roots=[" + FormatRoots(allowedRoots) + "]" +
                 " denyServiceDirectories=" + denyServiceDirectories +
                 " denySensitiveFiles=" + denySensitiveFiles);
@@ -89,7 +89,7 @@ namespace Agent.Core.Services
                 var segment = GetPathSegments(full).FirstOrDefault(DeniedDirectoryNames.Contains);
                 if (segment != null)
                 {
-                    logger.Warn("[read-policy] deny reason=service-directory segment=" + segment + " path=" + full);
+                    logger?.Warn("[read-policy] deny reason=service-directory segment=" + segment + " path=" + full);
                     return false;
                 }
             }
@@ -103,7 +103,7 @@ namespace Agent.Core.Services
                     var reason = GetDeniedFileNameReason(fileName);
                     if (reason != null)
                     {
-                        logger.Warn("[read-policy] deny reason=" + reason + " fileName=" + fileName + " path=" + full);
+                        logger?.Warn("[read-policy] deny reason=" + reason + " fileName=" + fileName + " path=" + full);
                         return false;
                     }
                 }
@@ -112,7 +112,7 @@ namespace Agent.Core.Services
             // 3. Allow only inside one of the configured roots.
             if (allowedRoots == null || allowedRoots.Count == 0)
             {
-                logger.Warn("[read-policy] deny reason=no-roots path=" + full);
+                logger?.Warn("[read-policy] deny reason=no-roots path=" + full);
                 return false;
             }
 
@@ -122,12 +122,12 @@ namespace Agent.Core.Services
                     continue;
                 if (IsUnder(root, full))
                 {
-                    logger.Info("[read-policy] allow path=" + full + " root=" + root);
+                    logger?.Info("[read-policy] allow path=" + full + " root=" + root);
                     return true;
                 }
             }
 
-            logger.Warn("[read-policy] deny reason=outside-roots path=" + full + " roots=[" + FormatRoots(allowedRoots) + "]");
+            logger?.Warn("[read-policy] deny reason=outside-roots path=" + full + " roots=[" + FormatRoots(allowedRoots) + "]");
             return false;
         }
 
@@ -169,6 +169,9 @@ namespace Agent.Core.Services
         /// </summary>
         public static bool IsReadAllowed(string fullPath, IReadOnlyCollection<string> allowedRoots, AgentMode mode, bool denyServiceDirectories = true, bool denySensitiveFiles = true)
         {
+            // Note: DefaultNativeToolHandlers calls IsAllowed directly (its handlers do not receive
+            // AgentMode), so file tools enforce the policy in every mode. Use this gate from callers
+            // that actually hold the mode.
             if (mode == AgentMode.Act)
                 return true;
             return IsAllowed(fullPath, allowedRoots, denyServiceDirectories, denySensitiveFiles);

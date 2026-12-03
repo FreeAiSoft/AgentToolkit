@@ -39,8 +39,8 @@ namespace Agent.Core.AgentTools
         /// <summary>Deny sensitive/secret file names in path checks.</summary>
         public bool DenySensitiveFiles { get; set; } = true;
 
-        /// <summary>Logger for read/write path policy diagnostics; defaults to a no-op.</summary>
-        public IAgentLogger Logger { get; set; } = NoOpLogger.Instance;
+        /// <summary>Logger for read/write path policy diagnostics; null means no diagnostics.</summary>
+        public IAgentLogger Logger { get; set; }
 
         /// <summary>File writer used by mutating file tools (editor, download_file).</summary>
         public IFileWriter FileWriter { get; set; } = SystemFileWriter.Instance;

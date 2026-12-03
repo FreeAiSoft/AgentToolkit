@@ -6,7 +6,7 @@
 ## Отличие от тонкого хоста
 
 - `Agent.ChatHost` — подключает `AgentChatControl` с дефолтами и не передаёт логгер
-  (внутри используется no-op fallback `NoOpLogger`).
+  (внутри логгер не внедрён, вызовы логгирования являются null-безопасными no-op).
 - `Agent.ChatHost.Extended` — создаёт `NLogAgentLogger : IAgentLogger` и передаёт его
   в `Chat.Logger`, поэтому `ChatModel`, `SettingsModel` и все хранилища пишут в NLog.
 - `WpfLog` (внутренний логгер общих WPF-контролов, работающий через `System.Diagnostics.Trace`)

@@ -37,7 +37,7 @@ MCP‑подключением, чекпоинтами и темой. Хост �
 |---|---|
 | `Agent.Models` | `ToolkitHostFactory`, `ToolkitChatConfiguration`, `ToolkitChatContext`, `ChatAgentSession`, `SettingsRuntimeProvider`, `HostActionDefinition`, `IAgentThemeService` |
 | `Agent.Core.Contracts` | `IAiProvider`, `IChatHostActions`, `IAgentRuntimeProvider` и вспомогательные контракты |
-| `Agent.Core.Services` | `AiProviderFactory`, `NoOpLogger`, `SystemFileWriter`/`SystemFileOpener` |
+| `Agent.Core.Services` | `AiProviderFactory`, `FileAgentLogger`, `SystemFileWriter`/`SystemFileOpener` |
 | `Agent.Core.AgentTools` | `IAgentTool`, `AgentToolRegistry`, `NativeToolHostDependencies` |
 | `Agent.Core.Mcp` | `McpServerManager`, `McpConnectResult`, `McpServerConfig`, `McpTransportType` |
 | `Agent.Core.Checkpoints` | `ICheckpointService`, `CheckpointService`, `CheckpointController`, `ICheckpointHostIntegration` |
@@ -194,7 +194,7 @@ public sealed class ToolkitChatConfiguration
 `SettingsModel.LogDirectory` (в UI: **Log folder**), по умолчанию
 `%Documents%\<HostName>\AgentToolkit\logs`; `<HostName>` берётся из entry-assembly или задаётся
 явно через `ToolkitChatConfiguration.HostName`. Чтобы отключить запись (headless/тесты),
-передайте `Logger = NoOpLogger.Instance`.
+передайте собственную no-op реализацию `IAgentLogger`.
 
 ---
 

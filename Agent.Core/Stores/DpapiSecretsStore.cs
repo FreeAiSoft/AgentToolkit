@@ -30,7 +30,7 @@ namespace Agent.Core.Stores
                 throw new ArgumentException("A file path is required.", nameof(filePath));
 
             _filePath = filePath;
-            _logger = logger ?? NoOpLogger.Instance;
+            _logger = logger;
         }
 
         /// <inheritdoc />
@@ -47,7 +47,7 @@ namespace Agent.Core.Stores
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "DpapiSecretsStore.LoadApiKey failed; returning empty.");
+                _logger?.Error(ex, "DpapiSecretsStore.LoadApiKey failed; returning empty.");
                 return "";
             }
         }
@@ -75,7 +75,7 @@ namespace Agent.Core.Stores
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "DpapiSecretsStore.SaveApiKey failed.");
+                _logger?.Error(ex, "DpapiSecretsStore.SaveApiKey failed.");
             }
         }
 
@@ -89,7 +89,7 @@ namespace Agent.Core.Stores
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "DpapiSecretsStore.ClearApiKey failed.");
+                _logger?.Error(ex, "DpapiSecretsStore.ClearApiKey failed.");
             }
         }
     }

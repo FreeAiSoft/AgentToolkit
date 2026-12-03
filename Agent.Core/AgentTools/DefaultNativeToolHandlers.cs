@@ -48,11 +48,13 @@ namespace Agent.Core.AgentTools
         private static string ReadFiles(NativeToolHostDependencies deps, JObject args)
         {
             var paths = StringArray(args?["paths"]);
-            if (paths.Count == 0)
-                return "read_files: \"paths\" is missing or empty.";
-
             var startLine = args?["start_line"]?.Value<int>() ?? 0;
             var endLine = args?["end_line"]?.Value<int>() ?? 0;
+
+            deps.Logger?.Info("[read-policy] read_files paths=[" + string.Join(" | ", paths) + "] start_line=" + startLine + " end_line=" + endLine);
+
+            if (paths.Count == 0)
+                return "read_files: \"paths\" is missing or empty.";
 
             var sb = new StringBuilder();
             foreach (var path in paths)
@@ -96,6 +98,8 @@ namespace Agent.Core.AgentTools
         {
             var path = args?["path"]?.Value<string>() ?? "";
             var recursive = args?["recursive"]?.Value<bool>() ?? false;
+
+            deps.Logger?.Info("[read-policy] list_files path=" + path + " recursive=" + recursive);
 
             if (string.IsNullOrWhiteSpace(path))
                 return "list_files: \"path\" is required.";
@@ -164,6 +168,8 @@ namespace Agent.Core.AgentTools
             var newText = args?["new_text"]?.Value<string>() ?? "";
             var oldText = args?["old_text"]?.Value<string>();
             var insertLine = args?["insert_line"]?.Value<int>() ?? 0;
+
+            deps.Logger?.Info("[read-policy] editor path=" + path + " insert_line=" + insertLine + " old_text=" + (oldText == null ? "null" : "set") + " new_text_len=" + newText.Length);
 
             if (string.IsNullOrWhiteSpace(path))
                 return "editor: \"path\" is required.";
@@ -261,6 +267,8 @@ namespace Agent.Core.AgentTools
             var url = args?["url"]?.Value<string>() ?? "";
             var path = args?["path"]?.Value<string>() ?? "";
 
+            deps.Logger?.Info("[read-policy] download_file path=" + path + " url_len=" + url.Length);
+
             if (string.IsNullOrWhiteSpace(url) || string.IsNullOrWhiteSpace(path))
                 return "download_file: \"url\" and \"path\" are required.";
             if (!IsPathAllowed(deps, "download_file", path))
@@ -350,20 +358,25 @@ namespace Agent.Core.AgentTools
 
         private static bool IsPathAllowed(NativeToolHostDependencies deps, string tool, string path)
         {
-            var logger = deps.Logger ?? NoOpLogger.Instance;
-            logger.Info("[read-policy] " + tool + " path=" + (path ?? "") +
+            var logger = deps.Logger;
+            // Note: the native file tools enforce ReadPathPolicy.IsAllowed regardless of AgentMode.
+            // The mode-aware ReadPathPolicy.IsReadAllowed is available for callers that hold the mode,
+            // but the dependency-backed handlers do not receive it here.
+            logger?.Info("[read-policy] " + tool + " path=" + (path ?? "") +
                 " roots=[" + FormatRoots(deps.AllowedReadPaths) + "]" +
                 " denyServiceDirectories=" + deps.DenyServiceDirectories +
                 " denySensitiveFiles=" + deps.DenySensitiveFiles);
 
             if (string.IsNullOrWhiteSpace(path))
             {
-                logger.Warn("[read-policy] " + tool + " deny reason=empty-or-whitespace");
+                logger?.Warn("[read-policy] " + tool + " deny reason=empty-or-whitespace");
                 return false;
             }
 
             var allowed = ReadPathPolicy.IsAllowed(path, deps.AllowedReadPaths, logger, deps.DenyServiceDirectories, deps.DenySensitiveFiles);
-            logger.Info("[read-policy] " + tool + " result=" + (allowed ? "allow" : "deny") + " path=" + path);
+            logger?.Info("[read-policy] " + tool + " result=" + (allowed ? "allow" : "deny") + " path=" + path);
+            if (!allowed)
+                logger?.Warn("[read-policy] " + tool + " ACCESS-DENIED path=" + path);
             return allowed;
         }
 

@@ -22,7 +22,7 @@ namespace Agent.Core.Stores
                 throw new ArgumentException("A file path is required.", nameof(filePath));
 
             _filePath = filePath;
-            _logger = logger ?? NoOpLogger.Instance;
+            _logger = logger;
         }
 
         public WorkspaceLogSettings Load()
@@ -40,7 +40,7 @@ namespace Agent.Core.Stores
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "JsonWorkspaceLogSettingsStore.Load failed; falling back to defaults.");
+                _logger?.Error(ex, "JsonWorkspaceLogSettingsStore.Load failed; falling back to defaults.");
                 return new WorkspaceLogSettings();
             }
         }
@@ -60,7 +60,7 @@ namespace Agent.Core.Stores
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "JsonWorkspaceLogSettingsStore.Save failed.");
+                _logger?.Error(ex, "JsonWorkspaceLogSettingsStore.Save failed.");
             }
         }
 

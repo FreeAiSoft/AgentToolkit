@@ -43,7 +43,7 @@ All logging is consolidated into a single **Log folder** (`SettingsModel.LogDire
 default `%Documents%\<HostName>\AgentToolkit\logs`). The toolkit's built-in file logger writes
 `agent.log` (core diagnostics + WPF control logs) and per-conversation transcripts
 `chat-<conversationId>.log`. In Settings use **Open folder** to open the folder; the host can
-override the default logger via `config.Logger` (for example `NoOpLogger.Instance` or NLog).
+override the default logger via `config.Logger` (for example an NLog-backed logger).
 
 
 ## Drop-in host (`AgentChatControl`)
@@ -82,7 +82,7 @@ Full policy and the complete list: [`docs/versioning-and-public-api.md`](docs/ve
 
 ## Publishing
 
-The current version is **`1.26.0`**, declared in [`Directory.Build.props`](Directory.Build.props).
+The current version is **`1.26.1`**, declared in [`Directory.Build.props`](Directory.Build.props).
 
 ```
 .\pack.ps1

@@ -27,8 +27,8 @@ namespace Agent.Tests
             var props = File.ReadAllText(Path.Combine(RepoRoot, "Directory.Build.props"));
             var version = DirectoryBuildPropsVersion.ReadFromText(props);
 
-            Assert.That(version, Is.EqualTo("1.26.0"),
-                "The canonical version must be 1.26.0 in Directory.Build.props.");
+            Assert.That(version, Is.EqualTo("1.26.1"),
+                "The canonical version must be 1.26.1 in Directory.Build.props.");
             Assert.That(TagValidator.IsValidTagFormat("v" + version), Is.True,
                 "The version must map to a valid vMAJOR.MINOR.PATCH tag.");
         }

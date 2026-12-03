@@ -11,18 +11,18 @@ namespace Agent.Toolkit.Wpf.Diagnostics
     /// </summary>
     internal static class WpfLog
     {
-        private static IAgentLogger _logger = NoOpLogger.Instance;
+        private static IAgentLogger _logger;
 
-        public static void SetLogger(IAgentLogger logger) => _logger = logger ?? NoOpLogger.Instance;
+        public static void SetLogger(IAgentLogger logger) => _logger = logger;
 
-        public static void ChatDebug(string message) => _logger.Info(message);
+        public static void ChatDebug(string message) => _logger?.Info(message);
 
-        public static void Info(string message) => _logger.Info(message);
+        public static void Info(string message) => _logger?.Info(message);
 
-        public static void Warn(string message) => _logger.Warn(message);
+        public static void Warn(string message) => _logger?.Warn(message);
 
-        public static void Error(string message) => _logger.Error(message);
+        public static void Error(string message) => _logger?.Error(message);
 
-        public static void Error(Exception exception, string message = null) => _logger.Error(exception, message);
+        public static void Error(Exception exception, string message = null) => _logger?.Error(exception, message);
     }
 }
