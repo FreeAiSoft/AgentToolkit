@@ -4,8 +4,6 @@ Agent.Toolkit.Wpf.Controls.AgentChatControl.AddHostTab(Agent.Core.Models.TabDefi
 Agent.Toolkit.Wpf.Controls.AgentChatControl.AgentChatControl() -> void
 Agent.Toolkit.Wpf.Controls.AgentChatControl.AppDataDirectory.get -> string
 Agent.Toolkit.Wpf.Controls.AgentChatControl.AppDataDirectory.set -> void
-Agent.Toolkit.Wpf.Controls.AgentChatControl.ChatLogFilePathResolver.get -> System.Func<string>
-Agent.Toolkit.Wpf.Controls.AgentChatControl.ChatLogFilePathResolver.set -> void
 Agent.Toolkit.Wpf.Controls.AgentChatControl.ChatPanel.get -> Agent.Toolkit.Wpf.Controls.ChatControl
 Agent.Toolkit.Wpf.Controls.AgentChatControl.ConversationChatLogFilePathResolver.get -> System.Func<string>
 Agent.Toolkit.Wpf.Controls.AgentChatControl.ConversationChatLogFilePathResolver.set -> void

@@ -37,8 +37,8 @@ namespace Agent.Tests
             var opener = new RecordingFileOpener();
             var context = Build(opener, folderPicker: null);
 
-            context.Settings.ChatLogDirectory = @"C:\logs";
-            context.Settings.OpenChatLogFolderCommand();
+            context.Settings.LogDirectory = @"C:\logs";
+            context.Settings.OpenLogFolderCommand();
 
             Assert.That(opener.OpenedPath, Is.EqualTo(@"C:\logs"),
                 "The injected file opener must be used by settings log commands.");
@@ -50,10 +50,10 @@ namespace Agent.Tests
             var picker = new FakeFolderPicker(@"C:\picked\chatlogs");
             var context = Build(new RecordingFileOpener(), folderPicker: picker);
 
-            context.Settings.BrowseChatLogFolderCommand();
+            context.Settings.BrowseLogFolderCommand();
 
-            Assert.That(context.Settings.ChatLogDirectory, Is.EqualTo(@"C:\picked\chatlogs"),
-                "The injected folder picker must be used by BrowseChatLogFolderCommand.");
+            Assert.That(context.Settings.LogDirectory, Is.EqualTo(@"C:\picked\chatlogs"),
+                "The injected folder picker must be used by BrowseLogFolderCommand.");
         }
 
         [Test]
@@ -67,7 +67,7 @@ namespace Agent.Tests
                 FileWriter = new FakeFileWriter(),
                 ConversationChatLogFilePathResolver = () => @"C:\logs\chat-conv-42.log"
             });
-            context.Settings.ChatLogDirectory = @"C:\logs";
+            context.Settings.LogDirectory = @"C:\logs";
 
             context.Settings.OpenChatLogCommand();
 

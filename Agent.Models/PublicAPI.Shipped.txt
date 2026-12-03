@@ -260,7 +260,7 @@ Agent.Models.SettingsModel.SecondaryHex.get -> string!
 Agent.Models.SettingsModel.SecondaryHex.set -> void
 Agent.Models.SettingsModel.SelectedReadPath.get -> string!
 Agent.Models.SettingsModel.SelectedReadPath.set -> void
-Agent.Models.SettingsModel.SettingsModel(Agent.Core.Contracts.ISettingsStore! settingsStore, Agent.Core.Contracts.IWorkspaceLogSettingsStore! workspaceLogStore = null, Agent.Core.Contracts.IWorkspaceProvider! workspaceProvider = null, Agent.Core.Contracts.ISecretsStore! secretsStore = null, System.Func<Agent.Core.Contracts.IAiProvider!>! aiProvider = null, Agent.Core.Contracts.IFolderPicker! folderPicker = null, Agent.Core.Contracts.ISolutionPathProvider! solutionPathProvider = null, Agent.Core.Contracts.IFileWriter! fileWriter = null, Agent.Core.Contracts.IFileOpener! fileOpener = null, System.Func<string!>! logFilePathResolver = null, System.Func<string!>! chatLogFilePathResolver = null, System.Func<string!>! conversationChatLogFilePathResolver = null, Agent.Core.Contracts.IAgentLogger! logger = null) -> void
+Agent.Models.SettingsModel.SettingsModel(Agent.Core.Contracts.ISettingsStore! settingsStore, Agent.Core.Contracts.IWorkspaceLogSettingsStore! workspaceLogStore = null, Agent.Core.Contracts.IWorkspaceProvider! workspaceProvider = null, Agent.Core.Contracts.ISecretsStore! secretsStore = null, System.Func<Agent.Core.Contracts.IAiProvider!>! aiProvider = null, Agent.Core.Contracts.IFolderPicker! folderPicker = null, Agent.Core.Contracts.ISolutionPathProvider! solutionPathProvider = null, Agent.Core.Contracts.IFileWriter! fileWriter = null, Agent.Core.Contracts.IFileOpener! fileOpener = null, System.Func<string!>! logFilePathResolver = null, System.Func<string!>! conversationChatLogFilePathResolver = null, Agent.Core.Contracts.IAgentLogger! logger = null) -> void
 Agent.Models.SettingsModel.SettingsSaved -> System.EventHandler!
 Agent.Models.SettingsModel.ShowControls.get -> bool
 Agent.Models.SettingsModel.ShowControls.set -> void
@@ -325,8 +325,8 @@ Agent.Models.ThemeModeState.TryChange(string! name) -> bool
 Agent.Models.ToolkitChatConfiguration
 Agent.Models.ToolkitChatConfiguration.AppDataDirectory.get -> string!
 Agent.Models.ToolkitChatConfiguration.AppDataDirectory.set -> void
-Agent.Models.ToolkitChatConfiguration.ChatLogFilePathResolver.get -> System.Func<string!>!
-Agent.Models.ToolkitChatConfiguration.ChatLogFilePathResolver.set -> void
+
+
 Agent.Models.ToolkitChatConfiguration.CheckpointIntegration.get -> Agent.Core.Checkpoints.ICheckpointHostIntegration!
 Agent.Models.ToolkitChatConfiguration.CheckpointIntegration.set -> void
 Agent.Models.ToolkitChatConfiguration.ConversationChatLogFilePathResolver.get -> System.Func<string!>!
@@ -413,3 +413,4 @@ static Agent.Models.ModelsAssemblyMarker.ModelBaseType.get -> System.Type!
 static Agent.Models.ToolkitHostFactory.Build(Agent.Models.ToolkitChatConfiguration! config) -> Agent.Models.ToolkitChatContext!
 static Agent.Models.ToolkitHostFactory.DefaultAppDataDirectory.get -> string!
 static readonly Agent.Models.SettingsModel.CompletionSoundOptions -> System.Collections.Generic.IReadOnlyList<string!>!
+

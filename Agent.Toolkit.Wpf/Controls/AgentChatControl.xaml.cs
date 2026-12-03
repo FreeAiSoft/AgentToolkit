@@ -13,6 +13,7 @@ using Agent.Core.Contracts;
 using Agent.Core.Models;
 using Agent.Core.Services;
 using Agent.Models;
+using Agent.Toolkit.Wpf.Diagnostics;
 using Agent.Toolkit.Wpf.Services;
 using Agent.Toolkit.Wpf.Theming;
 
@@ -70,7 +71,7 @@ namespace Agent.Toolkit.Wpf.Controls
         /// <summary>Full <see cref="IChatHostSession"/> override; null builds a standalone host.</summary>
         public IChatHostSession Host { get; set; }
 
-        /// <summary>Optional logger; null selects the no-op logger.</summary>
+        /// <summary>Optional logger; null selects the built-in file logger.</summary>
         public IAgentLogger Logger { get; set; }
 
         /// <summary>Optional folder picker; null selects the WPF folder browser default.</summary>
@@ -84,9 +85,6 @@ namespace Agent.Toolkit.Wpf.Controls
 
         /// <summary>Resolver for the host extension log file (Log file path → Open log).</summary>
         public Func<string> LogFilePathResolver { get; set; }
-
-        /// <summary>Resolver for the legacy single chat log file (Chat log file path → Open log).</summary>
-        public Func<string> ChatLogFilePathResolver { get; set; }
 
         /// <summary>Resolver for the active conversation's transcript file; null selects the default.</summary>
         public Func<string> ConversationChatLogFilePathResolver { get; set; }
@@ -155,7 +153,7 @@ namespace Agent.Toolkit.Wpf.Controls
             if (string.IsNullOrWhiteSpace(id))
                 return null;
 
-            return ChatLogPaths.ResolveConversationFile(settings?.ChatLogDirectory ?? "", id);
+            return ChatLogPaths.ResolveConversationFile(settings?.LogDirectory ?? "", id);
         }
 
 
@@ -243,23 +241,25 @@ namespace Agent.Toolkit.Wpf.Controls
                 FileWriter = FileWriter,
                 FolderPicker = FolderPicker ?? WpfFolderPicker.Instance,
                 LogFilePathResolver = LogFilePathResolver,
-                ChatLogFilePathResolver = ChatLogFilePathResolver,
+
                 ConversationChatLogFilePathResolver = ConversationChatLogFilePathResolver ?? ResolveConversationChatLogFile
             });
 
             _host = Host ?? new StandaloneChatHost(
                 _context.Chat,
-                Logger,
+                _context.Logger,
                 _context.HostActions ?? NullHostActions.Instance,
                 RuntimeProvider ?? new SettingsRuntimeProvider(
                     _context.Settings,
                     dependencies: _context.NativeToolDependencies,
                     configureRegistry: _context.RegisterTools,
                     askQuestion: AskQuestionAsync,
-                    logger: Logger),
+                    logger: _context.Logger),
                 _context.CheckpointIntegration,
                 () => _context.Settings != null && _context.Settings.CheckpointsEnabled);
             _context.Settings.SettingsSaved += OnSettingsSaved;
+
+            WpfLog.SetLogger(_context.Logger);
 
 
             ChatPanel.DataContext = _context.Chat;
@@ -267,7 +267,7 @@ namespace Agent.Toolkit.Wpf.Controls
             ChatPanel.HostActions = _context.HostActions ?? NullHostActions.Instance;
             ChatPanel.SettingsModel = _context.Settings;
             ChatPanel.AppDataDirectory = _context.AppDataDirectory;
-            ChatPanel.Logger = Logger;
+            ChatPanel.Logger = _context.Logger;
 
             SettingsPanel.DataContext = new SettingsViewModel(_context.Settings);
 

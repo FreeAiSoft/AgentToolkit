@@ -46,9 +46,10 @@ Or add your local `feed\` folder as a NuGet source and install from there.
   and the built-in sections (API, Native tools, General, Sound). Host-specific
   sections are injected through `InsertHostSection`.
 
-- Chat transcripts are written per conversation: `chat-<id>.log` inside the configured
-  `Chat log folder`. **Open log** opens the active conversation's transcript; **Open folder**
-  opens the folder.
+- A single **Log folder** (`SettingsModel.LogDirectory`, default `%Documents%\<HostName>\AgentToolkit\logs`)
+  consolidates all logging. The built-in file logger writes `agent.log` (core diagnostics and
+  WPF control logs) plus per-conversation transcripts `chat-<id>.log`. **Open folder** opens the
+  folder.
 
 
 ### Controls & infrastructure

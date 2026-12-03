@@ -68,9 +68,9 @@ namespace Agent.Models
         private int _subagentMaxDepth = 2;
         private string _userName = "";
         private bool _addressByName = false;
-        private string _logFilePath = "";
-        private string _chatLogFilePath = "";
-        private string _chatLogDirectory = "";
+        private string _logDirectory = "";
+
+
         private string _speechToTextProvider = "Auto";
         private string _speechToTextModel = "whisper-1";
         private string _speechToTextLanguage = "ru";
@@ -102,7 +102,7 @@ namespace Agent.Models
         private readonly IFileWriter _fileWriter;
         private readonly IFileOpener _fileOpener;
         private readonly Func<string> _logFilePathResolver;
-        private readonly Func<string> _chatLogFilePathResolver;
+
         private readonly Func<string> _conversationChatLogFilePathResolver;
 
         private readonly ObservableCollection<string> _additionalReadPaths = new ObservableCollection<string>();
@@ -115,8 +115,8 @@ namespace Agent.Models
 
         // Global fallback values of the log paths, kept so Save can write them back unchanged when
         // the effective (UI) values are workspace-scoped instead.
-        private string _globalLogFilePath = "";
-        private string _globalChatLogFilePath = "";
+        private string _globalLogDirectory = "";
+
 
         /// <summary>Raised after the settings were normalized and persisted.</summary>
         public event EventHandler SettingsSaved;
@@ -132,7 +132,7 @@ namespace Agent.Models
             IFileWriter fileWriter = null,
             IFileOpener fileOpener = null,
             Func<string> logFilePathResolver = null,
-            Func<string> chatLogFilePathResolver = null,
+
             Func<string> conversationChatLogFilePathResolver = null,
             IAgentLogger logger = null)
         {
@@ -147,7 +147,7 @@ namespace Agent.Models
             _fileWriter = fileWriter;
             _fileOpener = fileOpener;
             _logFilePathResolver = logFilePathResolver;
-            _chatLogFilePathResolver = chatLogFilePathResolver;
+
             _conversationChatLogFilePathResolver = conversationChatLogFilePathResolver;
 
             RebuildNativeToolGroups();
@@ -162,9 +162,9 @@ namespace Agent.Models
             var data = _store.Load();
             Apply(data);
 
-            _globalLogFilePath = data?.LogFilePath ?? "";
+            _globalLogDirectory = LogDirectory;
             _logger.Info("SettingsModel.Load: applied " + DescribeProvider(data));
-            _globalChatLogFilePath = data?.ChatLogFilePath ?? "";
+
 
             ApplyWorkspaceLogSettings();
 
@@ -222,10 +222,10 @@ namespace Agent.Models
                 SubagentMaxDepth = _subagentMaxDepth,
                 UserName = _userName,
                 AddressByName = _addressByName,
-                LogFilePath = _logFilePath,
-                ChatLogFilePath = _chatLogFilePath,
+                LogDirectory = _logDirectory,
+
                 SpeechToTextProvider = _speechToTextProvider,
-                ChatLogDirectory = _chatLogDirectory,
+
                 SpeechToTextModel = _speechToTextModel,
                 SpeechToTextLanguage = _speechToTextLanguage,
                 VoskModelPath = _voskModelPath,
@@ -268,13 +268,13 @@ namespace Agent.Models
             {
                 _workspaceLogStore.Save(new WorkspaceLogSettings
                 {
-                    LogFilePath = _logFilePath,
-                    ChatLogFilePath = _chatLogFilePath
+                    LogDirectory = LogDirectory
+
                 });
 
                 // Preserve the global fallback values instead of duplicating the workspace ones.
-                data.LogFilePath = _globalLogFilePath;
-                data.ChatLogFilePath = _globalChatLogFilePath;
+                data.LogDirectory = _globalLogDirectory;
+
             }
 
             if (_secretsStore != null)
@@ -309,8 +309,8 @@ namespace Agent.Models
         {
             var workspaceLogs = LoadWorkspaceLogSettings();
 
-            LogFilePath = FirstNonEmpty(workspaceLogs.LogFilePath, _globalLogFilePath);
-            ChatLogFilePath = FirstNonEmpty(workspaceLogs.ChatLogFilePath, _globalChatLogFilePath);
+            LogDirectory = FirstNonEmpty(workspaceLogs.LogDirectory, _globalLogDirectory);
+
         }
 
         private WorkspaceLogSettings LoadWorkspaceLogSettings()
@@ -330,6 +330,13 @@ namespace Agent.Models
 
         private static string FirstNonEmpty(string first, string second)
             => string.IsNullOrEmpty(first) ? (second ?? "") : first;
+
+        private static string DirectoryOf(string filePath)
+        {
+            if (string.IsNullOrWhiteSpace(filePath))
+                return "";
+            return Path.GetDirectoryName(filePath) ?? "";
+        }
 
 
         private void Apply(SettingsData data)
@@ -380,9 +387,13 @@ namespace Agent.Models
             SubagentMaxDepth = data.SubagentMaxDepth;
             UserName = data.UserName;
             AddressByName = data.AddressByName;
-            LogFilePath = data.LogFilePath;
-            ChatLogFilePath = data.ChatLogFilePath;
-            ChatLogDirectory = data.ChatLogDirectory;
+            LogDirectory = FirstNonEmpty(
+                data.LogDirectory,
+                FirstNonEmpty(
+                    data.ChatLogDirectory,
+                    FirstNonEmpty(DirectoryOf(data.ChatLogFilePath), DirectoryOf(data.LogFilePath))));
+
+
             SpeechToTextProvider = data.SpeechToTextProvider;
             SpeechToTextModel = data.SpeechToTextModel;
             SpeechToTextLanguage = data.SpeechToTextLanguage;
@@ -595,7 +606,7 @@ namespace Agent.Models
 
         /// <summary>Command target: open the extension log file in an external editor.</summary>
         public void OpenLogCommand()
-            => OpenLogFile(ResolveLogFilePath(_logFilePathResolver, LogFilePath), "Log file path is not available.", "log");
+            => OpenLogFile(ResolveLogFilePath(_logFilePathResolver, AgentLogPaths.ResolveDiagnosticsFile(LogDirectory)), "Log file path is not available.", "log");
 
         /// <summary>Command target: open the chat log file in an external editor.</summary>
         public void OpenChatLogCommand()
@@ -607,30 +618,30 @@ namespace Agent.Models
                 return;
             }
 
-            if (!string.IsNullOrWhiteSpace(ChatLogDirectory))
-            {
-                OpenFolder(ChatLogDirectory, "Chat log folder is not available.");
-                return;
-            }
-
-            OpenLogFile(ResolveLogFilePath(_chatLogFilePathResolver, ChatLogFilePath), "Chat log file path is not available.", "chat log");
+            OpenLogFolderCommand();
         }
 
-        /// <summary>Command target: open the folder that holds per-conversation chat logs.</summary>
-        public void OpenChatLogFolderCommand()
-            => OpenFolder(ChatLogPaths.ResolveDirectory(ChatLogDirectory), "Chat log folder is not available.");
+        /// <summary>Command target: open the folder that holds the consolidated logs.</summary>
+        public void OpenLogFolderCommand()
+            => OpenFolder(AgentLogPaths.ResolveDirectory(LogDirectory), "Log folder is not available.");
+
+        [Obsolete("Use OpenLogFolderCommand instead.")]
+        public void OpenChatLogFolderCommand() => OpenLogFolderCommand();
 
 
-        /// <summary>Command target: pick a folder for the full chat transcript log.</summary>
-        public void BrowseChatLogFolderCommand()
+        /// <summary>Command target: pick a folder for the consolidated logs.</summary>
+        public void BrowseLogFolderCommand()
         {
-            var initial = ChatLogPaths.ResolveDirectory(ChatLogDirectory);
-            var folder = _folderPicker?.PickFolder("Select a folder for the chat transcript log", initial);
+            var initial = AgentLogPaths.ResolveDirectory(LogDirectory);
+            var folder = _folderPicker?.PickFolder("Select a folder for the logs", initial);
             if (string.IsNullOrWhiteSpace(folder))
                 return;
 
-            ChatLogDirectory = folder.Trim();
+            LogDirectory = folder.Trim();
         }
+
+        [Obsolete("Use BrowseLogFolderCommand instead.")]
+        public void BrowseChatLogFolderCommand() => BrowseLogFolderCommand();
         #endregion
 
         #region File/prompt utility helpers
@@ -1005,12 +1016,29 @@ namespace Agent.Models
 
         public bool AddressByName { get => _addressByName; set => SetProperty(ref _addressByName, value); }
 
-        public string LogFilePath { get => _logFilePath; set => SetProperty(ref _logFilePath, value); }
+        public string LogDirectory { get => _logDirectory; set => SetProperty(ref _logDirectory, value); }
 
-        public string ChatLogFilePath { get => _chatLogFilePath; set => SetProperty(ref _chatLogFilePath, value); }
+        [Obsolete("Use LogDirectory instead.")]
+        public string LogFilePath
+        {
+            get => string.IsNullOrWhiteSpace(LogDirectory) ? "" : AgentLogPaths.ResolveDiagnosticsFile(LogDirectory);
+            set => LogDirectory = string.IsNullOrWhiteSpace(value) ? "" : DirectoryOf(value);
+        }
+
+        [Obsolete("Use LogDirectory instead.")]
+        public string ChatLogFilePath
+        {
+            get => string.IsNullOrWhiteSpace(LogDirectory) ? "" : ChatLogPaths.ResolveFile(LogDirectory);
+            set => LogDirectory = string.IsNullOrWhiteSpace(value) ? "" : DirectoryOf(value);
+        }
+
+        [Obsolete("Use LogDirectory instead.")]
+        public string ChatLogDirectory { get => LogDirectory; set => LogDirectory = value; }
 
 
-        public string ChatLogDirectory { get => _chatLogDirectory; set => SetProperty(ref _chatLogDirectory, value); }
+
+
+
         public string SpeechToTextProvider
         {
             get => _speechToTextProvider;

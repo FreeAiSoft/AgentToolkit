@@ -20,12 +20,12 @@ namespace Agent.Tests
         {
             var xaml = File.ReadAllText(XamlPath);
 
-            Assert.That(xaml, Does.Contain("x:Name=\"OpenChatLogFolderButton\""),
-                "SettingsControl.xaml must host an OpenChatLogFolderButton.");
+            Assert.That(xaml, Does.Contain("x:Name=\"OpenLogFolderButton\""),
+                "SettingsControl.xaml must host an OpenLogFolderButton.");
             Assert.That(xaml, Does.Contain("Content=\"Open folder\""),
                 "The chat-log folder button must be labelled \"Open folder\".");
-            Assert.That(xaml, Does.Contain("CommandParameter=\"OpenChatLogFolderCommand\""),
-                "The open-folder button must invoke SettingsModel.OpenChatLogFolderCommand.");
+            Assert.That(xaml, Does.Contain("CommandParameter=\"OpenLogFolderCommand\""),
+                "The open-folder button must invoke SettingsModel.OpenLogFolderCommand.");
         }
 
         private static string FindRepoRoot()

@@ -57,14 +57,14 @@ namespace Agent.Models
                 ? PromptDefaults.AgentCompactSystemPrompt
                 : compactSystemPrompt;
             _aiProviderFactory = aiProviderFactory ?? AiProviderFactory.Create;
-            _chatLogger = new ChatTranscriptLogger(_settings.ToSettingsData().ChatLogDirectory, logger);
+            _chatLogger = new ChatTranscriptLogger(_settings.ToSettingsData().LogDirectory, logger);
             _logger = logger ?? NoOpLogger.Instance;
         }
 
         public AgentRunner CreateRunner()
         {
             var data = _settings.ToSettingsData();
-            _chatLogger.Directory = data.ChatLogDirectory;
+            _chatLogger.Directory = data.LogDirectory;
             var aiProvider = _aiProviderFactory(data);
             _chatLogger.Attach(aiProvider);
             _logger.Info("[chat-transcript] path=" + _chatLogger.FilePath + " attached=" + (aiProvider != null));

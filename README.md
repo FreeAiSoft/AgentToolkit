@@ -39,9 +39,11 @@ project-specific tool catalogs (registered into the shared `AgentToolRegistry`).
 - `SettingsControl` owns the generic settings view and exposes `InsertHostSection(int, SettingsSection)`
   plus `HostBannerSlot` / `HostToolbarSlot` for host-specific settings sections.
 
-Chat transcripts are written per conversation: `chat-<conversationId>.log` inside the
-configured `Chat log folder` (default `%LocalAppData%\AgentChat\chatlogs`). In Settings use
-**Open log** to open the active conversation's file and **Open folder** to open the folder.
+All logging is consolidated into a single **Log folder** (`SettingsModel.LogDirectory`,
+default `%Documents%\<HostName>\AgentToolkit\logs`). The toolkit's built-in file logger writes
+`agent.log` (core diagnostics + WPF control logs) and per-conversation transcripts
+`chat-<conversationId>.log`. In Settings use **Open folder** to open the folder; the host can
+override the default logger via `config.Logger` (for example `NoOpLogger.Instance` or NLog).
 
 
 ## Drop-in host (`AgentChatControl`)
@@ -80,7 +82,7 @@ Full policy and the complete list: [`docs/versioning-and-public-api.md`](docs/ve
 
 ## Publishing
 
-The current version is **`1.25.0`**, declared in [`Directory.Build.props`](Directory.Build.props).
+The current version is **`1.26.0`**, declared in [`Directory.Build.props`](Directory.Build.props).
 
 ```
 .\pack.ps1

@@ -177,6 +177,15 @@ namespace Agent.Core.Services
         /// <summary>Full path to the directory where the core chat transcript logger writes; empty uses the default local app-data folder.</summary>
         public string ChatLogDirectory { get; set; } = "";
 
+        /// <summary>Folder that receives both the diagnostics log and the chat transcript.</summary>
+        public string LogDirectory { get; set; } = "";
+
+        public bool ShouldSerializeLogFilePath() => !string.IsNullOrEmpty(LogFilePath);
+
+        public bool ShouldSerializeChatLogFilePath() => !string.IsNullOrEmpty(ChatLogFilePath);
+
+        public bool ShouldSerializeChatLogDirectory() => !string.IsNullOrEmpty(ChatLogDirectory);
+
         /// <summary>Speech recognition provider: "Auto", "OpenAiWhisper" or "Vosk".</summary>
         public string SpeechToTextProvider { get; set; } = "Auto";
 

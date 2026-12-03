@@ -38,7 +38,15 @@ namespace Agent.Models
             if (config == null)
                 throw new ArgumentNullException(nameof(config));
 
-            var logger = config.Logger ?? NoOpLogger.Instance;
+            AgentLogPaths.InitializeHostName(config.HostName);
+
+            var fileLogger = config.Logger as FileAgentLogger;
+            var logger = config.Logger;
+            if (logger == null)
+            {
+                fileLogger = new FileAgentLogger(AgentLogPaths.DefaultDirectory);
+                logger = fileLogger;
+            }
             var appDataDirectory = string.IsNullOrWhiteSpace(config.AppDataDirectory)
                 ? DefaultAppDataDirectory
                 : config.AppDataDirectory;
@@ -59,7 +67,7 @@ namespace Agent.Models
                 fileWriter: config.FileWriter ?? SystemFileWriter.Instance,
                 fileOpener: config.FileOpener ?? SystemFileOpener.Instance,
                 logFilePathResolver: config.LogFilePathResolver,
-                chatLogFilePathResolver: config.ChatLogFilePathResolver,
+
                 conversationChatLogFilePathResolver: config.ConversationChatLogFilePathResolver,
                 logger: logger);
             var nativeToolDependencies = config.NativeToolDependencies ?? NativeToolHostDependencies.AutoDetect();
@@ -73,9 +81,13 @@ namespace Agent.Models
             settings.Run();
             chat.Run();
 
+            if (fileLogger != null)
+                fileLogger.Directory = settings.LogDirectory;
+
             return new ToolkitChatContext
             {
                 Chat = chat,
+                Logger = logger,
                 Settings = settings,
                 SettingsStore = settingsStore,
                 HistoryStore = historyStore,

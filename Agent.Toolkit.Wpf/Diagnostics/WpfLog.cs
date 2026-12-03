@@ -1,32 +1,28 @@
 using System;
-using System.Diagnostics;
+using Agent.Core.Contracts;
+using Agent.Core.Services;
 
 namespace Agent.Toolkit.Wpf.Diagnostics
 {
     /// <summary>
-    /// Minimal trace logger for the shared WPF controls. The controls must not depend on a host
-    /// logging framework, so they write through <see cref="Trace"/>; a host can attach its own
-    /// trace listeners if it wants these messages persisted (e.g. to a file via NLog).
+    /// Minimal logger for the shared WPF controls. The controls must not depend on a host logging
+    /// framework, so they write through an injected <see cref="IAgentLogger"/>; the host can route
+    /// these messages to any sink (the built-in file logger, NLog, etc.).
     /// </summary>
     internal static class WpfLog
     {
-        public static void ChatDebug(string message) => Trace.TraceInformation(message);
+        private static IAgentLogger _logger = NoOpLogger.Instance;
 
-        public static void Info(string message) => Trace.TraceInformation(message);
+        public static void SetLogger(IAgentLogger logger) => _logger = logger ?? NoOpLogger.Instance;
 
-        public static void Warn(string message) => Trace.TraceWarning(message);
+        public static void ChatDebug(string message) => _logger.Info(message);
 
-        public static void Error(string message) => Trace.TraceError(message);
+        public static void Info(string message) => _logger.Info(message);
 
-        public static void Error(Exception exception, string message = null)
-        {
-            if (exception == null)
-            {
-                Trace.TraceError(message ?? string.Empty);
-                return;
-            }
+        public static void Warn(string message) => _logger.Warn(message);
 
-            Trace.TraceError((message ?? exception.Message) + Environment.NewLine + exception);
-        }
+        public static void Error(string message) => _logger.Error(message);
+
+        public static void Error(Exception exception, string message = null) => _logger.Error(exception, message);
     }
 }

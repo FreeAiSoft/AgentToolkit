@@ -733,62 +733,27 @@
 
                                     <TextBlock Grid.Row="0"
                                                Grid.Column="0"
-                                               Text="Log file path"
+                                               Text="Log folder"
                                                VerticalAlignment="Center"
                                                Margin="0,0,8,4" />
                                     <DockPanel Grid.Row="0"
                                                Grid.Column="1"
                                                Margin="0,0,0,4">
                                         <Button DockPanel.Dock="Right"
-                                                x:Name="OpenLogButton"
-                                                Content="Open log"
-                                                Command="{Binding Cmd}"
-                                                CommandParameter="OpenLogCommand"
-                                                Margin="8,0,0,0" />
-                                        <TextBox x:Name="LogFilePathBox"
-                                                 Text="{Binding Settings.LogFilePath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                                    </DockPanel>
-
-                                    <TextBlock Grid.Row="1"
-                                               Grid.Column="0"
-                                               Text="Chat log file path"
-                                               VerticalAlignment="Center"
-                                               Margin="0,0,8,4" />
-                                    <DockPanel Grid.Row="1"
-                                               Grid.Column="1"
-                                               Margin="0,0,0,4">
-                                        <Button DockPanel.Dock="Right"
-                                                x:Name="OpenChatLogButton"
-                                                Content="Open log"
-                                                Command="{Binding Cmd}"
-                                                CommandParameter="OpenChatLogCommand"
-                                                Margin="8,0,0,0" />
-                                        <TextBox x:Name="ChatLogFilePathBox"
-                                                 Text="{Binding Settings.ChatLogFilePath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                                    </DockPanel>
-                                    <TextBlock Grid.Row="2"
-                                               Grid.Column="0"
-                                               Text="Chat log folder"
-                                               VerticalAlignment="Center"
-                                               Margin="0,0,8,4" />
-                                    <DockPanel Grid.Row="2"
-                                               Grid.Column="1"
-                                               Margin="0,0,0,4">
-                                        <Button DockPanel.Dock="Right"
-                                                x:Name="OpenChatLogFolderButton"
+                                                x:Name="OpenLogFolderButton"
                                                 Content="Open folder"
                                                 Command="{Binding Cmd}"
-                                                CommandParameter="OpenChatLogFolderCommand"
+                                                CommandParameter="OpenLogFolderCommand"
                                                 Margin="8,0,0,0" />
 
                                         <Button DockPanel.Dock="Right"
-                                                x:Name="BrowseChatLogFolderButton"
+                                                x:Name="BrowseLogFolderButton"
                                                 Content="Browse…"
                                                 Command="{Binding Cmd}"
-                                                CommandParameter="BrowseChatLogFolderCommand"
+                                                CommandParameter="BrowseLogFolderCommand"
                                                 Margin="8,0,0,0" />
-                                        <TextBox x:Name="ChatLogDirectoryBox"
-                                                 Text="{Binding Settings.ChatLogDirectory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        <TextBox x:Name="LogDirectoryBox"
+                                                 Text="{Binding Settings.LogDirectory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                     </DockPanel>
 
 

@@ -42,10 +42,10 @@ AgentToolkit — самостоятельный проект: общие биб�
 
 - файл: `chat-<conversationId>.log` (идентификатор — `ChatModel.ActiveConversationId`);
 - если идентификатор пуст — общий `chat.log`;
-- каталог по умолчанию: `%LocalAppData%\AgentChat\chatlogs\`
-  (в VSIX — `%LocalAppData%\AgentChat\<version>\chatlogs\`);
-- настраивается в Settings → `Chat log folder` / `Chat log file`
-  (`SettingsModel.ChatLogDirectory` / `SettingsModel.ChatLogFilePath`).
+- каталог по умолчанию: `%Documents%\<HostName>\AgentToolkit\logs\`;
+
+- настраивается в Settings → `Log folder`
+  (`SettingsModel.LogDirectory`).
 
 
 ## Сборка и тесты
@@ -71,7 +71,7 @@ dotnet test Agent.Tests/Agent.Tests.csproj --filter "FullyQualifiedName~ThemeSet
 
 Версия живёт в одном месте — `Directory.Build.props`.
 
-Актуальная версия — **`1.25.0`**. Пример ниже (`1.15.0`) — иллюстративный.
+Актуальная версия — **`1.26.0`**. Пример ниже (`1.15.0`) — иллюстративный.
 
 ```xml
 <PropertyGroup>

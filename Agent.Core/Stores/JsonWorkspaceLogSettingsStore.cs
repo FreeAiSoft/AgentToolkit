@@ -32,7 +32,10 @@ namespace Agent.Core.Stores
                 if (!File.Exists(_filePath))
                     return new WorkspaceLogSettings();
 
-                var settings = JsonConvert.DeserializeObject<WorkspaceLogSettings>(File.ReadAllText(_filePath));
+                var legacy = JsonConvert.DeserializeObject<LegacyWorkspaceLogSettings>(File.ReadAllText(_filePath));
+                var settings = legacy == null
+                    ? null
+                    : new WorkspaceLogSettings { LogDirectory = ResolveLegacyDirectory(legacy) };
                 return settings ?? new WorkspaceLogSettings();
             }
             catch (Exception ex)
@@ -60,5 +63,30 @@ namespace Agent.Core.Stores
                 _logger.Error(ex, "JsonWorkspaceLogSettingsStore.Save failed.");
             }
         }
+
+        private static string ResolveLegacyDirectory(LegacyWorkspaceLogSettings legacy)
+        {
+            var directory = legacy.LogDirectory;
+            if (string.IsNullOrWhiteSpace(directory))
+                directory = DirectoryOf(legacy.ChatLogFilePath);
+            if (string.IsNullOrWhiteSpace(directory))
+                directory = DirectoryOf(legacy.LogFilePath);
+            return directory ?? "";
+        }
+
+        private static string DirectoryOf(string filePath)
+        {
+            if (string.IsNullOrWhiteSpace(filePath))
+                return "";
+            return Path.GetDirectoryName(filePath) ?? "";
+        }
+
+        private sealed class LegacyWorkspaceLogSettings
+        {
+            public string LogDirectory { get; set; }
+            public string LogFilePath { get; set; }
+            public string ChatLogFilePath { get; set; }
+        }
+
     }
 }

@@ -34,7 +34,7 @@ namespace Agent.Tests
             Assert.That(code, Does.Contain("public IFileWriter FileWriter { get; set; }"));
             Assert.That(code, Does.Contain("public IFileOpener FileOpener { get; set; }"));
             Assert.That(code, Does.Contain("public Func<string> LogFilePathResolver { get; set; }"));
-            Assert.That(code, Does.Contain("public Func<string> ChatLogFilePathResolver { get; set; }"));
+            Assert.That(code, Does.Contain("public string HostName { get; set; }"));
             Assert.That(code, Does.Contain("public Func<string> ConversationChatLogFilePathResolver { get; set; }"));
         }
 

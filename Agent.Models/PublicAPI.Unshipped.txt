@@ -7,3 +7,11 @@ Agent.Models.SettingsModel.SetToolCatalog(System.Collections.Generic.IEnumerable
 Agent.Models.ToolkitChatConfiguration.ToolCatalog.get -> System.Collections.Generic.IReadOnlyList<Agent.Core.AgentTools.IAgentTool!>!
 Agent.Models.ToolkitChatConfiguration.ToolCatalog.set -> void
 Agent.Models.ThemeModeState.ShouldApplyPersistedMode(Agent.Models.AgentThemeMode persistedMode) -> bool
+Agent.Models.SettingsModel.LogDirectory.get -> string!
+Agent.Models.SettingsModel.LogDirectory.set -> void
+Agent.Models.SettingsModel.BrowseLogFolderCommand() -> void
+Agent.Models.SettingsModel.OpenLogFolderCommand() -> void
+Agent.Models.ToolkitChatConfiguration.HostName.get -> string!
+Agent.Models.ToolkitChatConfiguration.HostName.set -> void
+Agent.Models.ToolkitChatContext.Logger.get -> Agent.Core.Contracts.IAgentLogger!
+Agent.Models.ToolkitChatContext.Logger.set -> void

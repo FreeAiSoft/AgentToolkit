@@ -80,7 +80,7 @@ public MainWindow()
     // По умолчанию история в памяти; SQLite-хранилище переживает рестарт.
     Chat.HistoryStore = new SqliteChatHistoryStore(Chat.AppDataDirectory, logger);
 
-    // Необязательно: реальный логгер вместо NoOpLogger.
+    // Необязательно: переопределить встроенный файл-логгер (по умолчанию он включён).
     Chat.Logger = logger;
 
     // Кнопка "Open log" → путь к лог-файлу хоста.
@@ -107,7 +107,7 @@ private void OnWindowClosing(object sender, CancelEventArgs e) => Chat?.Shutdown
 | `CheckpointIntegration` | `ICheckpointHostIntegration` | окружение чекпоинтов; `null` отключает |
 | `ThemeService` | `IAgentThemeService` | переопределение темы; `null` → `AgentThemeManager.Service` |
 | `Host` | `IChatHostSession` | полный переопределённый цикл; `null` → standalone‑хост |
-| `Logger` | `IAgentLogger` | логгер; `null` → no-op |
+| `Logger` | `IAgentLogger` | логгер; `null` → встроенный файл-логгер |
 | `FolderPicker` | `IFolderPicker` | выбор папки; `null` → WPF‑браузер |
 | `FileWriter` / `FileOpener` | `IFileWriter` / `IFileOpener` | файловые операции |
 | `LogFilePathResolver` и др. | `Func<string>` | пути для кнопок «Open log» |
@@ -182,10 +182,19 @@ public sealed class ToolkitChatConfiguration
     public IFileWriter FileWriter { get; set; }
     public IFileOpener FileOpener { get; set; }
     public Func<string> LogFilePathResolver { get; set; }
-    public Func<string> ChatLogFilePathResolver { get; set; }
+    public string HostName { get; set; }
+
     public Func<string> ConversationChatLogFilePathResolver { get; set; }
 }
 ```
+
+Логирование включается автоматически: если `Logger` не задан, тулкит создаёт встроенный
+`FileAgentLogger`, который пишет диагностику ядра и логи WPF-контролов в `agent.log`, а
+транскрипты чата — в `chat-<conversationId>.log`. Папка логов — единственная настройка
+`SettingsModel.LogDirectory` (в UI: **Log folder**), по умолчанию
+`%Documents%\<HostName>\AgentToolkit\logs`; `<HostName>` берётся из entry-assembly или задаётся
+явно через `ToolkitChatConfiguration.HostName`. Чтобы отключить запись (headless/тесты),
+передайте `Logger = NoOpLogger.Instance`.
 
 ---
 
@@ -246,7 +255,7 @@ public interface ICheckpointHostIntegration
 | `IChatHistoryStore` | история диалогов (по умолчанию in-memory) |
 | `IUiStateStore` | состояние UI на сессию |
 | `IWorkspaceProvider` | скоупинг истории/логов по workspace |
-| `IAgentLogger` | диагностика (по умолчанию `NoOpLogger`) |
+| `IAgentLogger` | диагностика (по умолчанию встроенный `FileAgentLogger`) |
 | `IFolderPicker` / `IFileWriter` / `IFileOpener` | файловые операции в настройках/инструментах |
 | `IAgentThemeService` | переключение темы (обычно не переопределяется) |
 

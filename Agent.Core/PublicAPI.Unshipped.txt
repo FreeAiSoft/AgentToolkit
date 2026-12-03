@@ -31,3 +31,27 @@ Agent.Core.Browser.IBrowserController.OpenAsync(string url, bool headless, strin
 Agent.Core.Browser.IBrowserController.TypeAsync(string selector, string text, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<string>
 Agent.Core.AgentTools.NativeToolHostDependencies.Logger.get -> Agent.Core.Contracts.IAgentLogger
 Agent.Core.AgentTools.NativeToolHostDependencies.Logger.set -> void
+Agent.Core.Services.AgentLogPaths
+static Agent.Core.Services.AgentLogPaths.DefaultDirectory.get -> string
+static Agent.Core.Services.AgentLogPaths.HostName.get -> string
+static Agent.Core.Services.AgentLogPaths.InitializeHostName(string hostName) -> void
+static Agent.Core.Services.AgentLogPaths.ResolveDiagnosticsFile(string directory) -> string
+static Agent.Core.Services.AgentLogPaths.ResolveDirectory(string configured) -> string
+const Agent.Core.Services.AgentLogPaths.DiagnosticsFileName = "agent.log" -> string
+const Agent.Core.Services.AgentLogPaths.LogFolderName = "logs" -> string
+Agent.Core.Services.FileAgentLogger
+Agent.Core.Services.FileAgentLogger.Directory.get -> string
+Agent.Core.Services.FileAgentLogger.Directory.set -> void
+Agent.Core.Services.FileAgentLogger.Error(System.Exception exception, string message = null) -> void
+Agent.Core.Services.FileAgentLogger.Error(string message) -> void
+Agent.Core.Services.FileAgentLogger.FileAgentLogger(string directory, int maxArchives = 0, long maxBytes = 0, System.Func<System.DateTime> utcNow = null) -> void
+Agent.Core.Services.FileAgentLogger.FilePath.get -> string
+Agent.Core.Services.FileAgentLogger.Info(string message) -> void
+Agent.Core.Services.FileAgentLogger.Warn(string message) -> void
+Agent.Core.Services.SettingsData.LogDirectory.get -> string
+Agent.Core.Services.SettingsData.LogDirectory.set -> void
+Agent.Core.Services.WorkspaceLogSettings.LogDirectory.get -> string
+Agent.Core.Services.WorkspaceLogSettings.LogDirectory.set -> void
+Agent.Core.Services.SettingsData.ShouldSerializeLogFilePath() -> bool
+Agent.Core.Services.SettingsData.ShouldSerializeChatLogFilePath() -> bool
+Agent.Core.Services.SettingsData.ShouldSerializeChatLogDirectory() -> bool

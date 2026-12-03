@@ -5,10 +5,10 @@ using NUnit.Framework;
 namespace Agent.Tests
 {
     /// <summary>
-    /// Regression guard for the core chat transcript folder setting. The shared
-    /// <c>SettingsControl</c> must bind the directory to <c>SettingsModel.ChatLogDirectory</c>
-    /// and expose the folder-picker command, otherwise the user cannot change where the full chat
-    /// transcript is written.
+    /// Regression guard for the consolidated log folder setting. The shared
+    /// <c>SettingsControl</c> must bind the directory to <c>SettingsModel.LogDirectory</c>
+    /// and expose the folder-picker command, otherwise the user cannot change where the
+    /// diagnostics and transcript logs are written.
     /// </summary>
     [TestFixture]
     public class SettingsChatLogFolderBindingGuardTests
@@ -16,16 +16,16 @@ namespace Agent.Tests
         private static string XamlPath => Path.Combine(FindRepoRoot(), "Agent.Toolkit.Wpf", "Controls", "SettingsControl.xaml");
 
         [Test]
-        public void SettingsControl_Xaml_BindsChatLogDirectory()
+        public void SettingsControl_Xaml_BindsLogDirectory()
         {
             var xaml = File.ReadAllText(XamlPath);
 
-            Assert.That(xaml, Does.Contain("x:Name=\"ChatLogDirectoryBox\""),
-                "SettingsControl.xaml must host a ChatLogDirectoryBox.");
-            Assert.That(xaml, Does.Contain("Text=\"{Binding Settings.ChatLogDirectory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}\""),
-                "The chat log directory box must bind TwoWay to SettingsModel.ChatLogDirectory.");
-            Assert.That(xaml, Does.Contain("CommandParameter=\"BrowseChatLogFolderCommand\""),
-                "The browse button must invoke SettingsModel.BrowseChatLogFolderCommand.");
+            Assert.That(xaml, Does.Contain("x:Name=\"LogDirectoryBox\""),
+                "SettingsControl.xaml must host a LogDirectoryBox.");
+            Assert.That(xaml, Does.Contain("Text=\"{Binding Settings.LogDirectory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}\""),
+                "The log folder box must bind TwoWay to SettingsModel.LogDirectory.");
+            Assert.That(xaml, Does.Contain("CommandParameter=\"BrowseLogFolderCommand\""),
+                "The browse button must invoke SettingsModel.BrowseLogFolderCommand.");
         }
 
         private static string FindRepoRoot()

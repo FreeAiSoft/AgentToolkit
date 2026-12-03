@@ -71,7 +71,7 @@ namespace Agent.Core.Contracts
     }
 
     /// <summary>
-    /// Persistence seam for the workspace-scoped log settings. Models depend on this interface;
+    /// Persistence seam for the workspace-scoped log directory. Models depend on this interface;
     /// the concrete store resolves the workspace folder through <see cref="AppDataPaths"/>.
     /// </summary>
     public interface IWorkspaceLogSettingsStore

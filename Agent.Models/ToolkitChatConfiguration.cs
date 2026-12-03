@@ -17,6 +17,9 @@ namespace Agent.Models
         /// <summary>Host's app-data root. When null, the user's <c>%AppData%</c> root is used.</summary>
         public string AppDataDirectory { get; set; }
 
+        /// <summary>Host name segment of the default log folder; null derives it from the entry assembly.</summary>
+        public string HostName { get; set; }
+
         /// <summary>Settings store override; null selects <c>ToolkitSettingsStore</c>.</summary>
         public ISettingsStore SettingsStore { get; set; }
 
@@ -59,7 +62,7 @@ namespace Agent.Models
         /// <summary>Ordered host action descriptors rendered by the shared <c>HostActionBar</c>; null selects the default <see cref="CoreHostActions.All"/> set.</summary>
         public IReadOnlyList<HostActionDefinition> HostActionDefinitions { get; set; }
 
-        /// <summary>Optional logger; null selects <c>NoOpLogger</c>.</summary>
+        /// <summary>Optional logger; null selects the built-in <c>FileAgentLogger</c>.</summary>
         public IAgentLogger Logger { get; set; }
 
         /// <summary>Optional folder picker used by settings commands (e.g. Browse chat log folder).</summary>
@@ -74,8 +77,8 @@ namespace Agent.Models
         /// <summary>Resolver for the host extension log file (Log file path → Open log).</summary>
         public Func<string> LogFilePathResolver { get; set; }
 
-        /// <summary>Resolver for the legacy single chat log file (Chat log file path → Open log).</summary>
-        public Func<string> ChatLogFilePathResolver { get; set; }
+
+
 
         /// <summary>Resolver for the active conversation's transcript file.</summary>
         public Func<string> ConversationChatLogFilePathResolver { get; set; }

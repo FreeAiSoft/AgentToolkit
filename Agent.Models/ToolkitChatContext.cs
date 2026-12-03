@@ -15,6 +15,7 @@ namespace Agent.Models
     public sealed class ToolkitChatContext
     {
         public ChatModel Chat { get; set; }
+        public IAgentLogger Logger { get; set; }
         public SettingsModel Settings { get; set; }
         public ISettingsStore SettingsStore { get; set; }
         public IChatHistoryStore HistoryStore { get; set; }

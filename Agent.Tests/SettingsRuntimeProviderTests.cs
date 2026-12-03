@@ -150,7 +150,7 @@ namespace Agent.Tests
                     ProviderId = "openai",
                     ApiKey = "sk-test",
                     Model = "gpt-test",
-                    ChatLogDirectory = temp
+                    LogDirectory = temp
                 }));
                 settings.Run();
 

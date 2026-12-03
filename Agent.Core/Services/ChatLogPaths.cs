@@ -18,10 +18,11 @@ namespace Agent.Core.Services
         public const string DefaultFileName = "chat.log";
 
         /// <summary>
-        /// Default directory: <c>%LocalAppData%\AgentChat\[version]\chatlogs</c>. Local app data is
-        /// used because a chat transcript is diagnostic/derived state, not roaming user settings.
+        /// Default directory: the consolidated agent log folder (see
+        /// <see cref="AgentLogPaths.DefaultDirectory"/>), so the transcript lands next to the
+        /// diagnostics log.
         /// </summary>
-        public static string DefaultDirectory => AppDataPaths.ResolveLocal(ChatLogFolderName);
+        public static string DefaultDirectory => AgentLogPaths.DefaultDirectory;
 
         /// <summary>
         /// Resolves the effective log directory. Null, empty or whitespace falls back to

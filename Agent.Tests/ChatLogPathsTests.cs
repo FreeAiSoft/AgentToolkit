@@ -8,9 +8,9 @@ namespace Agent.Tests
     public class ChatLogPathsTests
     {
         [Test]
-        public void DefaultDirectory_IsLocalAppDataChatlogs()
+        public void DefaultDirectory_DelegatesToAgentLogPaths()
         {
-            Assert.That(ChatLogPaths.DefaultDirectory, Is.EqualTo(AppDataPaths.ResolveLocal(ChatLogPaths.ChatLogFolderName)));
+            Assert.That(ChatLogPaths.DefaultDirectory, Is.EqualTo(AgentLogPaths.DefaultDirectory));
         }
 
         [Test]
