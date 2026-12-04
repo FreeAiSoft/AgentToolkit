@@ -35,9 +35,9 @@
     <!-- Chat message accents -->
     <SolidColorBrush x:Key="Theme.ChatUserBorder" Color="#CC64B5F6"/>
     <SolidColorBrush x:Key="Theme.ChatUserBackground" Color="#3364B5F6"/>
-    <SolidColorBrush x:Key="Theme.ChatLastActBackground" Color="#0D4CAF50"/>
+    <SolidColorBrush x:Key="Theme.ChatLastActBackground" Color="#1A4CAF50"/>
     <SolidColorBrush x:Key="Theme.ChatLastActBorder" Color="#4CAF50"/>
-    <SolidColorBrush x:Key="Theme.ChatLastPlanBackground" Color="#0DFF8C00"/>
+    <SolidColorBrush x:Key="Theme.ChatLastPlanBackground" Color="#1A64B5F6"/>
     <SolidColorBrush x:Key="Theme.ChatLastPlanBorder" Color="#FF8C00"/>
 
     <!-- Question / approval -->

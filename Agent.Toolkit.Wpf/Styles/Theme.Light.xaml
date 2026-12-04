@@ -34,9 +34,9 @@
     <!-- Chat message accents -->
     <SolidColorBrush x:Key="Theme.ChatUserBorder" Color="#CC1A73E8"/>
     <SolidColorBrush x:Key="Theme.ChatUserBackground" Color="#1A1A73E8"/>
-    <SolidColorBrush x:Key="Theme.ChatLastActBackground" Color="#0D2E7D32"/>
+    <SolidColorBrush x:Key="Theme.ChatLastActBackground" Color="#1A4CAF50"/>
     <SolidColorBrush x:Key="Theme.ChatLastActBorder" Color="#2E7D32"/>
-    <SolidColorBrush x:Key="Theme.ChatLastPlanBackground" Color="#14EF6C00"/>
+    <SolidColorBrush x:Key="Theme.ChatLastPlanBackground" Color="#1A64B5F6"/>
     <SolidColorBrush x:Key="Theme.ChatLastPlanBorder" Color="#EF6C00"/>
 
     <!-- Question / approval -->
@@ -50,8 +50,8 @@
     <SolidColorBrush x:Key="Theme.ApprovalDecided" Color="#6B6B6B"/>
 
     <!-- Agent mode accents -->
-    <SolidColorBrush x:Key="Theme.ModePlan" Color="#1565C0"/>
-    <SolidColorBrush x:Key="Theme.ModeAct" Color="#2E7D32"/>
+    <SolidColorBrush x:Key="Theme.ModePlan" Color="#64B5F6"/>
+    <SolidColorBrush x:Key="Theme.ModeAct" Color="#4CAF50"/>
     <SolidColorBrush x:Key="Theme.ModeHelp" Color="#C62828"/>
 
     <!-- Message card semantic accents -->
