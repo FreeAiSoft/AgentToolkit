@@ -915,7 +915,7 @@
                                             Grid.ColumnSpan="2"
                                             Content="Export prompts"
                                             HorizontalAlignment="Left"
-                                            Margin="0,12,0,0"
+                                            Margin="0,12,0,10"
                                             Command="{Binding Cmd}"
                                             CommandParameter="ExportPromptsCommand" />
 
