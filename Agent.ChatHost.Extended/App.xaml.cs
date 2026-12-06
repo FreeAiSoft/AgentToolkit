@@ -28,7 +28,7 @@ namespace Agent.ChatHost.Extended
             _ = MaterialIcon.KindProperty;
 
             // Host owns the toolkit theme and applies a fixed dark palette for manual testing.
-            AgentThemeManager.SetMode(AgentThemeMode.Auto);
+            AgentThemeManager.SetMode(AgentThemeMode.Manual);
             AgentThemeManager.Apply("Light");
 
             var log = LogManager.GetCurrentClassLogger();

@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="Agent.Toolkit.Wpf.Controls.ChatControl"
+<UserControl x:Class="Agent.Toolkit.Wpf.Controls.ChatControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:toolkit="clr-namespace:Agent.Toolkit.Wpf.Controls"
@@ -428,11 +428,43 @@
                                 <TextBlock Text="✕" FontSize="11" Foreground="{DynamicResource Theme.Text}"/>
                             </Button>
                         </Grid>
-                        <ScrollViewer Grid.Row="1" x:Name="DocsScroll"
-                                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                            <ContentControl x:Name="DocsContent" Margin="4"
-                                            HorizontalContentAlignment="Stretch" HorizontalAlignment="Stretch"/>
-                        </ScrollViewer>
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0"
+                                    BorderBrush="{DynamicResource Theme.Border}"
+                                    BorderThickness="0,0,1,0"
+                                    Padding="0,0,10,0"
+                                    Margin="0,0,10,0"
+                                    MinWidth="160" MaxWidth="320">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" Text="Содержание"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Theme.Text}"
+                                               Margin="0,0,0,6"/>
+                                    <ListBox x:Name="DocsToc" Grid.Row="1"
+                                             SelectionChanged="OnDocsTocSelectionChanged"
+                                             BorderThickness="0"
+                                             Background="Transparent"
+                                             HorizontalContentAlignment="Stretch"
+                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                             ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+                                </Grid>
+                            </Border>
+
+                            <ScrollViewer Grid.Column="1" x:Name="DocsScroll"
+                                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <ContentControl x:Name="DocsContent" Margin="4"
+                                                HorizontalContentAlignment="Stretch" HorizontalAlignment="Stretch"/>
+                            </ScrollViewer>
+                        </Grid>
                     </Grid>
                 </Border>
 

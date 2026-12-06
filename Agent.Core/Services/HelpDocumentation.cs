@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Text;
 
@@ -76,6 +77,69 @@ namespace Agent.Core.Services
             return sb.ToString().Trim();
         }
 
+        /// <summary>
+        /// Returns the individual markdown documentation files as a sorted list of entries
+        /// (relative file name, display title derived from the first heading, and raw content).
+        /// Returns an empty list when the docs directory is absent.
+        /// </summary>
+        public static IReadOnlyList<HelpDocumentEntry> ReadEntries()
+        {
+            var dir = ResolveDocsDirectory();
+            if (string.IsNullOrWhiteSpace(dir) || !Directory.Exists(dir))
+                return new List<HelpDocumentEntry>();
+
+            var files = new List<string>(Directory.GetFiles(dir, "*.md", SearchOption.AllDirectories));
+            files.Sort(StringComparer.OrdinalIgnoreCase);
+
+            var entries = new List<HelpDocumentEntry>();
+            foreach (var file in files)
+            {
+                try
+                {
+                    var relative = file;
+                    if (file.StartsWith(dir, StringComparison.OrdinalIgnoreCase))
+                        relative = file.Substring(dir.Length).TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+
+                    var content = File.ReadAllText(file, Encoding.UTF8).Trim();
+                    entries.Add(new HelpDocumentEntry
+                    {
+                        FileName = relative.Replace('\\', '/'),
+                        Title = ExtractTitle(content, relative),
+                        Content = content
+                    });
+                }
+                catch
+                {
+                    // ignore unreadable files
+                }
+            }
+
+            return entries;
+        }
+
+        private static string ExtractTitle(string content, string fileName)
+        {
+            if (!string.IsNullOrWhiteSpace(content))
+            {
+                using (var reader = new StringReader(content))
+                {
+                    string line;
+                    while ((line = reader.ReadLine()) != null)
+                    {
+                        var trimmed = line.TrimStart();
+                        if (trimmed.StartsWith("# ", StringComparison.Ordinal))
+                        {
+                            var title = trimmed.Substring(2).Trim();
+                            if (!string.IsNullOrWhiteSpace(title))
+                                return title;
+                        }
+                    }
+                }
+            }
+
+            return Path.GetFileNameWithoutExtension(fileName);
+        }
+
         private static string CombineDir(string baseDir)
         {
             return string.IsNullOrWhiteSpace(baseDir) ? "" : Path.Combine(baseDir, DocsFolderName);
@@ -94,5 +158,20 @@ namespace Agent.Core.Services
                 return "";
             }
         }
+    }
+
+    /// <summary>
+    /// A single documentation file returned by <see cref="HelpDocumentation.ReadEntries"/>.
+    /// </summary>
+    public sealed class HelpDocumentEntry
+    {
+        /// <summary>Relative file name inside the Docs folder (uses '/' separators).</summary>
+        public string FileName { get; set; }
+
+        /// <summary>Display title: the first level-1 heading, or the file name when absent.</summary>
+        public string Title { get; set; }
+
+        /// <summary>Raw markdown content of the document (trimmed).</summary>
+        public string Content { get; set; }
     }
 }

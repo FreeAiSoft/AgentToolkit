@@ -41,4 +41,13 @@
     </None>
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- User documentation for the Help chat mode: copied to the "Docs" folder next to the
+         assemblies, where HelpDocumentation.ReadAll() picks it up and loads it into the
+         context pipeline. -->
+    <Content Include="Docs\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
 </Project>

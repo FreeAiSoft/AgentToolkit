@@ -52,6 +52,8 @@ namespace Agent.Toolkit.Wpf.Controls
         private ToolkitSettingsStore _defaultSettingsStore;
         private IChatHostSession _host;
         private IChatHostActions _hostActions;
+        private List<HelpDocumentEntry> _docsEntries;
+        private bool _suppressDocsSelection;
 
         public ChatControl()
         {
@@ -513,19 +515,142 @@ namespace Agent.Toolkit.Wpf.Controls
             InputBox.Focus();
         }
 
-        /// <summary>Renders the documentation index into the Docs overlay using the shipped markdown docs.</summary>
+        /// <summary>Renders the documentation into the Docs overlay: a table of contents on the
+        /// left and the selected document on the right (defaults to index.md / 00-index.md).</summary>
         public void ShowDocsIndex()
         {
             DocsTitleTextControl.Text = "Documentation";
-            var markdown = HelpDocumentation.ReadAll();
-            DocsContentControl.Content = string.IsNullOrWhiteSpace(markdown)
-                ? new TextBlock
+
+            _docsEntries = HelpDocumentation.ReadEntries().ToList();
+
+            _suppressDocsSelection = true;
+            try
+            {
+                DocsToc.Items.Clear();
+                foreach (var entry in _docsEntries)
+                {
+                    DocsToc.Items.Add(new ListBoxItem
+                    {
+                        Content = new TextBlock
+                        {
+                            Text = entry.Title,
+                            TextTrimming = TextTrimming.CharacterEllipsis,
+                            TextWrapping = TextWrapping.NoWrap
+                        },
+                        Tag = entry,
+                        ToolTip = entry.FileName
+                    });
+                }
+            }
+            finally
+            {
+                _suppressDocsSelection = false;
+            }
+
+            if (_docsEntries.Count == 0)
+            {
+                DocsContentControl.Content = new TextBlock
                 {
                     Text = "Documentation is not available.",
                     Foreground = (Brush)FindResource("Theme.TextMuted")
-                }
-                : MarkdownRenderer.Render(markdown);
+                };
+                DocsScroll.ScrollToHome();
+                return;
+            }
+
+            SelectDocsEntry(FindIndexEntry(_docsEntries));
+        }
+
+        private static HelpDocumentEntry FindIndexEntry(List<HelpDocumentEntry> entries)
+        {
+            foreach (var name in new[] { "index.md", "00-index.md" })
+            {
+                var match = entries.FirstOrDefault(e =>
+                    string.Equals(Path.GetFileName(e.FileName), name, StringComparison.OrdinalIgnoreCase));
+                if (match != null)
+                    return match;
+            }
+
+            return entries[0];
+        }
+
+        private void SelectDocsEntry(HelpDocumentEntry entry)
+        {
+            var index = _docsEntries.IndexOf(entry);
+            if (index < 0)
+                return;
+
+            _suppressDocsSelection = true;
+            try
+            {
+                DocsToc.SelectedIndex = index;
+            }
+            finally
+            {
+                _suppressDocsSelection = false;
+            }
+
+            RenderDocsEntry(entry);
+        }
+
+        private void RenderDocsEntry(HelpDocumentEntry entry)
+        {
+            if (entry == null)
+            {
+                DocsContentControl.Content = null;
+                return;
+            }
+
+            DocsTitleTextControl.Text = entry.Title;
+
+            var previousNavigator = MarkdownRenderer.RelativeLinkNavigator;
+            MarkdownRenderer.RelativeLinkNavigator = NavigateDocLink;
+            try
+            {
+                DocsContentControl.Content = MarkdownRenderer.Render(entry.Content);
+            }
+            finally
+            {
+                MarkdownRenderer.RelativeLinkNavigator = previousNavigator;
+            }
+
             DocsScroll.ScrollToHome();
+        }
+
+        private bool NavigateDocLink(string url)
+        {
+            if (_docsEntries == null || _docsEntries.Count == 0)
+                return false;
+
+            var fileName = NormalizeDocLink(url);
+            if (string.IsNullOrEmpty(fileName))
+                return false;
+
+            var entry = _docsEntries.FirstOrDefault(e =>
+                string.Equals(Path.GetFileName(e.FileName), fileName, StringComparison.OrdinalIgnoreCase));
+            if (entry == null)
+                return false;
+
+            SelectDocsEntry(entry);
+            return true;
+        }
+
+        private static string NormalizeDocLink(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url))
+                return "";
+
+            var value = url.Trim();
+            var hash = value.IndexOf('#');
+            if (hash >= 0)
+                value = value.Substring(0, hash);
+            var query = value.IndexOf('?');
+            if (query >= 0)
+                value = value.Substring(0, query);
+
+            value = value.Replace('\\', '/');
+            var slash = value.LastIndexOf('/');
+            return slash >= 0 ? value.Substring(slash + 1) : value;
         }
 
         /// <summary>Places the memory-bank update prompt into the chat input box.</summary>
@@ -898,7 +1023,22 @@ namespace Agent.Toolkit.Wpf.Controls
 
         private void OnDocsHome(object sender, RoutedEventArgs e)
         {
-            ShowDocsIndex();
+            if (_docsEntries == null || _docsEntries.Count == 0)
+            {
+                ShowDocsIndex();
+                return;
+            }
+
+            SelectDocsEntry(FindIndexEntry(_docsEntries));
+        }
+
+        private void OnDocsTocSelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_suppressDocsSelection)
+                return;
+
+            if (DocsToc.SelectedItem is ListBoxItem item && item.Tag is HelpDocumentEntry entry)
+                RenderDocsEntry(entry);
         }
 
         private void OnDocsClose(object sender, RoutedEventArgs e)

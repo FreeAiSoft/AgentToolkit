@@ -55,3 +55,12 @@ Agent.Core.Services.WorkspaceLogSettings.LogDirectory.set -> void
 Agent.Core.Services.SettingsData.ShouldSerializeLogFilePath() -> bool
 Agent.Core.Services.SettingsData.ShouldSerializeChatLogFilePath() -> bool
 Agent.Core.Services.SettingsData.ShouldSerializeChatLogDirectory() -> bool
+Agent.Core.Services.HelpDocumentEntry
+Agent.Core.Services.HelpDocumentEntry.HelpDocumentEntry() -> void
+Agent.Core.Services.HelpDocumentEntry.Content.get -> string
+Agent.Core.Services.HelpDocumentEntry.Content.set -> void
+Agent.Core.Services.HelpDocumentEntry.FileName.get -> string
+Agent.Core.Services.HelpDocumentEntry.FileName.set -> void
+Agent.Core.Services.HelpDocumentEntry.Title.get -> string
+Agent.Core.Services.HelpDocumentEntry.Title.set -> void
+static Agent.Core.Services.HelpDocumentation.ReadEntries() -> System.Collections.Generic.IReadOnlyList<Agent.Core.Services.HelpDocumentEntry>
