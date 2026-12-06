@@ -1162,6 +1162,28 @@ namespace Agent.Toolkit.Wpf.Controls
             ChatContextIndicator.ShowDetails = _pinnedExpanded;
         }
 
+        /// <summary>
+        /// Forwards the mouse wheel from a code block's horizontal-only ScrollViewer to its parent,
+        /// so hovering over a code block still scrolls the expanded pinned message vertically.
+        /// </summary>
+        private void OnCodeScrollPreviewMouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            if (e.Handled)
+                return;
+
+            e.Handled = true;
+
+            var parent = (sender as FrameworkElement)?.Parent as UIElement;
+            if (parent == null)
+                return;
+
+            parent.RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta)
+            {
+                RoutedEvent = MouseWheelEvent,
+                Source = parent
+            });
+        }
+
         private void OnCopyMessageRequested(object sender, ChatMessage message)
         {
             if (message == null) return;
