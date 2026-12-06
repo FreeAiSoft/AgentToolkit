@@ -71,7 +71,7 @@ dotnet test Agent.Tests/Agent.Tests.csproj --filter "FullyQualifiedName~ThemeSet
 
 Версия живёт в одном месте — `Directory.Build.props`.
 
-Актуальная версия — **`1.26.1`**. Пример ниже (`1.15.0`) — иллюстративный.
+Актуальная версия — **`1.27.0`**. Пример ниже (`1.15.0`) — иллюстративный.
 
 ```xml
 <PropertyGroup>
