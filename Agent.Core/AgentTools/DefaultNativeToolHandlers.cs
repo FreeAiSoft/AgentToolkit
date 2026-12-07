@@ -67,8 +67,9 @@ namespace Agent.Core.AgentTools
 
         private static string ReadFileText(NativeToolHostDependencies deps, string path, int startLine, int endLine)
         {
-            if (!IsPathAllowed(deps, "read_files", path))
-                return "Access denied by read policy: " + (path ?? "");
+            var readDecision = IsPathAllowed(deps, "read_files", path);
+            if (!readDecision.Allowed)
+                return "Access denied by read policy: " + (path ?? "") + " — " + readDecision.Reason;
 
             try
             {
@@ -103,8 +104,9 @@ namespace Agent.Core.AgentTools
 
             if (string.IsNullOrWhiteSpace(path))
                 return "list_files: \"path\" is required.";
-            if (!IsPathAllowed(deps, "list_files", path))
-                return "Access denied by read policy: " + path;
+            var listDecision = IsPathAllowed(deps, "list_files", path);
+            if (!listDecision.Allowed)
+                return "Access denied by read policy: " + path + " — " + listDecision.Reason;
             if (!Directory.Exists(path))
                 return "Directory not found: " + path;
 
@@ -173,8 +175,9 @@ namespace Agent.Core.AgentTools
 
             if (string.IsNullOrWhiteSpace(path))
                 return "editor: \"path\" is required.";
-            if (!IsPathAllowed(deps, "editor", path))
-                return "Access denied by write policy: " + path;
+            var editorDecision = IsPathAllowed(deps, "editor", path);
+            if (!editorDecision.Allowed)
+                return "Access denied by write policy: " + path + " — " + editorDecision.Reason;
 
             try
             {
@@ -271,8 +274,9 @@ namespace Agent.Core.AgentTools
 
             if (string.IsNullOrWhiteSpace(url) || string.IsNullOrWhiteSpace(path))
                 return "download_file: \"url\" and \"path\" are required.";
-            if (!IsPathAllowed(deps, "download_file", path))
-                return "Access denied by write policy: " + path;
+            var downloadDecision = IsPathAllowed(deps, "download_file", path);
+            if (!downloadDecision.Allowed)
+                return "Access denied by write policy: " + path + " — " + downloadDecision.Reason;
 
             try
             {
@@ -356,7 +360,7 @@ namespace Agent.Core.AgentTools
             }
         }
 
-        private static bool IsPathAllowed(NativeToolHostDependencies deps, string tool, string path)
+        private static ReadPathPolicy.ReadPathDecision IsPathAllowed(NativeToolHostDependencies deps, string tool, string path)
         {
             var logger = deps.Logger;
             // Note: the native file tools enforce ReadPathPolicy.IsAllowed regardless of AgentMode.
@@ -367,17 +371,11 @@ namespace Agent.Core.AgentTools
                 " denyServiceDirectories=" + deps.DenyServiceDirectories +
                 " denySensitiveFiles=" + deps.DenySensitiveFiles);
 
-            if (string.IsNullOrWhiteSpace(path))
-            {
-                logger?.Warn("[read-policy] " + tool + " deny reason=empty-or-whitespace");
-                return false;
-            }
-
-            var allowed = ReadPathPolicy.IsAllowed(path, deps.AllowedReadPaths, logger, deps.DenyServiceDirectories, deps.DenySensitiveFiles);
-            logger?.Info("[read-policy] " + tool + " result=" + (allowed ? "allow" : "deny") + " path=" + path);
-            if (!allowed)
-                logger?.Warn("[read-policy] " + tool + " ACCESS-DENIED path=" + path);
-            return allowed;
+            var decision = ReadPathPolicy.Evaluate(path, deps.AllowedReadPaths, logger, deps.DenyServiceDirectories, deps.DenySensitiveFiles);
+            logger?.Info("[read-policy] " + tool + " result=" + (decision.Allowed ? "allow" : "deny") + " path=" + path);
+            if (!decision.Allowed)
+                logger?.Warn("[read-policy] " + tool + " ACCESS-DENIED path=" + path + " reason=" + decision.ReasonCode);
+            return decision;
         }
 
         private static string FormatRoots(IReadOnlyList<string> roots)

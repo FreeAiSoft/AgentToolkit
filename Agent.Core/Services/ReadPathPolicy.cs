@@ -14,6 +14,27 @@ namespace Agent.Core.Services
     /// </summary>
     public static class ReadPathPolicy
     {
+        /// <summary>
+        /// Result of a read-policy decision: whether the path is allowed and, when denied,
+        /// a machine-readable reason code plus a human-readable explanation.
+        /// </summary>
+        internal readonly struct ReadPathDecision
+        {
+            private ReadPathDecision(bool allowed, string reasonCode, string reason)
+            {
+                Allowed = allowed;
+                ReasonCode = reasonCode;
+                Reason = reason;
+            }
+
+            public bool Allowed { get; }
+            public string ReasonCode { get; }
+            public string Reason { get; }
+
+            public static ReadPathDecision Allow() => new ReadPathDecision(true, null, null);
+            public static ReadPathDecision Deny(string reasonCode, string reason) => new ReadPathDecision(false, reasonCode, reason);
+        }
+
         private static readonly HashSet<string> DeniedDirectoryNames =
             new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
@@ -44,7 +65,7 @@ namespace Agent.Core.Services
         /// </summary>
         public static bool IsAllowed(string fullPath, IReadOnlyCollection<string> allowedRoots, bool denyServiceDirectories = true, bool denySensitiveFiles = true)
         {
-            return IsAllowed(fullPath, allowedRoots, null, denyServiceDirectories, denySensitiveFiles);
+            return Evaluate(fullPath, allowedRoots, null, denyServiceDirectories, denySensitiveFiles).Allowed;
         }
 
         /// <summary>
@@ -59,12 +80,27 @@ namespace Agent.Core.Services
             bool denyServiceDirectories,
             bool denySensitiveFiles)
         {
+            return Evaluate(fullPath, allowedRoots, logger, denyServiceDirectories, denySensitiveFiles).Allowed;
+        }
+
+        /// <summary>
+        /// Evaluates the full read-policy decision, returning both the allow/deny result and a
+        /// human-readable reason for denials. Logs every step when a logger is supplied.
+        /// </summary>
+        internal static ReadPathDecision Evaluate(
+            string fullPath,
+            IReadOnlyCollection<string> allowedRoots,
+            IAgentLogger logger,
+            bool denyServiceDirectories,
+            bool denySensitiveFiles)
+        {
             // logger may be null (host did not inject one); all calls below use null-conditional.
 
             if (string.IsNullOrWhiteSpace(fullPath))
             {
-                logger?.Warn("[read-policy] deny reason=empty-or-whitespace path=" + (fullPath ?? ""));
-                return false;
+                var reason = "path is empty or whitespace";
+                logger?.Warn("[read-policy] deny reason=empty-or-whitespace path=" + (fullPath ?? "") + " detail=" + reason);
+                return ReadPathDecision.Deny("empty-or-whitespace", reason);
             }
 
             string full;
@@ -74,8 +110,9 @@ namespace Agent.Core.Services
             }
             catch (Exception ex)
             {
-                logger?.Warn("[read-policy] deny reason=invalid-path path=" + (fullPath ?? "") + " error=" + ex.Message);
-                return false;
+                var reason = "invalid path: " + ex.Message;
+                logger?.Warn("[read-policy] deny reason=invalid-path path=" + (fullPath ?? "") + " error=" + ex.Message + " detail=" + reason);
+                return ReadPathDecision.Deny("invalid-path", reason);
             }
 
             logger?.Info("[read-policy] check path=" + fullPath + " full=" + full +
@@ -89,8 +126,9 @@ namespace Agent.Core.Services
                 var segment = GetPathSegments(full).FirstOrDefault(DeniedDirectoryNames.Contains);
                 if (segment != null)
                 {
-                    logger?.Warn("[read-policy] deny reason=service-directory segment=" + segment + " path=" + full);
-                    return false;
+                    var reason = "denied service/build directory \"" + segment + "\" in path";
+                    logger?.Warn("[read-policy] deny reason=service-directory segment=" + segment + " path=" + full + " detail=" + reason);
+                    return ReadPathDecision.Deny("service-directory", reason);
                 }
             }
 
@@ -100,11 +138,12 @@ namespace Agent.Core.Services
                 var fileName = Path.GetFileName(full);
                 if (!string.IsNullOrWhiteSpace(fileName))
                 {
-                    var reason = GetDeniedFileNameReason(fileName);
-                    if (reason != null)
+                    var reasonCode = GetDeniedFileNameReason(fileName);
+                    if (reasonCode != null)
                     {
-                        logger?.Warn("[read-policy] deny reason=" + reason + " fileName=" + fileName + " path=" + full);
-                        return false;
+                        var reason = DescribeDeniedFileName(reasonCode, fileName);
+                        logger?.Warn("[read-policy] deny reason=" + reasonCode + " fileName=" + fileName + " path=" + full + " detail=" + reason);
+                        return ReadPathDecision.Deny(reasonCode, reason);
                     }
                 }
             }
@@ -112,8 +151,9 @@ namespace Agent.Core.Services
             // 3. Allow only inside one of the configured roots.
             if (allowedRoots == null || allowedRoots.Count == 0)
             {
-                logger?.Warn("[read-policy] deny reason=no-roots path=" + full);
-                return false;
+                var reason = "no allowed read roots are configured";
+                logger?.Warn("[read-policy] deny reason=no-roots path=" + full + " detail=" + reason);
+                return ReadPathDecision.Deny("no-roots", reason);
             }
 
             foreach (var root in allowedRoots)
@@ -123,12 +163,13 @@ namespace Agent.Core.Services
                 if (IsUnder(root, full))
                 {
                     logger?.Info("[read-policy] allow path=" + full + " root=" + root);
-                    return true;
+                    return ReadPathDecision.Allow();
                 }
             }
 
-            logger?.Warn("[read-policy] deny reason=outside-roots path=" + full + " roots=[" + FormatRoots(allowedRoots) + "]");
-            return false;
+            var outsideReason = "path is outside the allowed roots: " + FormatRoots(allowedRoots);
+            logger?.Warn("[read-policy] deny reason=outside-roots path=" + full + " roots=[" + FormatRoots(allowedRoots) + "] detail=" + outsideReason);
+            return ReadPathDecision.Deny("outside-roots", outsideReason);
         }
 
         /// <summary>
@@ -218,6 +259,26 @@ namespace Agent.Core.Services
                 return "credential";
 
             return null;
+        }
+
+        private static string DescribeDeniedFileName(string reasonCode, string fileName)
+        {
+            if (reasonCode == "exact-name")
+                return "file name \"" + fileName + "\" is denied";
+
+            if (reasonCode == "appsettings-json")
+                return "appsettings*.json files are denied";
+
+            if (reasonCode == "credential")
+                return "file name contains \"credential\"";
+
+            if (reasonCode.StartsWith("prefix:", StringComparison.Ordinal))
+                return "file name matches denied prefix \"" + reasonCode.Substring("prefix:".Length) + "\"";
+
+            if (reasonCode.StartsWith("suffix:", StringComparison.Ordinal))
+                return "file name matches denied suffix \"" + reasonCode.Substring("suffix:".Length) + "\"";
+
+            return "file name is denied";
         }
 
         private static bool IsDeniedFileName(string fileName)

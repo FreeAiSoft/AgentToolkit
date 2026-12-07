@@ -110,6 +110,7 @@ namespace Agent.Tests
                 var result = await handlers.ReadFiles(new JObject { ["paths"] = new JArray { outside } }, CancellationToken.None);
 
                 Assert.That(result, Does.Contain("Access denied by read policy: " + outside));
+                Assert.That(result, Does.Contain("outside the allowed roots"));
                 Assert.That(logger.Infos.Any(i => i.Contains("read_files") && i.Contains("result=deny")), Is.True);
                 Assert.That(logger.Warns.Any(w => w.Contains("reason=outside-roots")), Is.True);
             }
@@ -119,6 +120,99 @@ namespace Agent.Tests
             }
         }
 
+
+        [Test]
+        public async Task ReadFiles_ServiceDirectory_ReportsReason()
+        {
+            var root = TempRoot();
+            try
+            {
+                var denied = Path.Combine(root, "bin", "file.cs");
+                var deps = new NativeToolHostDependencies
+                {
+                    RepositoryRoot = root,
+                    AllowedReadPaths = new[] { root }
+                };
+
+                var handlers = DefaultNativeToolHandlers.Create(deps);
+                var result = await handlers.ReadFiles(new JObject { ["paths"] = new JArray { denied } }, CancellationToken.None);
+
+                Assert.That(result, Does.Contain("Access denied by read policy: " + denied));
+                Assert.That(result, Does.Contain("denied service/build directory \"bin\""));
+            }
+            finally
+            {
+                Directory.Delete(root, recursive: true);
+            }
+        }
+
+        [Test]
+        public async Task ReadFiles_SensitiveFile_ReportsReason()
+        {
+            var root = TempRoot();
+            try
+            {
+                var denied = Path.Combine(root, ".env");
+                var deps = new NativeToolHostDependencies
+                {
+                    RepositoryRoot = root,
+                    AllowedReadPaths = new[] { root }
+                };
+
+                var handlers = DefaultNativeToolHandlers.Create(deps);
+                var result = await handlers.ReadFiles(new JObject { ["paths"] = new JArray { denied } }, CancellationToken.None);
+
+                Assert.That(result, Does.Contain("Access denied by read policy: " + denied));
+                Assert.That(result, Does.Contain("file name \".env\" is denied"));
+            }
+            finally
+            {
+                Directory.Delete(root, recursive: true);
+            }
+        }
+
+        [Test]
+        public async Task ReadFiles_NoRoots_ReportsReason()
+        {
+            var root = TempRoot();
+            try
+            {
+                var path = Path.Combine(root, "file.txt");
+                var deps = new NativeToolHostDependencies
+                {
+                    RepositoryRoot = root,
+                    AllowedReadPaths = Array.Empty<string>()
+                };
+
+                var handlers = DefaultNativeToolHandlers.Create(deps);
+                var result = await handlers.ReadFiles(new JObject { ["paths"] = new JArray { path } }, CancellationToken.None);
+
+                Assert.That(result, Does.Contain("Access denied by read policy: " + path));
+                Assert.That(result, Does.Contain("no allowed read roots are configured"));
+            }
+            finally
+            {
+                Directory.Delete(root, recursive: true);
+            }
+        }
+
+        [Test]
+        public void Evaluate_ReturnsReasonForEveryDenial()
+        {
+            var root = TempRoot();
+            try
+            {
+                Assert.That(ReadPathPolicy.Evaluate(null, new[] { root }, null, true, true).ReasonCode, Is.EqualTo("empty-or-whitespace"));
+                Assert.That(ReadPathPolicy.Evaluate(Path.Combine(root, "bin", "x.cs"), new[] { root }, null, true, true).ReasonCode, Is.EqualTo("service-directory"));
+                Assert.That(ReadPathPolicy.Evaluate(Path.Combine(root, ".env"), new[] { root }, null, true, true).ReasonCode, Is.EqualTo("exact-name"));
+                Assert.That(ReadPathPolicy.Evaluate(Path.Combine(root, "file.txt"), Array.Empty<string>(), null, true, true).ReasonCode, Is.EqualTo("no-roots"));
+                Assert.That(ReadPathPolicy.Evaluate(Path.Combine(Path.GetTempPath(), "elsewhere", "file.txt"), new[] { root }, null, true, true).ReasonCode, Is.EqualTo("outside-roots"));
+            }
+            finally
+            {
+                Directory.Delete(root, recursive: true);
+            }
+        }
 
         [Test]
         public void NativeToolHostDependencies_Logger_DefaultsToNull()
@@ -145,6 +239,7 @@ namespace Agent.Tests
                 var result = await handlers.ReadFiles(new JObject { ["paths"] = new JArray { outside } }, CancellationToken.None);
 
                 Assert.That(result, Does.Contain("Access denied by read policy: " + outside));
+                Assert.That(result, Does.Contain("outside the allowed roots"));
             }
             finally
             {
@@ -197,6 +292,7 @@ namespace Agent.Tests
                 var result = await handlers.ListFiles(new JObject { ["path"] = outside, ["recursive"] = false }, CancellationToken.None);
 
                 Assert.That(result, Does.Contain("Access denied by read policy: " + outside));
+                Assert.That(result, Does.Contain("outside the allowed roots"));
                 Assert.That(logger.Infos.Any(i => i.Contains("list_files path=" + outside)), Is.True);
                 Assert.That(logger.Warns.Any(w => w.Contains("ACCESS-DENIED") && w.Contains("list_files")), Is.True);
             }
@@ -225,6 +321,7 @@ namespace Agent.Tests
                 var result = await handlers.Editor(new JObject { ["path"] = outside, ["new_text"] = "x" }, CancellationToken.None);
 
                 Assert.That(result, Does.Contain("Access denied by write policy: " + outside));
+                Assert.That(result, Does.Contain("outside the allowed roots"));
                 Assert.That(logger.Infos.Any(i => i.Contains("editor path=" + outside)), Is.True);
                 Assert.That(logger.Warns.Any(w => w.Contains("ACCESS-DENIED") && w.Contains("editor")), Is.True);
             }
@@ -253,6 +350,7 @@ namespace Agent.Tests
                 var result = await handlers.DownloadFile(new JObject { ["url"] = "https://example.com/file.txt", ["path"] = outside }, CancellationToken.None);
 
                 Assert.That(result, Does.Contain("Access denied by write policy: " + outside));
+                Assert.That(result, Does.Contain("outside the allowed roots"));
                 Assert.That(logger.Infos.Any(i => i.Contains("download_file path=" + outside)), Is.True);
                 Assert.That(logger.Warns.Any(w => w.Contains("ACCESS-DENIED") && w.Contains("download_file")), Is.True);
             }
