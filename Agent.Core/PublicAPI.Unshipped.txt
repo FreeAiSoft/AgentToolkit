@@ -64,3 +64,9 @@ Agent.Core.Services.HelpDocumentEntry.FileName.set -> void
 Agent.Core.Services.HelpDocumentEntry.Title.get -> string
 Agent.Core.Services.HelpDocumentEntry.Title.set -> void
 static Agent.Core.Services.HelpDocumentation.ReadEntries() -> System.Collections.Generic.IReadOnlyList<Agent.Core.Services.HelpDocumentEntry>
+Agent.Core.Models.MarkdownRenderMode
+Agent.Core.Models.MarkdownRenderMode.Legacy = 0 -> Agent.Core.Models.MarkdownRenderMode
+Agent.Core.Models.MarkdownRenderMode.FlowDocument = 1 -> Agent.Core.Models.MarkdownRenderMode
+Agent.Core.Models.UiStateData.MarkdownRenderMode.get -> Agent.Core.Models.MarkdownRenderMode
+Agent.Core.Models.UiStateData.MarkdownRenderMode.set -> void
+Agent.Core.Models.ChatMessageKind.ResultAnswerHelp = 16 -> Agent.Core.Models.ChatMessageKind

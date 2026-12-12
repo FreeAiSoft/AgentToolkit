@@ -20,6 +20,7 @@ namespace Agent.Toolkit.Wpf.Controls.Chat
                 [ChatMessageKind.AgentText] = typeof(AgentTextMessageControl),
                 [ChatMessageKind.ResultAnswerPlan] = typeof(ResultAnswerPlanControl),
                 [ChatMessageKind.ResultAnswerAct] = typeof(ResultAnswerActControl),
+                [ChatMessageKind.ResultAnswerHelp] = typeof(ResultAnswerHelpControl),
                 [ChatMessageKind.ToolCall] = typeof(ToolCallMessageControl),
                 [ChatMessageKind.ToolBlocked] = typeof(ToolBlockedMessageControl),
                 [ChatMessageKind.Error] = typeof(ErrorMessageControl),

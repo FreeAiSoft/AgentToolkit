@@ -45,6 +45,7 @@ namespace Agent.Models
         private ChatConversation _activeChatConversation;
         private ChatConversation _contextObservedConversation;
         private ChatViewMode _viewMode = ChatViewMode.Conversation;
+        private MarkdownRenderMode _markdownRenderMode = MarkdownRenderMode.Legacy;
         private ChatMessage _pinnedMessage;
         private AgentMode _mode = AgentMode.Plan;
 
@@ -222,6 +223,22 @@ namespace Agent.Models
         public bool IsHistoryView => _viewMode == ChatViewMode.History;
 
         public bool IsConversationView => _viewMode == ChatViewMode.Conversation;
+
+        /// <summary>
+        /// How Markdown is rendered in chat result cards and the documentation viewer.
+        /// Persisted between sessions (<see cref="UiStateData.MarkdownRenderMode"/>).
+        /// </summary>
+        public MarkdownRenderMode MarkdownRenderMode
+        {
+            get => _markdownRenderMode;
+            set
+            {
+                if (!SetProperty(ref _markdownRenderMode, value))
+                    return;
+
+                OnPropertyChanged(nameof(MarkdownRenderMode));
+            }
+        }
 
         /// <summary>
         /// Message summarised above the transcript: the first user message, or the first entry when
@@ -1344,6 +1361,7 @@ namespace Agent.Models
                 // Restore hint for the next session only — not an activity flag.
                 LastConversationId = ActiveConversationId,
                 AgentMode = Mode,
+                MarkdownRenderMode = MarkdownRenderMode,
                 ActiveTab = activeTab
             });
         }

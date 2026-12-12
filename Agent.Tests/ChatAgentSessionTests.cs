@@ -587,6 +587,32 @@ namespace Agent.Tests
             Assert.That(model.Messages[1].IsPartial, Is.False);
         }
 
+        [Test]
+        public async Task SendAsync_InHelpMode_UsesResultAnswerHelp()
+        {
+            var model = new ChatModel(new FakeChatHistoryStore());
+            model.RestoreMode(AgentMode.Help);
+
+            var provider = new FakeStreamingAiProvider((call, progress, ct) =>
+            {
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentBegin, SegmentId = "c1" });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentDelta, Text = "done" });
+                progress.Report(new ChatStreamDelta { Phase = ChatStreamPhase.ContentEnd, Text = "done" });
+                return Task.FromResult(new ChatResponse { Answer = "done" });
+            });
+
+            var actions = new FakeChatHostActions();
+            var session = CreateSession(model, provider, actions);
+
+            await session.SendAsync("hi", null);
+
+            Assert.That(model.Messages.Count, Is.EqualTo(2));
+            Assert.That(model.Messages[0].Kind, Is.EqualTo(ChatMessageKind.User));
+            Assert.That(model.Messages[1].Kind, Is.EqualTo(ChatMessageKind.ResultAnswerHelp));
+            Assert.That(model.Messages[1].Mode, Is.EqualTo("Help"));
+            Assert.That(model.Messages[1].Text, Is.EqualTo("done"));
+            Assert.That(model.Messages[1].IsPartial, Is.False);
+        }
 
 
         [Test]

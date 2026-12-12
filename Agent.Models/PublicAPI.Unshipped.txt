@@ -15,3 +15,5 @@ Agent.Models.ToolkitChatConfiguration.HostName.get -> string!
 Agent.Models.ToolkitChatConfiguration.HostName.set -> void
 Agent.Models.ToolkitChatContext.Logger.get -> Agent.Core.Contracts.IAgentLogger!
 Agent.Models.ToolkitChatContext.Logger.set -> void
+Agent.Models.ChatModel.MarkdownRenderMode.get -> Agent.Core.Models.MarkdownRenderMode
+Agent.Models.ChatModel.MarkdownRenderMode.set -> void

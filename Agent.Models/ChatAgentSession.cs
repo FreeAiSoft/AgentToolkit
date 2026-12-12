@@ -497,7 +497,7 @@ namespace Agent.Models
                     // message. Keeping them separate means the answer is never folded into
                     // the reasoning block: reasoning renders as a collapsed "Reasoning"
                     // expander, and the answer renders as its own mode-styled card
-                    // (ResultAnswerPlan / ResultAnswerAct, or plain AgentText for Help).
+                    // (ResultAnswerPlan / ResultAnswerAct / ResultAnswerHelp).
                     var isReasoning = e.Kind == ChatStreamSegmentKind.Reasoning;
                     var message = new ChatMessage
                     {
@@ -604,7 +604,7 @@ namespace Agent.Models
         /// <summary>
         /// Converts streamed final-answer content cards into plain agent-text cards. Used when a
         /// native response writes text and also requests tool calls: the text is a visible preamble,
-        /// not the terminal answer, so it must not be styled as <c>ResultAnswerPlan/Act</c>.
+        /// not the terminal answer, so it must not be styled as <c>ResultAnswerPlan/Act/Help</c>.
         /// </summary>
         private void DemoteStreamedContentToText(IDictionary<string, ChatMessage> segments, AgentMode mode)
         {
@@ -629,8 +629,8 @@ namespace Agent.Models
             if (message.Kind != kind)
                 return false;
 
-            // In Help mode both reasoning and final content render as AgentText; the final
-            // content card carries text, the reasoning card carries Reasoning.
+            // In Help mode reasoning renders as AgentText and the final content as
+            // ResultAnswerHelp; the reasoning card carries no text.
             return kind != ChatMessageKind.AgentText || !string.IsNullOrWhiteSpace(message.Text);
         }
 
@@ -641,7 +641,7 @@ namespace Agent.Models
                 case AgentMode.Act:
                     return ChatMessageKind.ResultAnswerAct;
                 case AgentMode.Help:
-                    return ChatMessageKind.AgentText;
+                    return ChatMessageKind.ResultAnswerHelp;
                 default:
                     return ChatMessageKind.ResultAnswerPlan;
             }
@@ -719,6 +719,7 @@ namespace Agent.Models
                 case ChatMessageKind.AgentText:
                 case ChatMessageKind.ResultAnswerPlan:
                 case ChatMessageKind.ResultAnswerAct:
+                case ChatMessageKind.ResultAnswerHelp:
                     return "assistant";
                 default:
                     return null;

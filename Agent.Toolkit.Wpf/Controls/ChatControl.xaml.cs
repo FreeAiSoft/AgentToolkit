@@ -338,6 +338,7 @@ namespace Agent.Toolkit.Wpf.Controls
             ChatMessages.Messages = model.Messages;
             MessageQueue.Messages = model.Pending;
             ChatMessages.Filter = message => !ReferenceEquals(message, model.PinnedMessage);
+            ApplyMarkdownRenderMode(model.MarkdownRenderMode, reRender: false);
 
             // Register cross-thread synchronization BEFORE the views are created, so the
             // CollectionView built by ItemsSource allows background mutations.
@@ -363,6 +364,15 @@ namespace Agent.Toolkit.Wpf.Controls
         {
             if (e.PropertyName == nameof(ChatModel.PinnedMessage))
                 RefreshPinnedMessage();
+            else if (e.PropertyName == nameof(ChatModel.MarkdownRenderMode))
+                ApplyMarkdownRenderMode(Model.MarkdownRenderMode, reRender: true);
+        }
+
+        private void ApplyMarkdownRenderMode(MarkdownRenderMode mode, bool reRender)
+        {
+            MarkdownRenderer.RenderMode = mode;
+            if (reRender)
+                ChatMessages.RefreshCards();
         }
 
         private void OnPromptCacheLost(object sender, PromptCacheLossInfo info) => ShowPromptCacheLossToast(info?.Message ?? "Prompt cache lost.");
@@ -927,6 +937,13 @@ namespace Agent.Toolkit.Wpf.Controls
         // ------------------------------------------------------------------
 
         private void OnModeChanged(object sender, RoutedEventArgs e)
+        {
+            if (_restoringUiState)
+                return;
+            Model?.PersistUiState(MainTab.Chat);
+        }
+
+        private void OnMarkdownRenderModeChanged(object sender, RoutedEventArgs e)
         {
             if (_restoringUiState)
                 return;

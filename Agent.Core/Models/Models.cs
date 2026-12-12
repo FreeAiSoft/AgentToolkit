@@ -97,7 +97,9 @@ namespace Agent.Core.Models
         /// <summary>A saved file checkpoint (shadow git snapshot) with an optional per-iteration diff and a Restore action.</summary>
         Checkpoint,
         /// <summary>Reserved: previously rendered as a separate per-iteration diff indicator (no longer shown separately).</summary>
-        Diff
+        Diff,
+        /// <summary>The agent's final answer in Help mode (questions and feature explanations).</summary>
+        ResultAnswerHelp
     }
 
     /// <summary>Class of an AI provider failure, used by the agent loop to recover from context overflow.</summary>

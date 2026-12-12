@@ -187,6 +187,7 @@ namespace Agent.Core.Models
                     case ChatMessageKind.AgentText:
                     case ChatMessageKind.ResultAnswerPlan:
                     case ChatMessageKind.ResultAnswerAct:
+                    case ChatMessageKind.ResultAnswerHelp:
                         return string.IsNullOrWhiteSpace(Mode) ? "Agent: " : "Agent [" + Mode + "]: ";
                     case ChatMessageKind.Error: return "⚠ Extension error: ";
                     default: return "";

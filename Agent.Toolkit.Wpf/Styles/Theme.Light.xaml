@@ -38,6 +38,8 @@
     <SolidColorBrush x:Key="Theme.ChatLastActBorder" Color="#2E7D32"/>
     <SolidColorBrush x:Key="Theme.ChatLastPlanBackground" Color="#1A64B5F6"/>
     <SolidColorBrush x:Key="Theme.ChatLastPlanBorder" Color="#EF6C00"/>
+    <SolidColorBrush x:Key="Theme.ChatLastHelpBackground" Color="#1AC62828"/>
+    <SolidColorBrush x:Key="Theme.ChatLastHelpBorder" Color="#C62828"/>
 
     <!-- Question / approval -->
     <SolidColorBrush x:Key="Theme.QuestionOptionBorder" Color="#1E1E1E"/>

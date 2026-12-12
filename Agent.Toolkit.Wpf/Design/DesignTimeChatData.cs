@@ -142,6 +142,14 @@ namespace Agent.Toolkit.Wpf.Design
             Text = "## Applied changes\n\n- `LoginViewModel.cs`\n- `LoginView.xaml`\n\nBuild and tests are green."
         };
 
+        public static ChatMessage ResultAnswerHelpMessage => new ChatMessage
+        {
+            Kind = ChatMessageKind.ResultAnswerHelp,
+            Mode = "Help",
+            Reasoning = "Help mode: the agent answers questions from the documentation and explains features without touching the project.",
+            Text = "## Documentation\n\n- Use `Plan` to explore safely.\n- Use `Act` to apply changes.\n\nAsk me anything about the toolkit."
+        };
+
         /// <summary>Filled chat model bound by <c>ChatControl.xaml</c> in the designer.</summary>
         public static ChatModel Chat => CreateChat();
 

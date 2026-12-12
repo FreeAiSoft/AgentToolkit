@@ -406,6 +406,15 @@
                                 <toolkit:SegmentedToggleItem Label="Help" Value="Help" Accent="{DynamicResource Theme.ModeHelp}"/>
                             </toolkit:SegmentedToggle.Items>
                         </toolkit:SegmentedToggle>
+                        <TextBlock Text="Render:" VerticalAlignment="Center" Margin="12,0,6,0" Foreground="{DynamicResource Theme.TextMuted}"/>
+                        <toolkit:SegmentedToggle x:Name="RenderModeToggle" Height="24" VerticalAlignment="Center"
+                                                  SelectedValue="{Binding MarkdownRenderMode, Mode=TwoWay}"
+                                                  ValueChanged="OnMarkdownRenderModeChanged">
+                            <toolkit:SegmentedToggle.Items>
+                                <toolkit:SegmentedToggleItem Label="Legacy" Value="{x:Static corem:MarkdownRenderMode.Legacy}" Accent="{DynamicResource Theme.ModePlan}"/>
+                                <toolkit:SegmentedToggleItem Label="FlowDoc" Value="{x:Static corem:MarkdownRenderMode.FlowDocument}" Accent="{DynamicResource Theme.ModeAct}"/>
+                            </toolkit:SegmentedToggle.Items>
+                        </toolkit:SegmentedToggle>
                         <Button x:Name="CompactNowButton" Click="OnCompactNow" Width="24" Height="24"
                                 Margin="10,0,0,0" VerticalAlignment="Center"
                                 Style="{StaticResource IconButtonStyle}"

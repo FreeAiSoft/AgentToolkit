@@ -10,3 +10,18 @@ Agent.Toolkit.Wpf.Controls.NaudioMicrophoneRecorder.Dispose() -> void
 Agent.Toolkit.Wpf.Controls.NaudioMicrophoneRecorder.LevelChanged -> System.EventHandler<double>
 Agent.Toolkit.Wpf.Controls.NaudioMicrophoneRecorder.Start() -> void
 Agent.Toolkit.Wpf.Controls.NaudioMicrophoneRecorder.Stop() -> byte[]
+Agent.Toolkit.Wpf.Markdown.IMarkdownRenderer
+Agent.Toolkit.Wpf.Markdown.IMarkdownRenderer.Render(string markdown) -> System.Windows.FrameworkElement
+Agent.Toolkit.Wpf.Markdown.LegacyMarkdownRenderer
+Agent.Toolkit.Wpf.Markdown.LegacyMarkdownRenderer.LegacyMarkdownRenderer() -> void
+Agent.Toolkit.Wpf.Markdown.LegacyMarkdownRenderer.Render(string markdown) -> System.Windows.FrameworkElement
+Agent.Toolkit.Wpf.Markdown.FlowDocumentMarkdownRenderer
+Agent.Toolkit.Wpf.Markdown.FlowDocumentMarkdownRenderer.FlowDocumentMarkdownRenderer() -> void
+Agent.Toolkit.Wpf.Markdown.FlowDocumentMarkdownRenderer.Render(string markdown) -> System.Windows.FrameworkElement
+static Agent.Toolkit.Wpf.Markdown.MarkdownRenderer.RenderMode.get -> Agent.Core.Models.MarkdownRenderMode
+static Agent.Toolkit.Wpf.Markdown.MarkdownRenderer.RenderMode.set -> void
+Agent.Toolkit.Wpf.Controls.ChatMessagesControl.RefreshCards() -> void
+Agent.Toolkit.Wpf.Controls.Chat.ResultAnswerHelpControl
+Agent.Toolkit.Wpf.Controls.Chat.ResultAnswerHelpControl.InitializeComponent() -> void
+Agent.Toolkit.Wpf.Controls.Chat.ResultAnswerHelpControl.ResultAnswerHelpControl() -> void
+static Agent.Toolkit.Wpf.Design.DesignTimeChatData.ResultAnswerHelpMessage.get -> Agent.Core.Models.ChatMessage

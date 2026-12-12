@@ -122,6 +122,45 @@ namespace Agent.Toolkit.Wpf.Controls
         /// <summary>Re-applies <see cref="Filter"/> to the visible list.</summary>
         public void RefreshFilter() => _view?.Refresh();
 
+        /// <summary>
+        /// Rebuilds the visible message containers so the item templates and their converters
+        /// (notably the Markdown renderer) run again. Used when the host switches the Markdown
+        /// render mode and already-drawn cards must re-render in the new style. Unlike
+        /// <see cref="RefreshFilter"/>, this actually regenerates the card visuals: a plain
+        /// <see cref="ICollectionView.Refresh"/> only re-applies sorting/filtering and does not
+        /// re-run binding converters on existing containers.
+        /// </summary>
+        public void RefreshCards()
+        {
+            if (!Dispatcher.CheckAccess())
+            {
+                Dispatcher.BeginInvoke(new Action(RefreshCards));
+                return;
+            }
+
+            if (_view == null)
+                return;
+
+            bool scrollToEnd = _autoScroll;
+            double offset = ChatScroll.VerticalOffset;
+
+            // Detaching and re-attaching the same collection view forces the ItemsControl to
+            // regenerate every container, which re-applies the item templates and re-runs the
+            // Markdown binding converters.
+            ChatList.ItemsSource = null;
+            ChatList.ItemsSource = _view;
+
+            // Restore the reading position once the rebuilt containers have been measured.
+            Action restore = () =>
+            {
+                if (scrollToEnd)
+                    ScrollToEnd();
+                else
+                    ChatScroll.ScrollToVerticalOffset(offset);
+            };
+            Dispatcher.BeginInvoke(restore, System.Windows.Threading.DispatcherPriority.Loaded);
+        }
+
         private void AttachView(ObservableCollection<ChatMessage> messages)
         {
             if (_messages != null)

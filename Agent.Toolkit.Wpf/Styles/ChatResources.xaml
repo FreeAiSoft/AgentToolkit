@@ -172,6 +172,11 @@
                                         <Setter Property="Background" Value="{DynamicResource Theme.ChatLastActBackground}"/>
                                         <Setter Property="BorderThickness" Value="0"/>
                                     </DataTrigger>
+                                    <DataTrigger Binding="{Binding KindName}" Value="ResultAnswerHelp">
+                                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.ChatLastHelpBorder}"/>
+                                        <Setter Property="Background" Value="{DynamicResource Theme.ChatLastHelpBackground}"/>
+                                        <Setter Property="BorderThickness" Value="0"/>
+                                    </DataTrigger>
                                 </Style.Triggers>
                             </Style>
                         </Border.Style>
@@ -197,6 +202,9 @@
                                                     <Setter Property="Visibility" Value="Collapsed"/>
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding KindName}" Value="ResultAnswerAct">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding KindName}" Value="ResultAnswerHelp">
                                                     <Setter Property="Visibility" Value="Collapsed"/>
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding KindName}" Value="Question">
@@ -327,6 +335,9 @@
                 <Setter Property="IsExpanded" Value="True"/>
             </DataTrigger>
             <DataTrigger Binding="{Binding KindName}" Value="ResultAnswerAct">
+                <Setter Property="IsExpanded" Value="True"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding KindName}" Value="ResultAnswerHelp">
                 <Setter Property="IsExpanded" Value="True"/>
             </DataTrigger>
             <DataTrigger Binding="{Binding KindName}" Value="Question">

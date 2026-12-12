@@ -14,6 +14,16 @@ namespace Agent.Core.Models
         History
     }
 
+    /// <summary>How Markdown is rendered in chat result cards and the documentation viewer.</summary>
+    public enum MarkdownRenderMode
+    {
+        /// <summary>Legacy renderer: StackPanel of TextBlock elements (per-block "Copy" menu, no text selection).</summary>
+        Legacy,
+
+        /// <summary>Selectable FlowDocument renderer: mouse text selection and Ctrl+C, like a browser.</summary>
+        FlowDocument
+    }
+
     /// <summary>Main tabs of the Agent Chat window.</summary>
     public enum MainTab
     {
@@ -53,6 +63,10 @@ namespace Agent.Core.Models
         /// <summary>Agent mode: Plan or Act.</summary>
         [JsonConverter(typeof(StringEnumConverter))]
         public AgentMode AgentMode { get; set; }
+
+        /// <summary>How Markdown is rendered in chat result cards and the documentation viewer.</summary>
+        [JsonConverter(typeof(StringEnumConverter))]
+        public MarkdownRenderMode MarkdownRenderMode { get; set; }
 
         /// <summary>Active main tab.</summary>
         [JsonConverter(typeof(StringEnumConverter))]

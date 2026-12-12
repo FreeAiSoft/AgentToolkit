@@ -4,6 +4,7 @@
     <File Path="docs/git-tag-versioning-plan.md" />
     <File Path="docs/host-integration-api.md" />
     <File Path="docs/logging-consolidation-plan.md" />
+    <File Path="markdown-render-mode-plan.md" />
   </Folder>
   <Project Path="Agent.ChatHost.Extended/Agent.ChatHost.Extended.csproj" />
   <Project Path="Agent.ChatHost/Agent.ChatHost.csproj" />
@@ -12,6 +13,7 @@
   <Project Path="Agent.Mvvm/Agent.Mvvm.csproj" />
   <Project Path="Agent.Tests/Agent.Tests.csproj" />
   <Project Path="Agent.Toolkit.Wpf/Agent.Toolkit.Wpf.csproj" />
+  <Project Path="Agent.Toolkit.Wpf.Tests/Agent.Toolkit.Wpf.Tests.csproj" />
   <Project Path="Agent.Versioning.Cli/Agent.Versioning.Cli.csproj" />
   <Project Path="Agent.Versioning/Agent.Versioning.csproj" />
   <Project Path="AgentToolkit.Wpf/AgentToolkit.Wpf.csproj" />

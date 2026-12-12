@@ -70,6 +70,7 @@ jobs:
         shell: pwsh
         run: |
           dotnet test Agent.Tests/Agent.Tests.csproj -c Release --nologo
+          dotnet test Agent.Toolkit.Wpf.Tests/Agent.Toolkit.Wpf.Tests.csproj -c Release --nologo
 
       - name: Pack
         shell: pwsh
